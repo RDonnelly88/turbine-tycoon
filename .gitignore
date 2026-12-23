@@ -1,0 +1,19 @@
+node_modules
+.next
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+.env*.local
+.vercel
+.claude/
+
+test-results/
+playwright-report/
+
+
+# The single-page build
+dist/
+
+# Looked at after a visual change, not kept
+e2e/screenshots/

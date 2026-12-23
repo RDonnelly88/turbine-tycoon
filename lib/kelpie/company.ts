@@ -1,0 +1,383 @@
+import type { Answer } from "@/lib/marking";
+import { hash, random } from "@/lib/random";
+import { simpleVar, DAILY_VOL } from "@/lib/risk";
+import type { Effect } from "@/lib/tasks";
+import { pct } from "@/lib/units";
+import { DAYS, FREEZE, THAW, WINTER, hoursLeft, isFirst, monthOf, year } from "@/lib/kelpie/year";
+
+/* Kelpie Energy, run a day at a time. All money is in £ million unless it says otherwise. */
+
+export const SEATS = {
+  desk: { name: "Trading desk", who: "Callum and his traders", cost: 1, wage: 0.01, why: "Sell winter’s power before it’s made, so a fall in the price can’t sink you.", term: "hedge" },
+  office: { name: "Middle office", who: "Priya", cost: 1, wage: 0.008, why: "Checks every deal against the other side’s record. Without it, mistakes cost you money.", term: "middleoffice" },
+  risk: { name: "Risk team", who: "Morag and Dev", cost: 1.5, wage: 0.01, why: "Shows how much you could lose, and whether you’ve sold too much or too little.", term: "var" },
+  board: { name: "Boardroom", who: "Ruth, Catriona, Euan and Alasdair", cost: 2, wage: 0.012, why: "Banks and big investors start to take you seriously. Needed for a loan.", term: "facility" },
+} as const;
+export type Seat = keyof typeof SEATS;
+export const SEAT_KEYS = Object.keys(SEATS) as Seat[];
+
+export const IDEAS = {
+  forecast: { name: "A better wind forecast", know: 6, needs: null, does: "See a week ahead instead of three days, and halve what you pay for getting the wind wrong.", term: "imbalance" },
+  hub: { name: "Longer blades", know: 8, needs: null, does: "Your wind farms make 6% more.", term: "loadfactor" },
+  calls: { name: "Pick up the phone", know: 7, needs: null, does: "Answer customers in a minute. Trust goes up by 6 and gets easier to win.", term: null },
+  bands: { name: "A glide path", know: 6, needs: "desk", does: "Shows how much of the winter you should have sold by now.", term: "glidepath" },
+  proxy: { name: "Proxy hedging", know: 8, needs: "desk", does: "Use gas and carbon where power’s thinly traded. Dealing costs you half as much.", term: "proxy" },
+  matching: { name: "Matching by computer", know: 8, needs: "office", does: "Every deal’s checked the minute it’s done. Trust goes up by 3.", term: "reconciliation" },
+  netting: { name: "Netting agreements", know: 7, needs: "office", does: "If a company you deal with goes bust, you lose half as much.", term: "netting" },
+  quick: { name: "Faster starts", know: 9, needs: "plant", does: "The gas plant catches more of each evening’s best hours, and earns £3 more on every MWh.", term: "swing" },
+  stress: { name: "Stress tests", know: 7, needs: "risk", does: "Shows what a very bad week would do to your cash, before you have one.", term: "stress" },
+  facility: { name: "A bank facility", know: 9, needs: "board", does: "£40m you can draw when you need it. The banks want a £1m fee now.", term: "facility", fee: 1 },
+} as const satisfies Record<string, { name: string; know: number; needs: Seat | "plant" | null; does: string; term: string | null; fee?: number }>;
+export type Idea = keyof typeof IDEAS;
+export const IDEA_KEYS = Object.keys(IDEAS) as Idea[];
+export const FACILITY = 40;
+
+const FARM_COSTS = [9, 11, 13];
+export const MAX_FARMS = FARM_COSTS.length + 1;
+export const FARM_MW = 120;
+const PLANT_COST = 14;
+export const PLANT_MW = 400;
+const BATTERY_COST = 6;
+/** Homes come fifty thousand at a time, and that many use this much on an average day */
+const HOMES_COST = 1;
+export const MAX_HOMES = 5;
+export const HOMES_MW = 17;
+export const TARIFF = 139;
+const homesTrust = (homes: number) => 46 + homes * 6;
+
+export const LINES = {
+  wind: "Wind power sold",
+  plant: "Gas plant, after its gas and carbon",
+  battery: "Battery",
+  homes: "Homes, after buying their power",
+  hedge: "Hedges",
+  costs: "Wages, upkeep and loan payments",
+  other: "One-offs",
+} as const;
+export type Line = keyof typeof LINES;
+export const LINE_KEYS = Object.keys(LINES) as Line[];
+type Lines = Record<Line, number>;
+/** A month's profit by where it came from, and the cash that came and went without being profit. */
+export type Month = Lines & { margin: number; spent: number };
+const EMPTY: Month = { wind: 0, plant: 0, battery: 0, homes: 0, hedge: 0, costs: 0, other: 0, margin: 0, spent: 0 };
+export const profitOf = (m: Month) => LINE_KEYS.reduce((s, k) => s + m[k], 0);
+
+type Live = { id: string; due: number | null };
+export type Kelpie = {
+  v: 1;
+  seed: number;
+  day: number;
+  cash: number;
+  profit: number;
+  trust: number;
+  know: number;
+  farms: number;
+  plant: boolean;
+  plantOn: boolean;
+  /** The day it's mended */
+  plantBack: number;
+  battery: boolean;
+  homes: number;
+  seats: Seat[];
+  ideas: Idea[];
+  /** Winter power sold ahead (or bought, if it's below nothing), what it was sold at on average, and last night's price */
+  sold: number;
+  soldAt: number;
+  mark: number;
+  traded: number;
+  loan: number;
+  live: Live[];
+  nextJob: number;
+  answers: Record<string, Answer>;
+  missed: string[];
+  /** Numbers a job was built from, so it's the same job after a reload */
+  facts: Record<string, number[]>;
+  flags: string[];
+  later: { day: number; flag: string }[];
+  month: Month;
+  months: Month[];
+  news: { day: number; text: string }[];
+  /** Things to stop the clock for */
+  notices: string[];
+  goal: number;
+  over: "sold" | "sacked" | "done" | null;
+};
+
+export function newKelpie(seed: number): Kelpie {
+  return {
+    v: 1,
+    seed,
+    day: 0,
+    cash: 20,
+    profit: 0,
+    trust: 50,
+    know: 0,
+    farms: 1,
+    plant: false,
+    plantOn: false,
+    plantBack: 0,
+    battery: false,
+    homes: 0,
+    seats: [],
+    ideas: [],
+    sold: 0,
+    soldAt: 0,
+    mark: year(seed)[0].winter,
+    traded: 0,
+    loan: 0,
+    live: [],
+    nextJob: 2,
+    answers: {},
+    missed: [],
+    facts: {},
+    flags: [],
+    later: [],
+    month: EMPTY,
+    months: [],
+    news: [{ day: 0, text: "Your first day at Kelpie. One wind farm, one analyst and £20m." }],
+    notices: ["hello"],
+    goal: 0,
+    over: null,
+  };
+}
+
+export function readKelpie(value: unknown): Kelpie | null {
+  const s = value as Kelpie | null;
+  return s && s.v === 1 && Number.isInteger(s.day) && Number.isFinite(s.cash) && Array.isArray(s.live) && Array.isArray(s.notices) ? s : null;
+}
+
+export const has = (s: Kelpie, what: Seat | Idea | "plant") => (what === "plant" ? s.plant : (s.seats as string[]).includes(what) || (s.ideas as string[]).includes(what));
+export const today = (s: Kelpie) => year(s.seed)[s.day];
+
+const NEWS_KEPT = 12;
+export const tell = (s: Kelpie, text: string): Kelpie => ({ ...s, news: [{ day: s.day, text }, ...s.news].slice(0, NEWS_KEPT) });
+const trusted = (n: number) => Math.min(100, Math.max(0, n));
+
+/** Money made or lost, on one line of the accounts. */
+function book(s: Kelpie, line: Line, amount: number): Kelpie {
+  return { ...s, cash: s.cash + amount, profit: s.profit + amount, month: { ...s.month, [line]: s.month[line] + amount } };
+}
+const spend = (s: Kelpie, amount: number): Kelpie => ({ ...s, cash: s.cash - amount, month: { ...s.month, spent: s.month.spent - amount } });
+
+/** The better people already think of you, the harder it is to go up. */
+const swayed = (s: Kelpie, by: number) => trusted(s.trust + (by > 0 ? (by * (110 - s.trust)) / 55 : by));
+
+/** An effect as the written tasks have them: profit is cash too, but cash isn't always profit. */
+export function apply(s: Kelpie, e: Effect): Kelpie {
+  const after = e.profit ? book(s, "other", e.profit) : s;
+  return { ...after, cash: after.cash + (e.cash ?? 0), month: { ...after.month, margin: after.month.margin + (e.cash ?? 0) }, trust: swayed(s, e.trust ?? 0) };
+}
+
+/* What there is to sell, and how much is spoken for */
+
+const reach = (s: Kelpie) => FARM_MW * (has(s, "hub") ? 1.06 : 1);
+/** What the wind farms should average over the winter, in MW. */
+export const windAhead = (s: Kelpie) => s.farms * reach(s) * 0.43;
+/** What the homes should use over the winter, in MW. */
+export const homesAhead = (s: Kelpie) => s.homes * HOMES_MW * 1.24;
+/** Wind that nobody's promised to buy yet, in MW. Below nothing means more's been promised than the wind should make. */
+export const open = (s: Kelpie) => windAhead(s) - homesAhead(s) - s.sold;
+/** The share of the winter's wind that's spoken for. */
+export const covered = (s: Kelpie) => (homesAhead(s) + s.sold) / windAhead(s);
+/** What tomorrow could take off the value of the winter, on the worst day in twenty. */
+export const varNow = (s: Kelpie) => simpleVar(open(s) * hoursLeft(s.day), today(s).winter, DAILY_VOL.power) / 1e6;
+export const VAR_LIMIT = 4;
+/** What the exchange would ask for if the price rose by this much. */
+export const marginFor = (s: Kelpie, rise: number) => Math.max(0, (s.sold * hoursLeft(s.day) * rise) / 1e6);
+export const soldGain = (s: Kelpie) => ((s.soldAt - today(s).winter) * s.sold * hoursLeft(s.day)) / 1e6;
+/** Where the glide path says the cover should be: nothing in April, 70% by October. */
+export function band(day: number): [number, number] {
+  const along = Math.min(1, day / WINTER);
+  return [0.6 * along, 0.25 + 0.6 * along];
+}
+
+/* What the player can do */
+
+const canBuy = (s: Kelpie, cost: number) => s.cash >= cost;
+export const gap = (s: Kelpie) => (has(s, "proxy") ? 0.3 : 0.6);
+
+const WINTER_MOST = 600;
+/** Sells winter power, or buys it if `mw` is below nothing. It starts out worth what it cost, less half the gap between the prices. */
+export function deal(s: Kelpie, mw: number): Kelpie {
+  if (!has(s, "desk") || Math.abs(s.sold + mw) > WINTER_MOST) return s;
+  const price = today(s).winter;
+  const hours = hoursLeft(s.day);
+  const sold = s.sold + mw;
+  const shrinks = s.sold * mw < 0;
+  // Dealing against what's there takes the gain or loss on that much of it
+  const closed = shrinks ? Math.sign(s.sold) * Math.min(Math.abs(s.sold), Math.abs(mw)) : 0;
+  const taken = ((s.soldAt - price) * closed * hours) / 1e6;
+  const cost = (Math.abs(mw) * (gap(s) / 2) * hours) / 1e6;
+  const soldAt = shrinks ? (s.sold * sold > 0 ? s.soldAt : price) : (s.sold * s.soldAt + mw * price) / sold;
+  const next = book(s, "hedge", taken - cost);
+  // The gain's already been paid, a day at a time, as margin
+  return { ...next, cash: next.cash - taken, month: { ...next.month, margin: next.month.margin - taken }, sold, soldAt, mark: price, traded: s.traded + 1 };
+}
+
+export type Buy = Seat | Idea | "farm" | "plant" | "battery" | "homes";
+export const costOf = (s: Kelpie, what: Buy): number =>
+  what === "farm" ? (FARM_COSTS[s.farms - 1] ?? 0) : what === "plant" ? PLANT_COST : what === "battery" ? BATTERY_COST : what === "homes" ? HOMES_COST : what in SEATS ? SEATS[what as Seat].cost : what === "facility" ? IDEAS.facility.fee : 0;
+
+/** Why it can't be bought, or null if it can. */
+export function blocked(s: Kelpie, what: Buy): string | null {
+  if (what === "farm" && s.farms >= MAX_FARMS) return "All built";
+  if ((what === "plant" && s.plant) || (what === "battery" && s.battery) || (what in SEATS && has(s, what as Seat)) || (what in IDEAS && has(s, what as Idea))) return "Done";
+  if (what === "homes" && s.homes >= MAX_HOMES) return "That’s as many as you can look after";
+  if (what === "homes" && s.trust < homesTrust(s.homes)) return `Needs trust of ${homesTrust(s.homes)}`;
+  if (what in IDEAS) {
+    const { needs, know } = IDEAS[what as Idea];
+    if (needs && !has(s, needs)) return `Needs the ${needs === "plant" ? "gas plant" : SEATS[needs].name.toLowerCase()}`;
+    if (s.know < know) return `Needs ${know} know-how`;
+  }
+  return canBuy(s, costOf(s, what)) ? null : "Not enough cash";
+}
+
+const OPENED: Record<Exclude<Buy, Idea>, string> = {
+  farm: "A new wind farm’s turning.",
+  plant: "Ardvane is yours. Gordon Laird comes with it, and will tell you what it costs to run.",
+  battery: "The battery’s switched on. It fills up when power’s cheap and empties when it’s dear.",
+  homes: "Another 50,000 homes have joined Kelpie.",
+  desk: "Callum Reid and his traders have moved in. You can sell the winter ahead now.",
+  office: "Priya Nair has started in the middle office. She’s already found something.",
+  risk: "Morag Sinclair and Dev Okafor have started. You can see what you could lose now.",
+  board: "The boardroom’s open. Euan Baxter has the banks’ phone numbers.",
+};
+
+export function buy(s: Kelpie, what: Buy): Kelpie {
+  if (blocked(s, what)) return s;
+  const paid = spend(s, costOf(s, what));
+  if (what in IDEAS) {
+    const idea = what as Idea;
+    const trust = idea === "calls" ? 6 : idea === "matching" ? 3 : 0;
+    return tell({ ...paid, know: s.know - IDEAS[idea].know, ideas: [...s.ideas, idea], trust: swayed(s, trust) }, `New idea in use: ${IDEAS[idea].name.toLowerCase()}.`);
+  }
+  const place = what as Exclude<Buy, Idea>;
+  const built = place === "farm" ? { farms: s.farms + 1 } : place === "plant" ? { plant: true } : place === "battery" ? { battery: true } : place === "homes" ? { homes: s.homes + 1 } : { seats: [...s.seats, place], nextJob: Math.min(s.nextJob, s.day + 2) };
+  return tell({ ...paid, ...built }, OPENED[place]);
+}
+
+export function draw(s: Kelpie): Kelpie {
+  if (!has(s, "facility") || s.loan > 0) return s;
+  return tell({ ...s, cash: s.cash + FACILITY, loan: FACILITY, month: { ...s.month, margin: s.month.margin + FACILITY } }, `Kelpie has drawn £${FACILITY}m from its banks.`);
+}
+
+/* The day itself */
+
+/** What yesterday's decisions come to, a day or a month on. */
+const COMES_OF: Record<string, { days: number; text: string; effect: Effect; out?: number }> = {
+  stopped: { days: 3, text: "The gas plant’s bearing has been changed. It took three days and £0.3m.", effect: { profit: -0.3, trust: 3 } },
+  nursed: { days: 24, text: "The bearing you ran on has gone, and taken the shaft with it. Insurance paid for some. £9m wasn’t covered.", effect: { profit: -9 }, out: 40 },
+  published: { days: 9, text: "The regulator looked at how the outage was announced, and had no questions.", effect: { trust: 3 } },
+  tipped: { days: 14, text: "The regulator has fined Kelpie £2m. The desk traded on the outage before the market knew.", effect: { trust: -12, profit: -2 } },
+  "checked-bank": { days: 2, text: "The new bank details were a fraud. The £4.2m stayed where it was.", effect: { trust: 3 } },
+  "paid-fraud": { days: 2, text: "The £4.2m went to a fraudster, and it isn’t coming back.", effect: { profit: -4.2, trust: -6 } },
+  reported: { days: 3, text: "Catriona says she likes hearing bad news early. She’s told the board so.", effect: { trust: 5 } },
+  held: { days: 6, text: "It’s come out that a limit was broken and nobody was told for a day.", effect: { trust: -8 } },
+  copied: { days: 20, text: "The desk’s own figure was wrong for three weeks, and Risk had been copying it.", effect: { trust: -5, profit: -0.6 } },
+  independent: { days: 20, text: "The risk team’s own sums caught an error in the desk’s position. It was put right by lunch.", effect: { trust: 3 } },
+};
+export const remember = (s: Kelpie, flag: string): Kelpie => ({
+  ...s,
+  flags: [...s.flags, flag],
+  plantBack: flag === "stopped" ? s.day + COMES_OF.stopped.days : s.plantBack,
+  later: flag in COMES_OF ? [...s.later, { day: s.day + COMES_OF[flag].days, flag }] : s.later,
+});
+
+const HEADLINES: Record<number, string> = {
+  60: "Mild and calm. Forecasters expect a quiet summer for prices.",
+  120: "Norway starts its summer maintenance. Gas is a bit dearer.",
+  150: "Hedging season: big suppliers are buying their winter power now.",
+  [WINTER]: "Winter’s here. What you’ve sold ahead is being delivered, a day at a time.",
+  232: "The wind’s dropped right across Britain, and could stay down for a week.",
+  239: "The wind’s back.",
+  245: "Shops are busy, turbines are turning, and nobody’s talking about power prices.",
+  275: "Happy New Year! Forecasters are watching the cold air over Scandinavia.",
+  292: "Gas stores in Europe are down to two-fifths full, which is low for January.",
+  [FREEZE - 8]: "Snow showers in Aberdeen, and supermarkets are out of de-icer.",
+  [FREEZE]: "The freeze is here. The wind’s gone, and power’s dearer by the hour.",
+  [FREEZE + 5]: "Day six of the freeze. The grid’s asked big factories to use less this evening.",
+  [THAW]: "The wind’s back, and power prices are tumbling.",
+};
+
+const START_COST = 0.04;
+/** One day's trading, and everything that happens overnight. */
+export function tick(was: Kelpie): Kelpie {
+  if (was.over) return was;
+  let s = was;
+  const y = year(s.seed);
+  const now = y[s.day];
+  const luck = random(hash(`${s.seed}:day:${s.day}`));
+  const worth = (mw: number, price: number) => (mw * 24 * price) / 1e6;
+
+  // Power
+  const windMw = s.farms * reach(s) * now.wind;
+  s = book(s, "wind", worth(windMw, now.power) - worth(windMw, 1) * (has(s, "forecast") ? 1.7 : 3.4));
+  const spark = now.spark + 4 + (has(s, "quick") ? 3 : 0);
+  const on = s.plant && s.day >= s.plantBack && spark > 0;
+  if (on) s = book(s, "plant", worth(PLANT_MW, spark) - (s.plantOn ? 0 : START_COST));
+  s = { ...s, plantOn: on };
+  if (s.battery) s = book(s, "battery", (480 * now.spread * 0.82) / 1e6);
+  if (s.homes) s = book(s, "homes", worth(s.homes * HOMES_MW * now.need, TARIFF - now.power));
+  const wages = s.seats.reduce((n, k) => n + SEATS[k].wage, 0);
+  s = book(s, "costs", -(0.022 + 0.05 * s.farms + (s.plant ? 0.035 : 0) + (s.battery ? 0.006 : 0) + wages + s.loan * 0.0002));
+
+  // Hedges: today's part is settled, and the rest is valued at tonight's price
+  if (s.sold) {
+    const delivers = s.day >= WINTER;
+    const settled = delivers ? worth(s.sold, s.soldAt - now.power) : 0;
+    const inCash = delivers ? worth(s.sold, s.mark - now.power) : 0;
+    const tonight = y[s.day + 1].winter;
+    const margin = (s.sold * hoursLeft(s.day + 1) * (s.mark - tonight)) / 1e6;
+    s = book(s, "hedge", settled);
+    const only = inCash - settled + margin;
+    s = { ...s, cash: s.cash + only, month: { ...s.month, margin: s.month.margin + only } };
+  }
+  s = { ...s, day: s.day + 1, mark: y[s.day + 1].winter };
+
+  // What's come of earlier decisions
+  for (const l of s.later.filter((x) => x.day <= s.day)) {
+    const { text, effect, out } = COMES_OF[l.flag];
+    s = tell(apply(s, effect), text);
+    if (out) s = { ...s, plantBack: s.day + out };
+  }
+  s = { ...s, later: s.later.filter((x) => x.day > s.day) };
+
+  // Without a middle office, some deals go wrong and nobody notices
+  if (s.traded && !has(s, "office") && s.day % 17 === 0) {
+    const lost = 0.2 + luck() * 0.5;
+    s = tell(book(s, "other", -lost), `A deal was booked the wrong way round, and it cost £${lost.toFixed(1)}m to put right. A middle office would have caught it.`);
+  }
+  if (has(s, "risk") && s.day % 14 === 0 && s.day < FREEZE && varNow(s) > VAR_LIMIT) s = tell({ ...s, trust: trusted(s.trust - 1) }, `Morag has reported you over your VaR limit: £${varNow(s).toFixed(1)}m against £${VAR_LIMIT}m.`);
+  if (HEADLINES[s.day]) s = tell(s, HEADLINES[s.day]);
+
+  if (s.cash < 0 && has(s, "facility") && !s.loan) s = draw(s);
+  if (s.cash < 0) return { ...s, over: "sold", live: [], notices: ["end"] };
+  if (s.trust < 8) return { ...s, over: "sacked", live: [], notices: ["end"] };
+  if (isFirst(s.day) && has(s, "desk") && s.day > 100 && s.day < FREEZE) {
+    const [low, high] = band(s.day);
+    const cover = covered(s);
+    if (cover < low || cover > Math.max(1, high)) s = tell({ ...s, trust: trusted(s.trust - 3) }, cover < low ? `Ruth’s asking why only ${pct(cover)} of the winter’s covered. The banks have been asking her.` : `Ruth’s asking why you’ve promised ${pct(cover)} of the wind. That’s more than there’ll be.`);
+  }
+  if (isFirst(s.day)) s = { ...s, months: [...s.months, s.month], month: EMPTY, notices: [...s.notices, `month:${s.months.length}`] };
+  if (s.day >= DAYS) return { ...s, over: "done", live: [], notices: [...s.notices, "end"] };
+  return s;
+}
+
+/** The name of a month that's been and gone: 0 is April. */
+export const monthName = (n: number) => monthOf([0, 30, 61, 91, 122, 153, 183, 214, 244, 275, 306][n]);
+
+/* How it ends */
+
+/** What Kelpie would fetch, in £m. */
+export const value = (s: Kelpie) => Math.max(0, s.cash - s.loan) + s.farms * 12 + (s.plant ? 15 : 0) + (s.battery ? 6 : 0) + s.homes * 2 + s.trust * 0.4;
+
+export function endingOf(s: Kelpie): { title: string; text: string } {
+  if (s.over === "sold") {
+    const why = s.sold > 0 && s.day >= FREEZE - 4 ? "The hedges would have come good in the end. But the exchange wanted its money by noon, and there wasn’t any." : "The bills came in faster than the money did.";
+    return { title: "Kelpie has been sold", text: `${why} A bigger company has bought it for a pound and its debts. They’re keeping the name on the vans.` };
+  }
+  if (s.over === "sacked") return { title: "Ruth’s taken the keys back", text: "The customers, the banks and the regulator had all stopped returning your calls. Ruth’s going to run it herself for a while. She was very nice about it, which was worse." };
+  if (s.trust < 45) return { title: "The lights stayed on", text: "Kelpie got through the winter with money in the bank and very few friends. The regulator’s letter runs to nine pages, and Ruth would like you to draft the reply." };
+  if (value(s) < 150 || s.trust < 75) return { title: "Kelpie came through", text: "The wind picked up, prices fell by a third, and everyone was paid. The customers barely noticed, which is what a power company’s for." };
+  return { title: "Kelpie came through, and people noticed", text: "Two of the banks have rung with better terms. Ofgem has asked if you’d write up how it was done. Ruth has said you would." };
+}

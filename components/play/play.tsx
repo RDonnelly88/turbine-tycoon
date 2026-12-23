@@ -1,0 +1,307 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ArrowLeftRight, ChartNoAxesColumn, FastForward, Hammer, Lightbulb, Menu, Pause, Play as PlayIcon, Plus } from "lucide-react";
+import { AccountsSheet, EndSheet, MonthSheet } from "@/components/play/accounts";
+import { BuildSheet, IdeasSheet } from "@/components/play/build-sheet";
+import { JobSheet } from "@/components/play/job-sheet";
+import { TradeSheet } from "@/components/play/trade-sheet";
+import { Speaker } from "@/components/parts";
+import { Sheet } from "@/components/rich";
+import { Go, Quiet } from "@/components/ui";
+import { World } from "@/components/world";
+import { useStored } from "@/hooks/use-stored";
+import { cn } from "@/lib/cn";
+import { IDEA_KEYS, SEAT_KEYS, blocked, newKelpie, today, value, type Buy, type Kelpie } from "@/lib/kelpie/company";
+import { GOALS, GOAL_KNOW, reach, seasonOf } from "@/lib/kelpie/goals";
+import { job } from "@/lib/kelpie/jobs";
+import { FARM_PLOTS, PLOTS, headOf, pin } from "@/lib/kelpie/map";
+import { nextDay } from "@/lib/kelpie/run";
+import { dateOf, isFirst } from "@/lib/kelpie/year";
+import { load, save } from "@/lib/store";
+import { BEST, KELPIE, KEPT } from "@/lib/stores";
+import { pct } from "@/lib/units";
+
+/** Milliseconds a day takes, stopped, at a walk and at a run */
+const PACE = [0, 1500, 400] as const;
+type Speed = 0 | 1 | 2;
+type Open = { is: "job"; id: string } | { is: "trade" | "build" | "ideas" | "accounts" | "goal" | "menu" } | null;
+
+/** Moves the company on by a day, and keeps a copy at the start of each month. */
+function passDay() {
+  const was = load(KELPIE);
+  if (!was || was.over) return;
+  const s = nextDay(was);
+  save(KELPIE, s);
+  if (s.over === "done") save(BEST, Math.max(load(BEST), Math.round(value(s))));
+  else if (!s.over && isFirst(s.day)) save(KEPT, s);
+}
+
+const tenths = (m: number) => `${m <= -0.05 ? "−" : ""}£${Math.abs(m).toFixed(1)}m`;
+
+const Gauge = ({ name, children, warn }: { name: string; children: string; warn?: boolean }) => (
+  <div>
+    <dt className="text-[13px] leading-tight">{name}</dt>
+    <dd className={cn("display text-xl whitespace-nowrap tabular-nums sm:text-2xl", warn && "text-bad")}>{children}</dd>
+  </div>
+);
+
+function Top({ s, speed, setSpeed, open }: { s: Kelpie; speed: Speed; setSpeed: (n: Speed) => void; open: (o: Open) => void }) {
+  const speeds = [
+    { name: "Pause", icon: Pause },
+    { name: "Play", icon: PlayIcon },
+    { name: "Fast", icon: FastForward },
+  ];
+  const goal = GOALS[s.goal];
+  return (
+    <header className="z-10 mx-auto w-full max-w-[760px] px-2 pt-2 text-text">
+      <div className="rounded-2xl bg-card px-3 pt-1.5 pb-2 shadow-[0_3px_0_rgb(4_28_32/0.35)]">
+        <div className="flex items-center gap-1">
+          <button type="button" aria-label="Menu" onClick={() => open({ is: "menu" })} className="-ml-1.5 grid size-11 place-items-center rounded-lg hover:bg-soft">
+            <Menu className="size-5" aria-hidden />
+          </button>
+          <h1 className="mr-auto font-bold tabular-nums">{dateOf(s.day)}</h1>
+          <div role="group" aria-label="Speed" className="flex gap-1">
+            {speeds.map(({ name, icon: Icon }, i) => (
+              <button key={name} type="button" aria-label={name} aria-pressed={speed === i} onClick={() => setSpeed(i as Speed)} className={cn("grid h-10 w-11 place-items-center rounded-lg", speed === i ? "bg-sun text-ink" : "bg-soft")}>
+                <Icon className="size-4.5" fill="currentColor" aria-hidden />
+              </button>
+            ))}
+          </div>
+        </div>
+        <dl aria-label="How Kelpie stands" className="mt-1 grid grid-cols-4 gap-2">
+          <Gauge name="Cash" warn={s.cash < 3}>{tenths(s.cash)}</Gauge>
+          <Gauge name="Profit">{tenths(s.profit)}</Gauge>
+          <Gauge name="Trust" warn={s.trust < 25}>
+            {String(Math.round(s.trust))}
+          </Gauge>
+          <Gauge name="Know-how">{String(s.know)}</Gauge>
+        </dl>
+      </div>
+      {goal && (
+        <button type="button" onClick={() => open({ is: "goal" })} className="mt-1.5 flex min-h-10 max-w-full items-center gap-2 rounded-full bg-ink/85 py-1 pr-4 pl-1.5 text-left text-[15px] leading-tight font-semibold text-white">
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sun text-[13px] text-ink tabular-nums">{s.goal + 1}</span>
+          {goal.text}
+        </button>
+      )}
+    </header>
+  );
+}
+
+/** Work waiting on desks, and plots that could be built on today. */
+function Pins({ s, open }: { s: Kelpie; open: (o: Open) => void }) {
+  const spots: { what: Buy; at: [number, number]; name: string }[] = [
+    { what: "farm", at: FARM_PLOTS[s.farms] ?? [0, 0], name: "a wind farm" },
+    ...SEAT_KEYS.map((k) => ({ what: k, at: PLOTS[k], name: `the ${k === "board" ? "boardroom" : k === "office" ? "middle office" : k === "desk" ? "trading desk" : "risk team"}` })),
+    { what: "plant", at: PLOTS.plant, name: "the gas plant" },
+    { what: "battery", at: PLOTS.battery, name: "a battery" },
+    { what: "homes", at: PLOTS.homes, name: "homes" },
+  ];
+  // Two jobs can be waiting on the same desk
+  const seen = new Map<string, number>();
+  return (
+    <>
+      {spots
+        .filter((p) => blocked(s, p.what) === null && !(p.what === "homes" && s.homes > 0))
+        .map((p) => (
+          <button key={p.what} type="button" aria-label={`Build ${p.name}`} onClick={() => open({ is: "build" })} style={pin(p.at)} className="absolute grid size-11 -translate-1/2 place-items-center">
+            <span className="grid size-8 place-items-center rounded-full border-2 border-ink bg-white text-ink">
+              <Plus className="size-5" strokeWidth={3} aria-hidden />
+            </span>
+          </button>
+        ))}
+      {s.live.map((l, i) => {
+        const j = job(l.id);
+        if (!j) return null;
+        const [x, y] = headOf(j.who, s.seats);
+        const stack = seen.get(`${x},${y}`) ?? 0;
+        seen.set(`${x},${y}`, stack + 1);
+        const left = l.due === null ? null : l.due - s.day;
+        return (
+          <button key={l.id} type="button" onClick={() => open({ is: "job", id: l.id })} style={{ ...pin([x, y - stack * 52]), animationDelay: `${-i * 0.4}s` }} className={cn("hop absolute z-1 -translate-y-full rounded-xl border-2 border-ink px-2.5 py-1.5 text-[15px] leading-tight font-bold whitespace-nowrap text-ink", x > 100 ? "-translate-x-4/5" : "-translate-x-1/2", left === null ? "bg-white" : "bg-sun")}>
+            {j.label}
+            {left !== null && <span className="ml-1.5 text-[13px] font-semibold">{left === 1 ? "1 day" : `${left} days`}</span>}
+            <svg viewBox="0 0 16 9" className={cn("absolute top-full -mt-px h-2.5 w-4 -translate-x-1/2", x > 100 ? "left-4/5" : "left-1/2")} aria-hidden>
+              <path d="M1 0L8 8L15 0" className={cn("stroke-ink", left === null ? "fill-white" : "fill-sun")} strokeWidth="2" />
+            </svg>
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+function Hello({ onClose }: { onClose: () => void }) {
+  return (
+    <Sheet title="Welcome to Kelpie" onClose={onClose}>
+      <Speaker who="ruth" className="mb-4" />
+      <div className="flex flex-col gap-3 text-[17px]">
+        <p>“I’ve got one wind farm, one very good analyst and £20m. I’d like you to turn it into a proper power company.”</p>
+        <p>“You’ve got until the end of February. The last few winters have been easy. I don’t think this one will be.”</p>
+      </div>
+      <ul className="mt-4 flex list-disc flex-col gap-1.5 rounded-xl bg-soft py-3 pr-4 pl-8">
+        <li>
+          <strong>Tap a bubble</strong> to help whoever’s asking. Yellow ones won’t wait.
+        </li>
+        <li>
+          <strong>Tap a plus</strong> to build or hire.
+        </li>
+        <li>
+          <strong>Don’t run out of cash.</strong> It’s the only thing that ends the game early, apart from everyone giving up on you.
+        </li>
+      </ul>
+      <Go className="mt-5 w-full" onClick={onClose}>
+        Start work
+      </Go>
+    </Sheet>
+  );
+}
+
+function MenuSheet({ onRestart, onClose }: { onRestart: () => void; onClose: () => void }) {
+  const [sure, setSure] = useState(false);
+  const links = [
+    { href: "/practice", name: "Practise one job at a time" },
+    { href: "/terms", name: "Glossary" },
+    { href: "/about", name: "How it works, and what’s real" },
+    { href: "/", name: "Front page" },
+  ];
+  return (
+    <Sheet title="Menu" onClose={onClose}>
+      <p className="mb-2">Your game’s saved as you go, on this device.</p>
+      <ul>
+        {links.map((l) => (
+          <li key={l.href} className="border-t border-edge first:border-0">
+            <Link href={l.href} className="flex min-h-12 items-center text-lg font-semibold underline underline-offset-3">
+              {l.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {sure ? (
+        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-soft px-4 py-3">
+          <p className="mr-auto font-semibold">Lose this company and start again?</p>
+          <Quiet onClick={() => setSure(false)}>Keep it</Quiet>
+          <Go onClick={onRestart}>Start again</Go>
+        </div>
+      ) : (
+        <Quiet className="mt-4 w-full" onClick={() => setSure(true)}>
+          Start a new company
+        </Quiet>
+      )}
+    </Sheet>
+  );
+}
+
+const TOOLS = [
+  { is: "trade", name: "Trade", icon: ArrowLeftRight },
+  { is: "build", name: "Build", icon: Hammer },
+  { is: "ideas", name: "Ideas", icon: Lightbulb },
+  { is: "accounts", name: "Accounts", icon: ChartNoAxesColumn },
+] as const;
+
+export function Play() {
+  const { ready, value: s, set } = useStored(KELPIE);
+  const { value: kept } = useStored(KEPT);
+  const [speed, setSpeed] = useState<Speed>(1);
+  const [open, setOpen] = useState<Open>(null);
+
+  const restart = () => {
+    save(KEPT, null);
+    set(newKelpie(Date.now() % 1_000_000_007));
+    setOpen(null);
+    setSpeed(1);
+  };
+  useEffect(() => {
+    if (ready && !load(KELPIE)) save(KELPIE, newKelpie(Date.now() % 1_000_000_007));
+  }, [ready]);
+
+  const notice = open ? undefined : s?.notices[0];
+  const running = !!s && !s.over && !open && !notice;
+  const pace = running ? PACE[speed] : 0;
+  useEffect(() => {
+    if (!pace) return;
+    const timer = setInterval(() => !document.hidden && passDay(), pace);
+    return () => clearInterval(timer);
+  }, [pace]);
+
+  if (!s) return <main className="h-dvh bg-bg" aria-busy />;
+
+  const close = () => setOpen(null);
+  // Read afresh, as closing a notice can follow straight on from answering it
+  const seen = () => {
+    const latest = load(KELPIE);
+    if (latest) set({ ...latest, notices: latest.notices.slice(1) });
+  };
+  const now = today(s);
+  const wind = now.wind < 0.16 ? 0 : now.wind < 0.45 ? 1 : 2;
+  const [kind, which] = (notice ?? "").split(":");
+  const sheet = { s, set, onClose: close };
+  const ideas = IDEA_KEYS.filter((k) => blocked(s, k) === null).length;
+  return (
+    <main className="relative flex h-dvh flex-col overflow-hidden bg-[#6db795]">
+      <div className="absolute inset-0 top-28 bottom-24" style={{ containerType: "size" }}>
+        <World farms={s.farms} plant={s.plant} plantOn={s.plantOn} battery={s.battery} homes={s.homes} seats={s.seats.join(" ")} season={seasonOf(s.day)} wind={wind} className="absolute inset-0 size-full overflow-visible" />
+        {!s.over && <Pins s={s} open={setOpen} />}
+      </div>
+      <Top s={s} speed={speed} setSpeed={setSpeed} open={setOpen} />
+      <div className="z-10 mx-auto mt-auto w-full max-w-[760px] px-2 pb-2">
+        <div className="mb-1.5 rounded-2xl bg-ink/90 px-3 py-2 text-[15px] leading-snug text-white">
+          <p className="flex flex-wrap gap-x-4 font-semibold tabular-nums">
+            <span>Power £{Math.round(now.power)}</span>
+            <span>Winter £{Math.round(now.winter)}</span>
+            <span>Wind {pct(now.wind)}</span>
+          </p>
+          <p aria-live="polite">{s.news[0]?.text}</p>
+        </div>
+        <nav aria-label="Run the company" className="grid grid-cols-4 gap-1 rounded-2xl bg-card p-1 text-text shadow-[0_3px_0_rgb(4_28_32/0.35)]">
+          {TOOLS.map(({ is, name, icon: Icon }) => (
+            <button key={is} type="button" onClick={() => setOpen({ is })} className="relative flex min-h-13 flex-col items-center justify-center rounded-xl text-[13px] font-bold hover:bg-soft">
+              <Icon className="size-5" aria-hidden />
+              {name}
+              {is === "ideas" && ideas > 0 && <span className="absolute top-1 left-1/2 ml-2 grid size-5 place-items-center rounded-full bg-sun text-xs text-ink">{ideas}</span>}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {open?.is === "job" && <JobSheet key={open.id} id={open.id} {...sheet} />}
+      {open?.is === "trade" && <TradeSheet {...sheet} onBuild={() => setOpen({ is: "build" })} />}
+      {open?.is === "build" && <BuildSheet {...sheet} />}
+      {open?.is === "ideas" && <IdeasSheet {...sheet} />}
+      {open?.is === "accounts" && <AccountsSheet {...sheet} />}
+      {open?.is === "menu" && <MenuSheet onRestart={restart} onClose={close} />}
+      {open?.is === "goal" && GOALS[s.goal] && (
+        <Sheet title={GOALS[s.goal].text} onClose={close}>
+          <p className="text-[17px]">{GOALS[s.goal].why}</p>
+          <p className="mt-2 text-muted">
+            Goal {s.goal + 1} of {GOALS.length}. Worth {GOAL_KNOW} know-how.
+          </p>
+          <Go className="mt-5 w-full" onClick={close}>
+            Back to work
+          </Go>
+        </Sheet>
+      )}
+
+      {kind === "hello" && <Hello onClose={seen} />}
+      {kind === "month" && <MonthSheet key={which} s={s} n={Number(which)} onClose={seen} />}
+      {kind === "job" && <JobSheet key={which} s={s} id={which} set={(next) => set(reach(next))} onClose={seen} />}
+      {kind === "end" && (
+        <EndSheet
+          s={s}
+          kept={kept}
+          onAgain={restart}
+          onBack={() => {
+            if (kept) set(kept);
+          }}
+          onClose={seen}
+        />
+      )}
+      {s.over && !notice && !open && (
+        <div className="absolute inset-x-0 top-1/2 z-10 flex justify-center">
+          <Go onClick={() => set({ ...s, notices: ["end"] })}>See how it ended</Go>
+        </div>
+      )}
+    </main>
+  );
+}

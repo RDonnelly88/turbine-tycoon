@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+/*
+ * A Hydro Board travel poster: loch-deep teal, flat hills, and the yellow and
+ * red that pylons and warning signs are painted in. Every colour is a token,
+ * so light and dark are one design.
+ */
+:root {
+  color-scheme: light;
+  --bg: #0c4b53;
+  --bar: #093c43;
+  --card: #ffffff;
+  --text: #0b2f35;
+  --muted: #4c676c;
+  --soft: #e3f1ee;
+  --edge: #bcd5d2;
+  --chart: #0a7480;
+  --good: #0b7a43;
+  --good-soft: #d9f3e2;
+  --fair: #8a5a00;
+  --fair-soft: #ffefc4;
+  --bad: #c22d17;
+  --bad-soft: #ffe2da;
+}
+
+:root:not([data-theme="light"]) {
+  @media (prefers-color-scheme: dark) {
+    color-scheme: dark;
+    --bg: #06262b;
+    --bar: #041c20;
+    --card: #0e3940;
+    --text: #eefaf7;
+    --muted: #a5c4c3;
+    --soft: #17494f;
+    --edge: #2c666c;
+    --chart: #5fd0cd;
+    --good: #7fe3a6;
+    --good-soft: #104f3a;
+    --fair: #ffd66b;
+    --fair-soft: #4b4116;
+    --bad: #ffa08c;
+    --bad-soft: #5a2620;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #06262b;
+  --bar: #041c20;
+  --card: #0e3940;
+  --text: #eefaf7;
+  --muted: #a5c4c3;
+  --soft: #17494f;
+  --edge: #2c666c;
+  --chart: #5fd0cd;
+  --good: #7fe3a6;
+  --good-soft: #104f3a;
+  --fair: #ffd66b;
+  --fair-soft: #4b4116;
+  --bad: #ffa08c;
+  --bad-soft: #5a2620;
+}
+
+/* The same under both themes */
+:root {
+  --ink: #0b2f35;
+  --sun: #ffcb2e;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bar: var(--bar);
+  --color-card: var(--card);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-soft: var(--soft);
+  --color-edge: var(--edge);
+  --color-chart: var(--chart);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-fair: var(--fair);
+  --color-fair-soft: var(--fair-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-ink: var(--ink);
+  --color-sun: var(--sun);
+  --font-sans: var(--font-sans-face), system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: #ffffff;
+  overflow-x: clip;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--sun);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  dialog::backdrop {
+    background: rgb(4 28 32 / 0.6);
+  }
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-display-face), "Futura", "Century Gothic", sans-serif;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+}
+
+.blades {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blades {
+    animation: turn var(--spin, 9s) linear infinite;
+  }
+  .flake {
+    animation: fall 7s linear infinite;
+  }
+  .bob {
+    animation: bob 1.7s ease-in-out infinite;
+  }
+  .puff {
+    animation: puff 4.8s ease-out infinite;
+  }
+  .hop {
+    animation: hop 1.5s ease-in-out infinite;
+  }
+}
+/* Someone at a keyboard */
+@keyframes bob {
+  50% {
+    translate: 0 -1.2px;
+  }
+}
+@keyframes hop {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes puff {
+  from {
+    transform: translate(0, 0) scale(0.5);
+    opacity: 0.95;
+  }
+  to {
+    transform: translate(26px, -72px) scale(2.2);
+    opacity: 0;
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fall {
+  from {
+    transform: translateY(-60px);
+  }
+  to {
+    transform: translateY(var(--fall, 620px));
+  }
+}

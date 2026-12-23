@@ -1,0 +1,73 @@
+"use client";
+
+import { Rich, Sheet } from "@/components/rich";
+import { Go } from "@/components/ui";
+import { IDEAS, IDEA_KEYS, MAX_FARMS, MAX_HOMES, SEATS, SEAT_KEYS, blocked, buy, costOf, type Buy, type Kelpie } from "@/lib/kelpie/company";
+import { reach } from "@/lib/kelpie/goals";
+import { term } from "@/lib/terms";
+
+const THINGS: { key: Buy; name: string; why: string; count?: (s: Kelpie) => string }[] = [
+  { key: "farm", name: "Wind farm", why: "Makes about 50 MW on average, and nothing at all on a still day. This is your share of the cost. A lender pays the rest, and you pay them back every day.", count: (s) => `${s.farms} of ${MAX_FARMS}` },
+  { key: "homes", name: "50,000 homes", why: "They pay a fixed price for whatever they use. It’s good money while power’s cheap.", count: (s) => `${s.homes} of ${MAX_HOMES}` },
+  ...SEAT_KEYS.map((k) => ({ key: k, name: SEATS[k].name, why: SEATS[k].why })),
+  { key: "plant", name: "Ardvane gas plant", why: "400 MW that runs whenever power’s worth more than its gas and carbon. It earns most when the wind drops." },
+  { key: "battery", name: "Battery", why: "Fills up when power’s cheap and sells it back when it’s dear. The wilder the day, the more it makes." },
+];
+const cash = (m: number) => `£${m}m`;
+
+function Row({ s, what, name, why, price, count, onBuy }: { s: Kelpie; what: Buy; name: string; why: string; price: string; count?: string; onBuy: () => void }) {
+  const no = blocked(s, what);
+  const done = no === "Done" || no === "All built";
+  return (
+    <li className="border-t border-edge py-3 first:border-0">
+      <div className="flex items-center gap-3">
+        <h3 className="mr-auto text-lg leading-tight font-bold">
+          {name} {count && <span className="text-[15px] font-normal text-muted">{count}</span>}
+        </h3>
+        {done ? (
+          <span className="font-semibold text-good">{no}</span>
+        ) : (
+          <Go disabled={no !== null} onClick={onBuy} aria-label={`${name}, ${price}`}>
+            {price}
+          </Go>
+        )}
+      </div>
+      <p className="mt-1 max-w-[60ch] text-[15px]">
+        <Rich>{why}</Rich>
+      </p>
+      {no && !done && <p className="mt-1 text-[15px] font-semibold text-fair">{no}</p>}
+    </li>
+  );
+}
+
+type Props = { s: Kelpie; set: (next: Kelpie) => void; onClose: () => void };
+
+export function BuildSheet({ s, set, onClose }: Props) {
+  return (
+    <Sheet title="Build and hire" onClose={onClose}>
+      <p className="mb-2 font-semibold">You have £{s.cash.toFixed(1)}m.</p>
+      <ul>
+        {THINGS.map((t) => (
+          <Row key={t.key} s={s} what={t.key} name={t.name} why={t.why} price={cash(costOf(s, t.key))} count={t.count?.(s)} onBuy={() => set(reach(buy(s, t.key)))} />
+        ))}
+      </ul>
+    </Sheet>
+  );
+}
+
+export function IdeasSheet({ s, set, onClose }: Props) {
+  return (
+    <Sheet title="Ideas" onClose={onClose}>
+      <p className="mb-2">
+        You have <strong>{s.know} know-how</strong>. You earn it by getting jobs right, and by meeting goals.
+      </p>
+      <ul>
+        {IDEA_KEYS.map((k) => {
+          const { name, does, term: word, know } = IDEAS[k];
+          const known = word && term(word);
+          return <Row key={k} s={s} what={k} name={name} why={known ? `${does} Word to know: [[${word}|${known.name}]].` : does} price={String(know)} onBuy={() => set(reach(buy(s, k)))} />;
+        })}
+      </ul>
+    </Sheet>
+  );
+}

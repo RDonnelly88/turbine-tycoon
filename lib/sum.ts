@@ -1,0 +1,50 @@
+/**
+ * Works out what's typed into an answer box, so "170 / 100 / 0.0293071" will
+ * do as well as "58.01". Null for anything that isn't a sum.
+ */
+export function sum(text: string): number | null {
+  const s = text.replace(/[£,\s%]|p$|m$/g, "").replace(/[×x]/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
+  let i = 0;
+  let ok = s.length > 0;
+  const number = (): number => {
+    const found = /^\d*\.?\d+|^\d+\.?/.exec(s.slice(i));
+    if (!found) {
+      ok = false;
+      return Number.NaN;
+    }
+    i += found[0].length;
+    return Number(found[0]);
+  };
+  const atom = (): number => {
+    if (s[i] === "-") {
+      i++;
+      return -atom();
+    }
+    if (s[i] !== "(") return number();
+    i++;
+    const inside = addition();
+    if (s[i] === ")") i++;
+    else ok = false;
+    return inside;
+  };
+  const product = (): number => {
+    let a = atom();
+    while (ok && (s[i] === "*" || s[i] === "/")) {
+      const by = s[i++];
+      const b = atom();
+      a = by === "*" ? a * b : a / b;
+    }
+    return a;
+  };
+  const addition = (): number => {
+    let a = product();
+    while (ok && (s[i] === "+" || s[i] === "-")) {
+      const by = s[i++];
+      const b = product();
+      a = by === "+" ? a + b : a - b;
+    }
+    return a;
+  };
+  const value = addition();
+  return ok && i === s.length && Number.isFinite(value) ? value : null;
+}

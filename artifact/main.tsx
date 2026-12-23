@@ -1,0 +1,35 @@
+import { useEffect, type ComponentType } from "react";
+import { createRoot } from "react-dom/client";
+import { usePathname } from "next/navigation";
+import { About } from "@/components/about";
+import { Drills } from "@/components/drills";
+import { Floor } from "@/components/floor";
+import { Home } from "@/components/home";
+import { Play } from "@/components/play/play";
+import { Practice } from "@/components/practice";
+import { Glossary } from "@/components/rich";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { Terms } from "@/components/terms";
+
+const PAGES: Record<string, ComponentType> = { "/": Home, "/play": Play, "/practice": Practice, "/floor": Floor, "/drills": Drills, "/terms": Terms, "/about": About };
+
+function App() {
+  const path = usePathname();
+  const Page = PAGES[path] ?? Home;
+  // In braces: newer browsers return a promise from scrollTo, and React would call it as a clean-up
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [path]);
+  return (
+    <Glossary>
+      <SiteHeader />
+      <div className="flex-1">
+        <Page />
+      </div>
+      <SiteFooter />
+    </Glossary>
+  );
+}
+
+createRoot(document.getElementById("app")!).render(<App />);

@@ -1,0 +1,56 @@
+"use client";
+
+import { useState } from "react";
+import { Check, Search } from "lucide-react";
+import { Card, MAIN, PageHead, Pick } from "@/components/ui";
+import { useStored } from "@/hooks/use-stored";
+import { KNOWN_AT } from "@/lib/drills";
+import { KNOWN } from "@/lib/stores";
+import { CATEGORIES, TERMS, type Category } from "@/lib/terms";
+
+const ALL = "all";
+
+export function Terms() {
+  const { value: known } = useStored(KNOWN);
+  const [find, setFind] = useState("");
+  const [cat, setCat] = useState<Category | typeof ALL>(ALL);
+  const words = find.trim().toLowerCase().replaceAll("'", "’");
+  const shown = TERMS.filter((t) => (cat === ALL || t.cat === cat) && (!words || `${t.name} ${t.is}`.toLowerCase().includes(words)))
+    // A match on the name before one in the meaning
+    .toSorted((a, b) => (words ? Number(b.name.toLowerCase().includes(words)) - Number(a.name.toLowerCase().includes(words)) : 0) || a.name.localeCompare(b.name));
+  return (
+    <main className={MAIN}>
+      <PageHead title="Glossary" help={`${TERMS.length} words from the trading floor, what they mean and why they matter.`} />
+      <Card>
+        <label htmlFor="find" className="sr-only">
+          Find a word
+        </label>
+        <div className="relative">
+          <Search className="absolute top-3.5 left-3.5 size-5 text-muted" aria-hidden />
+          <input id="find" type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find a word" className="min-h-12 w-full rounded-xl border-2 border-edge bg-card pr-3 pl-11 text-lg placeholder:text-muted" />
+        </div>
+        <div className="mt-3">
+          <Pick label="Kind of word" options={[ALL, ...Object.keys(CATEGORIES)] as (Category | typeof ALL)[]} value={cat} onChange={setCat} names={{ [ALL]: "All", ...CATEGORIES }} />
+        </div>
+        <p aria-live="polite" className="mt-4 text-muted">
+          {shown.length ? `${shown.length} ${shown.length === 1 ? "word" : "words"}` : "Nothing by that name."}
+        </p>
+        <dl>
+          {shown.map((t) => (
+            <div key={t.id} className="border-t border-edge py-4 first:mt-2">
+              <dt className="display flex items-center gap-2 text-xl">
+                {t.name}
+                {(known[t.id] ?? 0) >= KNOWN_AT && <Check className="size-5 text-good" aria-label="You know this one" />}
+              </dt>
+              <dd className="mt-1 max-w-[66ch]">{t.is}</dd>
+              <dd className="mt-1.5 max-w-[66ch] text-muted">
+                <strong className="text-text">Why it matters: </strong>
+                {t.why}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+    </main>
+  );
+}
