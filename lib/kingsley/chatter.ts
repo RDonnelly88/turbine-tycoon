@@ -1,5 +1,5 @@
 import { VAR_LIMIT, covered, has, open, today, value, varNow, type Kingsley } from "@/lib/kingsley/company";
-import { RIVAL, rivalWorth } from "@/lib/kingsley/rival";
+import { RIVAL, RIVAL_IN_FULL, rivalWorth } from "@/lib/kingsley/rival";
 import { startOf } from "@/lib/kingsley/starts";
 import { FREEZE, THAW, WINTER } from "@/lib/kingsley/year";
 import { NEAR_SHEEP, headOf, onFoot, type Spot } from "@/lib/kingsley/map";
@@ -202,7 +202,7 @@ export function thoughtOf(s: Kingsley, { key, who }: Folk, nth: number): string 
 
 /** The office tannoy. The first is always the first, and the rest come in any order. */
 export const TANNOY: Line[] = [
-  "Welcome to Kingsley. Tap on anybody to see what they’re thinking. Tap on the cat at your own risk.",
+  "Welcome to Kingsley Power. Tap on anybody to see what they’re thinking. Tap on the cat at your own risk.",
   [(s) => s.battery, "Would whoever’s charging a car off the battery please stop."],
   "The lift’s out of order. We’re in a one-storey building, so please report whoever put in a lift.",
   "Staff are reminded that “it was windy” isn’t a reason to be late. We of all people.",
@@ -222,7 +222,7 @@ export const TANNOY: Line[] = [
   [loved, "A child’s sent us a drawing of a turbine with a smile on it. It’s going up in reception."],
   [windy, "It’s windy out. Hats at your own risk, and well done, everybody."],
   [still, "There’s no wind today. Would everyone please open a door and close it again."],
-  [losing, `Whoever’s wearing the ${RIVAL} lanyard, we can see you.`],
+  [losing, `Whoever’s wearing the ${RIVAL_IN_FULL} lanyard, we can see you.`],
   [wintry, "Would people please stop putting jumpers on the plants. They’re plastic."],
   "Today’s fire drill has been put off, as it’s raining.",
   "Ron’s had breakfast. Please don’t believe anything you’re told.",

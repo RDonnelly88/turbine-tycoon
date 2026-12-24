@@ -73,7 +73,7 @@ export function Hello({ s, onClose, onShow }: { s: Kingsley; onClose: () => void
   // Its first lesson is about selling wind, and there isn't any
   const teach = s.farms > 0;
   return (
-    <Sheet title="Welcome to Kingsley" onClose={onClose}>
+    <Sheet title="Welcome to Kingsley Power" onClose={onClose}>
       {s.beat !== undefined && (
         <p className="mb-4 rounded-xl border-2 border-sun bg-fair-soft px-4 py-3">
           <strong>Somebody’s sent you their year.</strong> They finished on £{s.beat}m. You’ve got the same weather, prices and rival, so it’s a fair fight.

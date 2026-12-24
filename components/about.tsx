@@ -102,7 +102,7 @@ export function About() {
         <Card>
           <h2 className="display text-2xl">What&rsquo;s made up</h2>
           <ul className="mt-2 flex list-disc flex-col gap-2 pl-5">
-            <li>Kingsley Power, Morton, their people, their power stations and their rules. The rules are built the way these usually are, but each firm&rsquo;s are different.</li>
+            <li>Kingsley Power, Green-Power Morton, their people, their power stations and their rules. The rules are built the way these usually are, but each firm&rsquo;s are different.</li>
             <li>What things cost. Prices to build are cut down so that a year’s enough to grow in. Your £9m wind farm is a small share of a much bigger bill, with a lender paying the rest.</li>
             <li>One price a day, and one wind speed for all of Britain. Real power’s traded every half hour, and it’s always windy somewhere.</li>
             <li>The names. If you follow Partick Thistle, a few of them might ring a bell. Nobody here is a real person.</li>

@@ -2,7 +2,7 @@
 
 A little tycoon game about the energy business. You're given a small, made-up power company
 in April, with one wind farm and one analyst, and you try to get it through February,
-ahead of Morton down the road.
+ahead of Green-Power Morton down the road.
 
 - **Play.** The clock runs, prices move, and work turns up on people's desks. Spend the
   money on wind farms, a gas plant, homes to supply and people to run it all. Sell the

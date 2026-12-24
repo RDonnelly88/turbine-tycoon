@@ -10,7 +10,7 @@ import { awardsOf } from "@/lib/kingsley/awards";
 import { FACILITY, LINES, LINE_KEYS, VAR_LIMIT, covered, draw, endingOf, good, has, isLast, marginFor, monthName, open, profitOf, value, varNow, type Kingsley, type Month } from "@/lib/kingsley/company";
 import { linkTo } from "@/lib/kingsley/challenge";
 import { record } from "@/lib/kingsley/jobs";
-import { RIVAL, rivalWorth } from "@/lib/kingsley/rival";
+import { RIVAL, RIVAL_IN_FULL, rivalWorth } from "@/lib/kingsley/rival";
 import { FREEZE, dateOf } from "@/lib/kingsley/year";
 import { BEST } from "@/lib/stores";
 import { num, pct } from "@/lib/units";
@@ -24,7 +24,7 @@ function Table({ m }: { m: Month }) {
       <dt>
         <Rich>{name}</Rich>
       </dt>
-      <dd className="tabular-nums">{inMillions(n, true)}</dd>
+      <dd className="shrink-0 whitespace-nowrap tabular-nums">{inMillions(n, true)}</dd>
     </div>
   );
   return (
@@ -166,7 +166,7 @@ function Rivals({ s }: { s: Kingsley }) {
       <dl className="mt-1 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5">
         {[
           { name: "Kingsley Power", is: us, fill: "bg-chart" },
-          { name: RIVAL, is: them, fill: "bg-muted" },
+          { name: RIVAL_IN_FULL, is: them, fill: "bg-muted" },
         ].map((c) => (
           <div key={c.name} className="contents">
             <dt>{c.name}</dt>

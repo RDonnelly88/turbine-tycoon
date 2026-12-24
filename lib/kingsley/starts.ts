@@ -24,7 +24,7 @@ export const STARTS = {
   wind: {
     name: "One wind farm",
     text: "One farm, £20m and a year to build a company. Start here if you’re new.",
-    news: "Your first day at Kingsley. One wind farm, one analyst and £20m.",
+    news: "Your first day at Kingsley Power. One wind farm, one analyst and £20m.",
     hello: ["“I’ve got one wind farm, one very good analyst and £20m. I’d like you to turn it into a proper power company.”", "“You’ve got until the end of February. The last few winters have been easy. I don’t think this one will be.”"],
     day: 0,
     rival: [62, 116],
@@ -33,7 +33,7 @@ export const STARTS = {
   winter: {
     name: "Just the winter",
     text: "About five minutes. It’s New Year’s Day, the company’s built, and there’s £24m to spend before the cold.",
-    news: "New Year’s Day at Kingsley. Two wind farms, 100,000 homes and £24m.",
+    news: "New Year’s Day at Kingsley Power. Two wind farms, 100,000 homes and £24m.",
     hello: ["“Happy New Year! You’ve got two wind farms, 100,000 homes and a good team. You’ve also got £24m, and about a month to decide what to do with it.”", "“The forecasters don’t like the look of February. Get us to the end of it.”"],
     points: [
       ["You make power and sell it.", "Your homes pay a fixed price, and use more when it’s cold."],
@@ -47,7 +47,7 @@ export const STARTS = {
   breezy: {
     name: "All wind",
     text: "Three wind farms and the £30m loan that built them. Plenty of power, and a bank to pay back.",
-    news: "Your first day at Kingsley. Three wind farms, and a bank that’s keen to hear how they’re doing.",
+    news: "Your first day at Kingsley Power. Three wind farms, and a bank that’s keen to hear how they’re doing.",
     hello: ["“Three wind farms! I know. I got carried away, and then I got a loan. We owe the bank £30m.”", "“They’ll make plenty of power. What they’ll earn for it is up to the price, until you do something about that.”"],
     points: [
       ["You make a lot of power.", "It’s sold at each day’s price, by itself, and some days that’s not much."],
@@ -61,7 +61,7 @@ export const STARTS = {
   green: {
     name: "Going green",
     text: "An old gas company with its first wind farm, not much cash and fewer friends. Turn it round.",
-    news: "Your first day at Kingsley. One old gas plant, and one new wind farm.",
+    news: "Your first day at Kingsley Power. One old gas plant, and one new wind farm.",
     hello: ["“We’ve burned gas at Ardvane for thirty years. Last month we switched on our first wind farm, and I stood on the hill and grinned like an idiot.”", "“I want more of those. We haven’t much money, and people don’t believe us yet. Show them.”"],
     points: [
       ["The gas plant pays the bills for now.", "It runs when power’s worth more than its gas and carbon."],
@@ -75,7 +75,7 @@ export const STARTS = {
   homes: {
     name: "Homes, and no power",
     text: "150,000 homes to supply, and not a single turbine. The hardest one.",
-    news: "Your first day at Kingsley. There are 150,000 homes to supply, and nothing to supply them with.",
+    news: "Your first day at Kingsley Power. There are 150,000 homes to supply, and nothing to supply them with.",
     hello: ["“We’ve got 150,000 homes on a fixed price, and we buy every bit of their power on the day. It’s been fine. The last few winters were easy.”", "“If this one isn’t, we’re in trouble. I’d like some wind farms, please.”"],
     points: [
       ["You’re short.", "You’ve promised power you haven’t got. If the price goes up, you lose."],

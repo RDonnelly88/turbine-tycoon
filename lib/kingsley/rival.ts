@@ -6,11 +6,13 @@ import { hash, random } from "@/lib/random";
 import { num } from "@/lib/units";
 
 /*
- * Morton: the same size as Kingsley on the first day, and after the same
+ * Green-Power Morton: the same size as Kingsley on the first day, and after the same
  * hills and the same homes. How it does is settled by the seed, plus whatever
  * the player lets it have.
  */
 export const RIVAL = "Morton";
+/** In full, for signs, vans and first mentions */
+export const RIVAL_IN_FULL = "Green-Power Morton";
 
 /** What the seed says about it: how fast it grows, and what the freeze costs it, in £m. */
 function luck(s: Kingsley) {
@@ -60,7 +62,7 @@ const warning = (id: string, day: number, name: string): Moment => ({
     from: "isla",
     body: [
       `**${name}** is going to auction on **${dateOf(day)}**. It’s one of the windiest spots I’ve seen, and it should go for less than it costs to start from nothing.`,
-      `They’ll want to see that we’ve got the money. If we have about **£${ready}m** in the bank that morning, we can bid. **${RIVAL}** certainly will.`,
+      `They’ll want to see that we’ve got the money. If we have about **£${ready}m** in the bank that morning, we can bid. **${RIVAL_IN_FULL}** certainly will.`,
     ],
   }),
 });
@@ -164,7 +166,7 @@ export const RIVALRY: Moment[] = [
       kind: "choice",
       title: "I’ve had an offer",
       from: "kris",
-      body: [`“I wanted you to hear it from me. **${RIVAL}** have offered me half as much again. I like it here. But I’ve been in the same seat for six years, and my wife’s seen the letter.”`],
+      body: [`“I wanted you to hear it from me. **${RIVAL_IN_FULL}** have offered me half as much again. I like it here. But I’ve been in the same seat for six years, and my wife’s seen the letter.”`],
       options: [
         { text: "“I’ll give you double. Don’t tell anyone else, sign here, and we’ll say no more about it. I can’t lose you before winter.”", marks: { judgement: 0, people: 1 }, effect: { profit: -0.9 }, reply: "He signed. By Friday the whole desk knew, and three of them had letters of their own. Yours was the first office secret to last under an hour." },
         { text: "“I’d hate to lose you. Let’s talk about what you’d like to be doing next, and I’ll get your pay looked at properly.”", marks: { judgement: 2, people: 2 }, effect: { profit: -0.2, trust: 3 }, reply: "He wanted to train the new ones, and nobody had ever asked. He’s staying, for a fair rise and a title. The letter’s in the recycling." },
