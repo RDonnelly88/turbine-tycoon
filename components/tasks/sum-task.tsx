@@ -107,7 +107,7 @@ export function SumTask({ task, answer, onAnswer }: { task: Ask; answer?: Answer
           onChange={(e) => setText(e.target.value)}
           autoComplete="off"
           enterKeyHint="done"
-          placeholder="A number, or a sum like 170/100"
+          placeholder="58, or 170 / 100"
           className="min-h-12 min-w-0 flex-1 basis-40 rounded-xl border-2 border-edge bg-card px-3 text-lg tabular-nums placeholder:text-base placeholder:text-muted"
         />
         <Go type="submit" disabled={value === null}>
