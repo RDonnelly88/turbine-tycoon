@@ -457,3 +457,14 @@ test("Kris says why it’s only the winter, and Trade does too until it comes", 
   await expect(page.getByRole("dialog", { name: "Trade", exact: true })).toBeVisible();
   await expect(page.getByText("Why only the winter?")).toHaveCount(0);
 });
+
+test("Trade says whether to buy or sell, going by what you’ve got", async ({ page }) => {
+  for (const [sold, row] of [[0, /You’ve power to spare/], [300, /You’ve promised too much/]] as const) {
+    await openAt(page, { ...grown(100), sold });
+    await page.getByRole("button", { name: "Trade", exact: true }).click();
+    const trade = page.getByRole("dialog", { name: "Trade", exact: true });
+    await trade.getByText("Should I buy or sell?").click();
+    await expect(trade.getByRole("row", { name: row })).toContainText("That’s you now");
+    await expect(trade.getByText("That’s you now")).toHaveCount(1);
+  }
+});

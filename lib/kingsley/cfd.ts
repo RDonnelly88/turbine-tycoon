@@ -36,7 +36,7 @@ export const ROUND: Moment[] = [
       title: "A CfD round’s opening",
       from: "isla",
       body: [
-        "The government’s about to hold a round of [[cfd|CfDs]], and we’ve got a hill we could put in for it. A CfD fixes what a **new** wind farm earns for each MWh, for **20 years**. If power’s cheaper than that, it’s topped up. If it’s dearer, it **pays the extra back**.",
+        "The next [[cfd|CfD]] round’s about to open, and we’ve got a site with planning permission that we could bid in. A CfD fixes what a **new** wind farm earns for each MWh, for **20 years**. If power’s cheaper than that, it’s topped up. If it’s dearer, it **pays the extra back**.",
         `Lenders love a fixed price, so they’d put up nearly all the money. Our share would be **£${SHARE}m**, instead of **£${own}m**. Bids go in on **${dateOf(DAY)}**, so have **£${SHARE + 1}m** in the bank by then.${board ? " It’d be our last farm, so we’ll need **the boardroom** open too." : ""}`,
       ],
     }),
@@ -57,7 +57,7 @@ export const ROUND: Moment[] = [
     },
     does: (s, picked) => {
       if (picked.flag !== "c-won") return s;
-      if (s.cash < SHARE + 0.5 || !room(s)) return tell(s, `Kingsley won a CfD, and couldn’t ${room(s) ? "pay for its share of the farm" : "find a hill to use it on"}. Ruth’s had to give it back.`);
+      if (s.cash < SHARE + 0.5 || !room(s)) return tell(s, `Kingsley won a CfD, and couldn’t ${room(s) ? "pay for its share of the farm" : "find a site to use it on"}. Ruth’s had to give it back.`);
       const strike = s.facts["c-round"][1];
       return tell({ ...addFarm(s, SHARE), cfd: strike }, `Kingsley’s won a CfD. The new wind farm gets £${strike} a MWh, whatever power costs.`);
     },
@@ -78,8 +78,8 @@ export const ROUND: Moment[] = [
           reply: `You’re in, and it came out at **£${settles}**. That’s your [[strike|strike price]]. When everyone gets the same, you can’t lose by saying what you really need. The farm earns £${settles} from now on. When power’s dearer than that, the extra goes back towards people’s bills.`,
           flag: "c-won",
         },
-        { text: `“£${TOO_LOW}. Nobody’s going to go lower than that, so we’re sure to get one.”`, marks: { judgement: 1 }, reply: `You’re in, and you got away with it. It came out at **£${settles}**, and everyone gets the same. If enough of the others had been as keen, it’d have come out at £${TOO_LOW}, and we’d have lost money on that hill for 20 years.`, flag: "c-won" },
-        { text: "“Nothing. I’d sooner take whatever the market’s paying than be stuck at seventy-odd.”", marks: { judgement: 1 }, reply: `It came out at **£${settles}**. You’ll be glad you kept out while power’s dear. But nobody knows what it’ll be in five years, never mind twenty, and it’s the fixed price that gets a lender to pay for most of the farm. We’ve still got the hill.` },
+        { text: `“£${TOO_LOW}. Nobody’s going to go lower than that, so we’re sure to get one.”`, marks: { judgement: 1 }, reply: `You’re in, and you got away with it. It came out at **£${settles}**, and everyone gets the same. If enough of the others had been as keen, it’d have come out at £${TOO_LOW}, and we’d have lost money on that site for 20 years.`, flag: "c-won" },
+        { text: "“Nothing. I’d sooner take whatever the market’s paying than be stuck at seventy-odd.”", marks: { judgement: 1 }, reply: `It came out at **£${settles}**. You’ll be glad you kept out while power’s dear. But nobody knows what it’ll be in five years, never mind twenty, and it’s the fixed price that gets a lender to pay for most of the farm. We’ve still got the site.` },
       ],
     }),
   },

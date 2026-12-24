@@ -16,7 +16,7 @@ export const AWARDS: Award[] = [
   { name: "Winged It", why: () => "You never sold a single bit of the winter ahead, and got away with it.", won: (s) => done(s) && s.traded === 0 },
   { name: "Look, No Gas", why: () => "You got through a whole winter without owning a gas plant. Mark sends his regards.", won: (s) => done(s) && !s.plant },
   { name: "Named in Several Letters", why: () => "The lights stayed on. The customers would still like a word.", won: (s) => done(s) && s.trust < 40 },
-  { name: "Biggest Fan", why: () => "You put a wind farm on every hill there was.", won: (s) => s.farms >= MAX_FARMS },
+  { name: "Biggest Fan", why: () => "You put a wind farm on every site there was.", won: (s) => s.farms >= MAX_FARMS },
   { name: "Everybody’s Favourite", why: () => "People have started waving at the van.", won: (s) => done(s) && s.trust >= 90 },
   { name: "Would You Get That?", why: (s) => `${s.missed.length} people are still waiting for an answer.`, won: (s) => s.missed.length >= 4 },
   { name: "Quarter of a Million Kettles", why: () => "You’re supplying as many homes as you’re allowed, and they all want tea at once.", won: (s) => s.homes >= MAX_HOMES },

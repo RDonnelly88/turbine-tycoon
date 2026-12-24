@@ -25,7 +25,7 @@ const G = {
   whole: { text: "Find power for all your homes", why: "Then it doesn’t matter to you what the price does.", where: "build", met: (s) => coming(s) >= homesAhead(s) },
   windy: { text: "Earn more from wind than gas", why: "In any one month. It’s the day that Kingsley stops being a gas company.", where: "build", met: (s) => s.months.some((m) => m.wind > m.plant) && s.farms >= 2 },
   battery: { text: "Build a battery", why: "It soaks up the wind when there’s plenty, and gives it back when there isn’t.", where: "build", met: (s) => s.battery },
-  all: { text: "Build your fourth wind farm", why: "There’s room for one more, and it’s a good hill.", where: "build", met: (s) => s.farms >= MAX_FARMS },
+  all: { text: "Build your fourth wind farm", why: "There’s room for one more, and it’s a good site.", where: "build", met: (s) => s.farms >= MAX_FARMS },
   spend: { text: "Put some of that money to work", why: "You could have another wind farm, a battery, a gas plant or a boardroom. You can’t have them all.", where: "build", met: (s) => s.farms > 2 || s.battery || s.plant || has(s, "board") },
 } satisfies Record<string, Goal>;
 

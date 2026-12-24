@@ -7,7 +7,7 @@ import { num } from "@/lib/units";
 
 /*
  * Greenwatt Morton: the same size as Kingsley on the first day, and after the same
- * hills and the same homes. How it does is settled by the seed, plus whatever
+ * sites and the same homes. How it does is settled by the seed, plus whatever
  * the player lets it have.
  */
 export const RIVAL = "Morton";
@@ -53,12 +53,12 @@ const m = (n: number) => `£${n.toFixed(1)}m`;
 const CARD = 1;
 const NOTICE = 21;
 const canBid = (s: Kingsley) => s.farms < MAX_FARMS && !needsBoard(s) && !s.ruth && s.cash >= costOf(s, "farm") + CARD;
-/** Word that a hill's coming up, in time to have the money ready. */
+/** Word that a site's coming up, in time to have the money ready. */
 const warning = (id: string, day: number, name: string): Moment => ({
   id: `${id}-soon`,
   day: day - NOTICE,
   who: "isla",
-  label: "A hill’s coming up",
+  label: "A site’s coming up",
   rush: 18,
   quiet: true,
   also: (s) => s.farms < MAX_FARMS,
@@ -66,7 +66,7 @@ const warning = (id: string, day: number, name: string): Moment => ({
   task: ([ready, board]) => ({
     id: `${id}-soon`,
     kind: "scene",
-    title: "A hill’s coming up",
+    title: "A site’s coming up",
     from: "isla",
     body: [
       `**${name}** comes up for sale on **${dateOf(day)}**. It’s one of the windiest spots I’ve seen, and it should go for less than it costs to start from nothing.`,
@@ -75,8 +75,8 @@ const warning = (id: string, day: number, name: string): Moment => ({
   }),
 });
 
-/** A hill that both of them want. The figures are kept with the job, as the price of a farm goes up with each one. */
-function hill(id: string, day: number, label: string, name: string, rising: boolean): Moment {
+/** A site that both of them want. The figures are kept with the job, as the price of a farm goes up with each one. */
+function site(id: string, day: number, label: string, name: string, rising: boolean): Moment {
   const lost = (s: Kingsley) => tell(gains(s, "farms"), `${name} went to ${RIVAL}.${s.farms < MAX_FARMS && !canBid(s) ? (needsBoard(s) ? " You couldn’t bid without a board." : " You hadn’t the money to bid.") : ""}`);
   return {
     id,
@@ -108,14 +108,14 @@ function hill(id: string, day: number, label: string, name: string, rising: bool
     task: ([own, a, b, c, theirs, low, mid, high]) => ({
       id,
       kind: "choice",
-      title: rising ? "Another hill" : "A hill for sale",
+      title: rising ? "Another site" : "A site for sale",
       from: "isla",
       body: [
         `“**${name}**’s up for sale, and it’s between us and **${RIVAL_IN_FULL}**. It’s windy, it’s got planning permission, and there’s room on the wires. We each put in **one bid** without seeing the other’s, and the higher one gets it. Building our next farm from nothing would cost **${m(own)}**.”`,
         `“${rising ? `${RIVAL} hate losing, so they go up each time.` : `${RIVAL} are careful with money.`} Their last three bids were **${m(a)}**, **${m(b)}** and **${m(c)}**. What do we write down?”`,
       ],
       options: [
-        { text: `“${m(low)}. It’s ${rising ? "more than they paid last time" : "about what these go for"}, and there’s no sense in paying over the odds.”`, marks: { judgement: 1 }, reply: `They bid **${m(theirs)}**, and it’s theirs. ${rising ? "Look at the three bids again. Each one’s about £0.5m more than the last, so the next one was easy to guess." : "They’d gone higher than that before, so they might again. The hill was worth more to us than the money we saved."}`, flag: `${id}-low` },
+        { text: `“${m(low)}. It’s ${rising ? "more than they paid last time" : "about what these go for"}, and there’s no sense in paying over the odds.”`, marks: { judgement: 1 }, reply: `They bid **${m(theirs)}**, and it’s theirs. ${rising ? "Look at the three bids again. Each one’s about £0.5m more than the last, so the next one was easy to guess." : "They’d gone higher than that before, so they might again. The site was worth more to us than the money we saved."}`, flag: `${id}-low` },
         { text: `“${m(mid)}. That should be just enough to beat them, and it’s still a good bit cheaper than starting from nothing.”`, marks: { judgement: 2 }, reply: `They bid **${m(theirs)}**. It’s ours! You worked out what it was worth to us, then what it was worth to them, and paid something in between.`, flag: `${id}-mid` },
         { text: `“${m(high)}. I don’t care what it costs, I’m not having them put their turbines up where we can see them from the office.”`, marks: { judgement: 0 }, reply: `It’s ours. They bid **${m(theirs)}**. You’ve paid more than it’d cost to build one from nothing, and that’s the [[winnerscurse|winner’s curse]].`, flag: `${id}-high` },
       ],
@@ -156,10 +156,10 @@ const poach = (id: string, day: number): Moment => ({
 
 export const RIVALRY: Moment[] = [
   warning("r-hill", 90, "Jaggy Hill"),
-  hill("r-hill", 90, "A hill for sale", "Jaggy Hill", false),
+  site("r-hill", 90, "A site for sale", "Jaggy Hill", false),
   poach("r-homes", 124),
   warning("r-hill-two", 190, "Thistle Brae"),
-  hill("r-hill-two", 190, "Another hill", "Thistle Brae", true),
+  site("r-hill-two", 190, "Another site", "Thistle Brae", true),
   {
     id: "r-kris",
     day: 208,

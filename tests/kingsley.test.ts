@@ -57,7 +57,7 @@ const PLANS: Record<StartKey, Buy[]> = {
   green: ["farm", "desk", "office", "homes", "farm", "homes", "risk", "battery", "board", "homes", "farm"],
   homes: ["farm", "office", "farm", "risk", "battery", "board", "farm", "plant", "farm"],
 };
-/** Whether a hill's coming up for sale, and a careful player would be keeping some money by for it. */
+/** Whether a site's coming up for sale, and a careful player would be keeping some money by for it. */
 const saving = (s: Kingsley) => ["r-hill", "r-hill-two"].some((id) => `${id}-soon` in s.answers && !(id in s.answers) && s.day <= DATED.find((d) => d.id === id)!.day);
 
 /** Plays a whole year the same way every day. */
@@ -67,7 +67,7 @@ function play(seed: number, { buys, cover = 0, early = 0, answer, start }: Robot
   while (!s.over) {
     s = { ...s, notices: [] };
     if (answer) for (const l of s.live) s = settle(s, l.id, answer(taskFor(s, l.id)!));
-    // There may be no hill left, if they’ve been winning them
+    // There may be no site left, if they’ve been winning them
     if (queue[0] === "farm" && s.farms >= MAX_FARMS) queue.shift();
     // The last one needs the board, so that comes first
     if (queue[0] === "farm" && needsBoard(s) && queue.includes("board")) queue.unshift(...queue.splice(queue.indexOf("board"), 1));
@@ -187,7 +187,7 @@ describe("what gets you somewhere, and what doesn’t", () => {
   });
   it("doesn’t let good answers make up for building nothing, or building for ignoring everybody", () => {
     for (const start of START_KEYS) {
-      // Every job right, but never getting a hill or a CfD
+      // Every job right, but never getting a site or a CfD
       const asked = MANY.map((seed) => play(seed, { start, buys: [], answer: (t) => (/^(r-hill|c-round)/.test(t.id) ? { picks: [0] } : perfect(t)) }));
       const good = MANY.map((seed) => play(seed, { ...well, start, buys: PLANS[start] }));
       expect(beaten(asked), start).toBeLessThan(0.3);
@@ -304,7 +304,7 @@ describe("a CfD", () => {
       for (const won of [honest, low]) expect([won.farms, won.cfd]).toEqual([2, settles]);
       expect(honest.cash).toBeLessThan(20);
     }
-    // No hill, or no money, by the time it's answered
+    // No site, or no money, by the time it's answered
     expect(answered(entered(1, { farms: MAX_FARMS }), 1).cfd).toBeUndefined();
     expect(answered(entered(1, { cash: 1 }), 1)).toMatchObject({ farms: 1, cash: 1 });
   });
@@ -402,7 +402,7 @@ describe("the other company", () => {
     const s: Kingsley = { ...newKingsley(6), cash: 40, day: j.day };
     return { ...s, facts: { [id]: j.facts!(s) }, live: [{ id, due: j.day + 8 }] };
   };
-  it("loses a hill to a middling bid, wins it from a low one, and lets a high one overpay", () => {
+  it("loses a site to a middling bid, wins it from a low one, and lets a high one overpay", () => {
     for (const id of ["r-hill", "r-hill-two"]) {
       const s = at(id);
       const own = costOf(s, "farm");
@@ -418,7 +418,7 @@ describe("the other company", () => {
       expect(midBid).toBeGreaterThan(Math.max(a, b, c, theirs));
     }
   });
-  it("takes a hill that nobody bid for", () => {
+  it("takes a site that nobody bid for", () => {
     let s: Kingsley = { ...newKingsley(6), cash: 3 };
     while (s.day < DATED.find((d) => d.id === "r-hill")!.day) s = { ...nextDay(s), notices: [], live: [], cash: 3 };
     expect(s.rival?.farms).toBe(1);

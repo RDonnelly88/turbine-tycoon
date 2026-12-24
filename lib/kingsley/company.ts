@@ -39,7 +39,7 @@ export type Idea = keyof typeof IDEAS;
 export const IDEA_KEYS = Object.keys(IDEAS) as Idea[];
 export const FACILITY = 40;
 
-/** The best hills go first, so each one costs more than the last */
+/** The best sites go first, so each one costs more than the last */
 const FARM_COSTS = [8, 9, 11, 13];
 export const MAX_FARMS = FARM_COSTS.length;
 const FARM_MW = 120;

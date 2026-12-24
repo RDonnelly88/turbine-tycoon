@@ -123,6 +123,56 @@ function Cover({ s }: { s: Kingsley }) {
   );
 }
 
+/** Within this many MW of having sold it all, there's nothing to put right */
+const NEAR = 5;
+const RULE = [
+  { is: "long", name: "You’ve power to spare", high: "Sell more", low: "Sell only what Ruth wants" },
+  { is: "short", name: "You’ve promised too much", high: "Buy enough to get to 100%", low: "Buy, and maybe a bit extra" },
+] as const;
+
+/** Whether to buy or sell. What you've got comes first, and the price second. */
+function Which({ s, from }: { s: Kingsley; from: number }) {
+  const left = open(s);
+  const at = Math.abs(left) <= NEAR ? null : left > 0 ? "long" : "short";
+  const past = year(s.seed).slice(from, s.day + 1);
+  const usual = past.reduce((n, d) => n + d.winter, 0) / past.length;
+  return (
+    <details className="mb-4 rounded-xl bg-soft px-4 py-3">
+      <summary className="cursor-pointer font-bold">Should I buy or sell?</summary>
+      <p className="mt-2">Look at what you’ve got first, and the price second.</p>
+      <table className="mt-2 w-full border-separate border-spacing-0 text-left text-[15px] leading-snug">
+        <thead>
+          <tr>
+            <td />
+            <th scope="col" className="px-2 pb-1 align-bottom">
+              Price looks high
+            </th>
+            <th scope="col" className="px-2 pb-1 align-bottom">
+              Price looks low
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {RULE.map((r) => (
+            <tr key={r.is} aria-current={at === r.is || undefined} className={cn("align-top", at === r.is && "bg-card")}>
+              <th scope="row" className="w-[36%] rounded-l-lg border-t border-edge p-2">
+                {r.name}
+                {at === r.is && <span className="block font-semibold text-good">That’s you now</span>}
+              </th>
+              <td className="border-t border-edge p-2">{r.high}</td>
+              <td className="rounded-r-lg border-t border-edge p-2">{r.low}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {at === null && <p className="mt-2">You’ve promised about as much as you’ll have, so there’s nothing you need to do.</p>}
+      <p className="mt-2 text-[15px]">
+        {past.length > 14 && `It’s £${Math.round(today(s).winter)} now, and it’s averaged £${Math.round(usual)} lately. `}A low price can always go lower, and a high one higher.
+      </p>
+    </details>
+  );
+}
+
 /** What the deals do to the bank balance between now and the winter, which isn't what they'll earn. */
 function Cash({ s }: { s: Kingsley }) {
   if (!s.sold)
@@ -215,6 +265,7 @@ export function TradeSheet({ s, set, onClose, onBuild, tip }: Props) {
           <div className="mt-4">
             <Cover s={s} />
           </div>
+          <Which s={s} from={from} />
           <div className="grid grid-cols-2 gap-3">
             {([1, -1] as const).map((way) => (
               <div key={way} className="flex flex-col gap-1.5">
