@@ -27,6 +27,18 @@ test("a round of sums can be got through by being shown", async ({ page }) => {
   await expect(page.getByText("0 out of 10")).toBeVisible();
 });
 
+test("a round of long or short says why, and links to how it works", async ({ page }) => {
+  await page.goto("/drills");
+  await page.getByRole("button", { name: "Long or short?" }).click();
+  await page.getByRole("button", { name: "Start" }).click();
+  for (let i = 0; i < 10; i++) {
+    await page.getByRole("button", { name: "Long", exact: true }).click();
+    await expect(page.getByText(/^If the price goes up, /)).toBeVisible();
+    await page.getByRole("button", { name: /^(Next|Finish)$/ }).click();
+  }
+  await expect(page.getByText(/^\d+ out of 10$/)).toBeVisible();
+});
+
 test("the glossary finds a word by name first", async ({ page }) => {
   await page.goto("/terms");
   await page.getByRole("searchbox").fill("var");

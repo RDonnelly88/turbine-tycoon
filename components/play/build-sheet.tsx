@@ -1,6 +1,7 @@
 "use client";
 
 import { Rich, Sheet } from "@/components/rich";
+import { Tip } from "@/components/play/coach";
 import { Go } from "@/components/ui";
 import { IDEAS, IDEA_KEYS, MAX_FARMS, MAX_HOMES, SEATS, SEAT_KEYS, blocked, buy, costOf, type Buy, type Kelpie } from "@/lib/kelpie/company";
 import { reach } from "@/lib/kelpie/goals";
@@ -40,11 +41,12 @@ function Row({ s, what, name, why, price, count, onBuy }: { s: Kelpie; what: Buy
   );
 }
 
-type Props = { s: Kelpie; set: (next: Kelpie) => void; onClose: () => void };
+type Props = { s: Kelpie; set: (next: Kelpie) => void; onClose: () => void; tip?: string };
 
-export function BuildSheet({ s, set, onClose }: Props) {
+export function BuildSheet({ s, set, onClose, tip }: Props) {
   return (
     <Sheet title="Build and hire" onClose={onClose}>
+      {tip && <Tip>{tip}</Tip>}
       <p className="mb-2 font-semibold">You have £{s.cash.toFixed(1)}m.</p>
       <ul>
         {THINGS.map((t) => (

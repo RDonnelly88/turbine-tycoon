@@ -1,12 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { LineChart } from "@/components/line-chart";
+import { inMillions } from "@/components/parts";
+import { Tip } from "@/components/play/coach";
+import { SellAhead } from "@/components/play/sell-ahead";
 import { Rich, Sheet } from "@/components/rich";
 import { Go, Quiet } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { band, covered, deal, gap, has, homesAhead, marginFor, open, soldGain, today, windAhead, type Kelpie } from "@/lib/kelpie/company";
 import { reach } from "@/lib/kelpie/goals";
-import { DAYS, WINTER, dateOf, year } from "@/lib/kelpie/year";
+import { DAYS, WINTER, dateOf, hoursLeft, year } from "@/lib/kelpie/year";
 import { normal, random, hash } from "@/lib/random";
 import { money, pct, price } from "@/lib/units";
 
@@ -14,9 +18,10 @@ import { money, pct, price } from "@/lib/units";
 function Ahead({ s }: { s: Kelpie }) {
   const days = Array.from({ length: has(s, "forecast") ? 7 : 3 }, (_, i) => s.day + 1 + i).filter((d) => d <= DAYS);
   return (
-    <section className="mb-5">
-      <h3 className="display text-xl">Wind ahead</h3>
-      <ol className="mt-2 grid grid-flow-col gap-1.5">
+    <section className="mt-6 border-t border-edge pt-4">
+      <h3 className="display text-xl">The next few days</h3>
+      <p className="mt-1 text-[15px] text-muted">Each day’s wind that isn’t sold ahead goes at that day’s price. It’s done for you. This is how windy it should be.</p>
+      <ol className="mt-3 grid grid-flow-col gap-1.5">
         {days.map((d, i) => {
           const guess = Math.min(0.95, Math.max(0.03, year(s.seed)[d].wind + normal(random(hash(`${s.seed}:guess:${d}`))) * 0.025 * (i + 1)));
           return (
@@ -45,9 +50,9 @@ function Cover({ s }: { s: Kelpie }) {
   const over = covered(s) > 1;
   const left = Math.round(open(s));
   return (
-    <section className="mb-5">
+    <section className="mb-4">
       <h3 className="flex items-baseline justify-between gap-2">
-        <span className="display text-xl">Winter promised</span>
+        <span className="font-bold">Winter’s wind, sold so far</span>
         <span className={cn("text-lg font-bold tabular-nums", over && "text-bad")}>{pct(covered(s))}</span>
       </h3>
       <div role="img" aria-label={`${pct(homes)} to homes, ${pct(sold)} sold ahead`} className="relative mt-2 h-6 overflow-hidden rounded-md bg-soft">
@@ -61,10 +66,12 @@ function Cover({ s }: { s: Kelpie }) {
         </div>
       )}
       <p className="mt-1.5 text-[15px]">
-        <span className="mr-3 inline-flex items-center gap-1.5">
-          <span aria-hidden className="size-3 rounded-sm bg-fair" />
-          Homes {Math.round(homesAhead(s))} MW
-        </span>
+        {s.homes > 0 && (
+          <span className="mr-3 inline-flex items-center gap-1.5">
+            <span aria-hidden className="size-3 rounded-sm bg-fair" />
+            Homes {Math.round(homesAhead(s))} MW
+          </span>
+        )}
         <span className="mr-3 inline-flex items-center gap-1.5">
           <span aria-hidden className="size-3 rounded-sm bg-chart" />
           Sold {s.sold} MW
@@ -76,34 +83,69 @@ function Cover({ s }: { s: Kelpie }) {
           </span>
         )}
       </p>
-      <p className="mt-1 text-[15px] text-muted">
+      <p className="mt-1 text-[15px]">
         <Rich>
-          {`The wind should make ${Math.round(wind)} MW. ${left > 0 ? `${left} MW isn’t promised to anyone, so you’re [[long]]: if the price goes up, you gain.` : left < 0 ? `You’ve promised ${-left} MW more than that, so you’re [[short]]: if the price goes up, you lose.` : "You’ve promised all of it, so you’re [[flat]]."}`}
+          {`The upright line is all the wind you should have, **${Math.round(wind)} MW**. ${left > 0 ? `**${left} MW** of it isn’t sold, so you’re [[long]].` : left < 0 ? `You’ve promised **${-left} MW** more than that, so you’re [[short]].` : "It’s all sold, so you’re [[flat]]."}`}
         </Rich>
       </p>
+      <dl aria-label="What a change in the price would do" className="mt-3 grid grid-cols-2 gap-2">
+        {[-MOVE, MOVE].map((move) => {
+          const change = (open(s) * hoursLeft(s.day) * move) / 1e6;
+          return (
+            <div key={move} className="rounded-xl bg-soft px-3 py-2">
+              <dt className="text-[15px]">
+                Price {move < 0 ? "falls" : "rises"} £{MOVE}
+              </dt>
+              <dd className={cn("display text-xl tabular-nums", change <= -0.05 ? "text-bad" : change >= 0.05 && "text-good")}>{Math.abs(change) < 0.05 ? "No change" : inMillions(change, true)}</dd>
+            </div>
+          );
+        })}
+      </dl>
     </section>
   );
 }
 
 const SIZES = [10, 20, 50];
+const MOVE = 20;
 
-export function TradeSheet({ s, set, onClose, onBuild }: { s: Kelpie; set: (next: Kelpie) => void; onClose: () => void; onBuild: () => void }) {
+type Props = { s: Kelpie; set: (next: Kelpie) => void; onClose: () => void; onBuild: () => void; tip?: string };
+
+export function TradeSheet({ s, set, onClose, onBuild, tip }: Props) {
+  const [why, setWhy] = useState(false);
+  const [last, setLast] = useState("");
   const now = today(s);
   const from = Math.max(0, s.day - 90);
   const side = gap(s) / 2;
-  const go = (mw: number) => set(reach(deal(s, mw)));
+  const before = s.day < WINTER;
+  const winter = before ? "Next winter" : "The rest of winter";
+  const go = (mw: number) => {
+    const at = now.winter - Math.sign(mw) * side;
+    const all = inMillions((Math.abs(mw) * hoursLeft(s.day) * at) / 1e6);
+    setLast(mw > 0 ? `Sold ${mw} MW at ${price(at)}. That’s about ${all} of winter income, settled.` : `Bought ${-mw} MW at ${price(at)}, for about ${all} over the winter.`);
+    set(reach(deal(s, mw)));
+  };
   return (
     <Sheet title="Trade" onClose={onClose}>
-      <Ahead s={s} />
+      {tip && <Tip>{tip}</Tip>}
+      <h3 className="display text-xl">
+        {winter}, {before ? "October to March" : "to the end of March"}
+      </h3>
+      <p className="mt-1">
+        You make power, so you’re a seller. Sell some of the winter now and that part gets today’s price, whatever happens later.{" "}
+        <button type="button" onClick={() => setWhy(true)} className="font-semibold underline underline-offset-3">
+          Why would I?
+        </button>
+      </p>
       {has(s, "desk") ? (
         <>
-          <Cover s={s} />
-          <LineChart name={s.day < WINTER ? "Next winter’s power" : "The rest of winter"} unit="£/MWh" values={year(s.seed).slice(from, s.day + 1).map((d) => d.winter)} steps={Math.max(10, s.day - from)} stepName="Day" />
-          <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="mt-4">
+            <Cover s={s} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
             {([1, -1] as const).map((way) => (
               <div key={way} className="flex flex-col gap-1.5">
                 <p className="font-bold">
-                  {way > 0 ? "Sell at" : "Buy at"} <span className="tabular-nums">{price(now.winter - way * side)}</span>
+                  {way > 0 ? "Sell at" : s.sold > 0 ? "Buy back at" : "Buy at"} <span className="tabular-nums">{price(now.winter - way * side)}</span>
                 </p>
                 <div className="flex gap-1.5">
                   {SIZES.map((mw) => (
@@ -115,39 +157,47 @@ export function TradeSheet({ s, set, onClose, onBuild }: { s: Kelpie; set: (next
               </div>
             ))}
           </div>
-          <p className="mt-1.5 text-[13px] text-muted">MW, for every hour of {s.day < WINTER ? "next winter" : "what’s left of winter"}</p>
+          <p className="mt-1.5 text-[13px] text-muted">MW, for every hour of {before ? "next winter" : "what’s left of winter"}. You’d only buy to undo a sale, or if you’ve promised too much.</p>
+          <p aria-live="polite" className="font-semibold not-empty:mt-2">
+            {last}
+          </p>
           {s.sold !== 0 && (
             <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 rounded-xl bg-soft px-4 py-3">
-              <dt>{s.sold > 0 ? "Sold" : "Bought"} at, on average</dt>
+              <dt>Market price when you {s.sold > 0 ? "sold" : "bought"}</dt>
               <dd className="text-right font-semibold tabular-nums">{price(s.soldAt)}</dd>
               <dt>
-                <Rich>[[mtm|Worth now]]</Rich>
+                <Rich>What it’s [[mtm|gained or lost]] since</Rich>
               </dt>
               <dd className="text-right font-semibold tabular-nums">{money(soldGain(s) * 1e6, true)}</dd>
               {s.sold > 0 && (
                 <>
                   <dt>
-                    <Rich>[[variationmargin|Margin]] if it rises £10</Rich>
+                    <Rich>Cash you’d hand over as [[variationmargin|margin]] if it rises £10</Rich>
                   </dt>
                   <dd className="text-right font-semibold tabular-nums">{money(marginFor(s, 10) * 1e6)}</dd>
                 </>
               )}
             </dl>
           )}
+          <div className="mt-5">
+            <LineChart name={`${winter}’s price`} unit="£/MWh" values={year(s.seed).slice(from, s.day + 1).map((d) => d.winter)} steps={Math.max(10, s.day - from)} stepName="Day" />
+          </div>
         </>
       ) : (
-        <div className="rounded-xl bg-soft px-4 py-4">
+        <div className="mt-3 rounded-xl bg-soft px-4 py-4">
           <p className="max-w-[60ch]">
-            Power’s <strong>£{Math.round(now.power)}</strong> today, and next winter’s is trading at <strong>£{Math.round(now.winter)}</strong>. You need a trading desk before you can sell any of it.
+            It’s trading at <strong>£{Math.round(now.winter)}</strong> today. You need a trading desk before you can sell any.
           </p>
           <Go className="mt-3" onClick={onBuild}>
             See what it costs
           </Go>
         </div>
       )}
+      <Ahead s={s} />
       <Quiet className="mt-5 w-full" onClick={onClose}>
         Close
       </Quiet>
+      {why && <SellAhead title="Why sell it now?" button="Got it" onClose={() => setWhy(false)} onGo={() => setWhy(false)} />}
     </Sheet>
   );
 }

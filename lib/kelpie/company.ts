@@ -8,7 +8,7 @@ import { DAYS, FREEZE, THAW, WINTER, hoursLeft, isFirst, monthOf, year } from "@
 /* Kelpie Energy, run a day at a time. All money is in £ million unless it says otherwise. */
 
 export const SEATS = {
-  desk: { name: "Trading desk", who: "Callum and his traders", cost: 1, wage: 0.01, why: "Sell winter’s power before it’s made, so a fall in the price can’t sink you.", term: "hedge" },
+  desk: { name: "Trading desk", who: "Callum and his traders", cost: 1, wage: 0.01, why: "Sells next winter’s wind before it’s blown, at a price you know, so a fall can’t sink you.", term: "hedge" },
   office: { name: "Middle office", who: "Priya", cost: 1, wage: 0.008, why: "Checks every deal against the other side’s record. Without it, mistakes cost you money.", term: "middleoffice" },
   risk: { name: "Risk team", who: "Morag and Dev", cost: 1.5, wage: 0.01, why: "Shows how much you could lose, and whether you’ve sold too much or too little.", term: "var" },
   board: { name: "Boardroom", who: "Ruth, Catriona, Euan and Alasdair", cost: 2, wage: 0.012, why: "Banks and big investors start to take you seriously. Needed for a loan.", term: "facility" },
@@ -100,6 +100,8 @@ export type Kelpie = {
   /** Things to stop the clock for */
   notices: string[];
   goal: number;
+  /** The step of the tutorial they're on, if they're being shown round */
+  lesson?: number | null;
   over: "sold" | "sacked" | "done" | null;
 };
 
@@ -137,6 +139,7 @@ export function newKelpie(seed: number): Kelpie {
     news: [{ day: 0, text: "Your first day at Kelpie. One wind farm, one analyst and £20m." }],
     notices: ["hello"],
     goal: 0,
+    lesson: null,
     over: null,
   };
 }

@@ -6,13 +6,14 @@ import { Rich } from "@/components/rich";
 import { SumTask } from "@/components/tasks/sum-task";
 import { Bar, Card, Go, MAIN, PageHead, Pick, Verdict } from "@/components/ui";
 import { useStored } from "@/hooks/use-stored";
-import { KNOWN_AT, ROUND, learn, round, type Mode, type Question, type TermQuestion } from "@/lib/drills";
+import { KNOWN_AT, ROUND, learn, round, type Mode, type Question, type SideQuestion, type TermQuestion } from "@/lib/drills";
 import { close, type Answer } from "@/lib/marking";
 import { random } from "@/lib/random";
 import { KNOWN } from "@/lib/stores";
+import { SIDES, type Side } from "@/lib/sides";
 import { TERMS } from "@/lib/terms";
 
-const MODES: Record<Mode, string> = { both: "Some of each", terms: "Words", sums: "Sums" };
+const MODES: Record<Mode, string> = { both: "Some of each", terms: "Words", sums: "Sums", sides: "Long or short?" };
 
 function WhichTerm({ q, picked, onPick }: { q: TermQuestion; picked: string | null; onPick: (id: string) => void }) {
   const right = picked === q.term.id;
@@ -44,6 +45,44 @@ function WhichTerm({ q, picked, onPick }: { q: TermQuestion; picked: string | nu
             )}
           </Verdict>
         </div>
+      )}
+    </>
+  );
+}
+
+const FEELS: Record<Side, string> = { long: "If the price goes up, they’re pleased", short: "If the price goes up, they’re annoyed", flat: "If the price goes up, it makes no difference to them" };
+const capital = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+function WhichSide({ q, picked, onPick }: { q: SideQuestion; picked: string | null; onPick: (side: string) => void }) {
+  return (
+    <>
+      <h2 className="display text-2xl">Long, short or flat?</h2>
+      <p className="mt-2 mb-4 max-w-[62ch] text-lg">{q.ask}</p>
+      <div className="grid grid-cols-3 gap-2">
+        {SIDES.map((side) => (
+          <button
+            key={side}
+            type="button"
+            disabled={picked !== null}
+            onClick={() => onPick(side)}
+            className={`min-h-14 rounded-xl border-2 text-lg font-bold ${picked === null ? "border-edge enabled:hover:border-chart enabled:hover:bg-soft" : side === q.side ? "border-good bg-good-soft" : side === picked ? "border-bad bg-bad-soft" : "border-edge"}`}
+          >
+            {capital(side)}
+          </button>
+        ))}
+      </div>
+      {picked ? (
+        <div className="mt-4">
+          <Verdict tone={picked === q.side ? "good" : "bad"} title={picked === q.side ? `Yes, ${q.side}` : `No, ${q.side}`}>
+            <p>
+              <strong>{FEELS[q.side]}.</strong> <Rich>{q.why}</Rich>
+            </p>
+          </Verdict>
+        </div>
+      ) : (
+        <p className="mt-4 text-muted">
+          <Rich>{"Stuck? The price has just gone up. Are they pleased, annoyed or not bothered? Or read [[long|how it works]]."}</Rich>
+        </p>
       )}
     </>
   );
@@ -98,7 +137,7 @@ export function Drills() {
     );
 
   const settle = (given: Answer | string) => {
-    const right = q.kind === "term" ? given === q.term.id : typeof given !== "string" && given.tries === 1 && given.given !== undefined && close(given.given, q.answer, q.dp);
+    const right = q.kind === "term" ? given === q.term.id : q.kind === "side" ? given === q.side : typeof given !== "string" && given.tries === 1 && given.given !== undefined && close(given.given, q.answer, q.dp);
     if (q.kind === "term") set(learn(known, q.term.id, right));
     if (right) setScore(score + 1);
     setAnswer(given);
@@ -116,6 +155,8 @@ export function Drills() {
       <Card>
         {q.kind === "term" ? (
           <WhichTerm q={q} picked={typeof answer === "string" ? answer : null} onPick={settle} />
+        ) : q.kind === "side" ? (
+          <WhichSide q={q} picked={typeof answer === "string" ? answer : null} onPick={settle} />
         ) : (
           <>
             <h2 className="display text-2xl">{q.title}</h2>

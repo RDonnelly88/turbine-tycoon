@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { ArrowLeftRight, ChartNoAxesColumn, FastForward, Hammer, Lightbulb, Menu, Pause, Play as PlayIcon, Plus } from "lucide-react";
 import { AccountsSheet, EndSheet, MonthSheet } from "@/components/play/accounts";
 import { BuildSheet, IdeasSheet } from "@/components/play/build-sheet";
+import { Coach } from "@/components/play/coach";
 import { JobSheet } from "@/components/play/job-sheet";
+import { SellAhead } from "@/components/play/sell-ahead";
 import { TradeSheet } from "@/components/play/trade-sheet";
 import { Speaker } from "@/components/parts";
 import { Sheet } from "@/components/rich";
@@ -13,15 +15,16 @@ import { Go, Quiet } from "@/components/ui";
 import { World } from "@/components/world";
 import { useStored } from "@/hooks/use-stored";
 import { cn } from "@/lib/cn";
-import { IDEA_KEYS, SEAT_KEYS, blocked, newKelpie, today, value, type Buy, type Kelpie } from "@/lib/kelpie/company";
+import { FARM_MW, IDEA_KEYS, SEAT_KEYS, blocked, newKelpie, today, value, type Buy, type Kelpie } from "@/lib/kelpie/company";
 import { GOALS, GOAL_KNOW, reach, seasonOf } from "@/lib/kelpie/goals";
 import { job } from "@/lib/kelpie/jobs";
+import { LESSONS, lessonAt, tipFor, type Spot } from "@/lib/kelpie/lesson";
 import { FARM_PLOTS, PLOTS, headOf, pin } from "@/lib/kelpie/map";
 import { nextDay } from "@/lib/kelpie/run";
-import { dateOf, isFirst } from "@/lib/kelpie/year";
+import { WINTER, dateOf, isFirst } from "@/lib/kelpie/year";
 import { load, save } from "@/lib/store";
 import { BEST, KELPIE, KEPT } from "@/lib/stores";
-import { pct } from "@/lib/units";
+import { money, pct } from "@/lib/units";
 
 /** Milliseconds a day takes, stopped, at a walk and at a run */
 const PACE = [0, 1500, 400] as const;
@@ -38,6 +41,7 @@ function passDay() {
   else if (!s.over && isFirst(s.day)) save(KEPT, s);
 }
 
+const RING = "ring-4 ring-sun";
 const tenths = (m: number) => `${m <= -0.05 ? "−" : ""}£${Math.abs(m).toFixed(1)}m`;
 
 const Gauge = ({ name, children, warn }: { name: string; children: string; warn?: boolean }) => (
@@ -47,7 +51,7 @@ const Gauge = ({ name, children, warn }: { name: string; children: string; warn?
   </div>
 );
 
-function Top({ s, speed, setSpeed, open }: { s: Kelpie; speed: Speed; setSpeed: (n: Speed) => void; open: (o: Open) => void }) {
+function Top({ s, speed, setSpeed, open, spot }: { spot?: Spot; s: Kelpie; speed: Speed; setSpeed: (n: Speed) => void; open: (o: Open) => void }) {
   const speeds = [
     { name: "Pause", icon: Pause },
     { name: "Play", icon: PlayIcon },
@@ -80,7 +84,7 @@ function Top({ s, speed, setSpeed, open }: { s: Kelpie; speed: Speed; setSpeed: 
         </dl>
       </div>
       {goal && (
-        <button type="button" onClick={() => open({ is: "goal" })} className="mt-1.5 flex min-h-10 max-w-full items-center gap-2 rounded-full bg-ink/85 py-1 pr-4 pl-1.5 text-left text-[15px] leading-tight font-semibold text-white">
+        <button type="button" onClick={() => open({ is: "goal" })} className={cn("mt-1.5 flex min-h-10 max-w-full items-center gap-2 rounded-full bg-ink/85 py-1 pr-4 pl-1.5 text-left text-[15px] leading-tight font-semibold text-white", spot === "goal" && RING)}>
           <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sun text-[13px] text-ink tabular-nums">{s.goal + 1}</span>
           {goal.text}
         </button>
@@ -132,7 +136,35 @@ function Pins({ s, open }: { s: Kelpie; open: (o: Open) => void }) {
   );
 }
 
-function Hello({ onClose }: { onClose: () => void }) {
+/** What the wind's making and earning today, and beside it the price of the winter. */
+function Ticker({ s, spot }: { s: Kelpie; spot?: Spot }) {
+  const now = today(s);
+  const cell = (name: string, is: string) => (
+    <div key={name}>
+      <dt className="text-[12px] leading-tight whitespace-nowrap text-white/80">{name}</dt>
+      <dd className="font-bold whitespace-nowrap tabular-nums">{is}</dd>
+    </div>
+  );
+  return (
+    <div className="mb-1.5 rounded-2xl bg-ink/90 px-1.5 py-2 text-[15px] leading-snug text-white">
+      <div className="flex gap-1.5">
+        <dl aria-label="Today" className={cn("grid flex-1 grid-cols-[auto_auto_auto] gap-2 rounded-lg px-1.5", spot === "today" && RING)}>
+          {cell("Wind today", pct(now.wind))}
+          {cell("Power today", `£${Math.round(now.power)}`)}
+          {cell("Earns a day", money(s.farms * FARM_MW * now.wind * 24 * now.power))}
+        </dl>
+        <dl aria-label="Ahead" className={cn("rounded-lg border-l-2 border-white/25 px-2", spot === "winter" && RING)}>
+          {cell(s.day < WINTER ? "Next winter" : "Rest of winter", `£${Math.round(now.winter)}`)}
+        </dl>
+      </div>
+      <p aria-live="polite" className="mt-1 px-1.5">
+        {s.news[0]?.text}
+      </p>
+    </div>
+  );
+}
+
+function Hello({ onClose, onShow }: { onClose: () => void; onShow: () => void }) {
   return (
     <Sheet title="Welcome to Kelpie" onClose={onClose}>
       <Speaker who="ruth" className="mb-4" />
@@ -142,23 +174,26 @@ function Hello({ onClose }: { onClose: () => void }) {
       </div>
       <ul className="mt-4 flex list-disc flex-col gap-1.5 rounded-xl bg-soft py-3 pr-4 pl-8">
         <li>
-          <strong>Tap a bubble</strong> to help whoever’s asking. Yellow ones won’t wait.
+          <strong>You make power and sell it.</strong> Each day’s wind goes at that day’s price, by itself.
         </li>
         <li>
-          <strong>Tap a plus</strong> to build or hire.
+          <strong>Your big decision is the winter.</strong> It’s the windiest part of the year. Sell some of it now at a price you know, or wait and see.
         </li>
         <li>
-          <strong>Don’t run out of cash.</strong> It’s the only thing that ends the game early, apart from everyone giving up on you.
+          <strong>Build, hire and help people</strong> along the way, and don’t run out of cash.
         </li>
       </ul>
-      <Go className="mt-5 w-full" onClick={onClose}>
-        Start work
+      <Go className="mt-5 w-full" onClick={onShow}>
+        Show me how
       </Go>
+      <Quiet className="mt-2 w-full" onClick={onClose}>
+        Skip that and start work
+      </Quiet>
     </Sheet>
   );
 }
 
-function MenuSheet({ onRestart, onClose }: { onRestart: () => void; onClose: () => void }) {
+function MenuSheet({ onShow, onRestart, onClose }: { onShow: () => void; onRestart: () => void; onClose: () => void }) {
   const [sure, setSure] = useState(false);
   const links = [
     { href: "/practice", name: "Practise one job at a time" },
@@ -168,7 +203,10 @@ function MenuSheet({ onRestart, onClose }: { onRestart: () => void; onClose: () 
   ];
   return (
     <Sheet title="Menu" onClose={onClose}>
-      <p className="mb-2">Your game’s saved as you go, on this device.</p>
+      <p>Your game’s saved as you go, on this device.</p>
+      <Go className="my-3 w-full" onClick={onShow}>
+        Show me how to play
+      </Go>
       <ul>
         {links.map((l) => (
           <li key={l.href} className="border-t border-edge first:border-0">
@@ -217,7 +255,9 @@ export function Play() {
   }, [ready]);
 
   const notice = open ? undefined : s?.notices[0];
-  const running = !!s && !s.over && !open && !notice;
+  const at = s && !s.over ? lessonAt(s) : null;
+  const lesson = at === null ? undefined : LESSONS[at];
+  const running = !!s && !s.over && !open && !notice && !lesson;
   const pace = running ? PACE[speed] : 0;
   useEffect(() => {
     if (!pace) return;
@@ -233,30 +273,33 @@ export function Play() {
     const latest = load(KELPIE);
     if (latest) set({ ...latest, notices: latest.notices.slice(1) });
   };
+  const teach = (step: number | null) => {
+    const latest = load(KELPIE);
+    if (latest) set({ ...latest, lesson: step });
+  };
+  const onNext = () => teach(at === null || at === LESSONS.length - 1 ? null : at + 1);
+  const spot = lesson?.spot;
+  // Bubbles and pluses would only get in the way until they're explained
+  const pins = !s.over && (at === null || at === LESSONS.length - 1);
   const now = today(s);
   const wind = now.wind < 0.16 ? 0 : now.wind < 0.45 ? 1 : 2;
   const [kind, which] = (notice ?? "").split(":");
   const sheet = { s, set, onClose: close };
+  const place = TOOLS.find((t) => t.is === GOALS[s.goal]?.where);
   const ideas = IDEA_KEYS.filter((k) => blocked(s, k) === null).length;
   return (
     <main className="relative flex h-dvh flex-col overflow-hidden bg-[#6db795]">
       <div className="absolute inset-0 top-28 bottom-24" style={{ containerType: "size" }}>
         <World farms={s.farms} plant={s.plant} plantOn={s.plantOn} battery={s.battery} homes={s.homes} seats={s.seats.join(" ")} season={seasonOf(s.day)} wind={wind} className="absolute inset-0 size-full overflow-visible" />
-        {!s.over && <Pins s={s} open={setOpen} />}
+        {pins && <Pins s={s} open={setOpen} />}
       </div>
-      <Top s={s} speed={speed} setSpeed={setSpeed} open={setOpen} />
+      <Top s={s} speed={lesson ? 0 : speed} setSpeed={setSpeed} open={setOpen} spot={spot} />
       <div className="z-10 mx-auto mt-auto w-full max-w-[760px] px-2 pb-2">
-        <div className="mb-1.5 rounded-2xl bg-ink/90 px-3 py-2 text-[15px] leading-snug text-white">
-          <p className="flex flex-wrap gap-x-4 font-semibold tabular-nums">
-            <span>Power £{Math.round(now.power)}</span>
-            <span>Winter £{Math.round(now.winter)}</span>
-            <span>Wind {pct(now.wind)}</span>
-          </p>
-          <p aria-live="polite">{s.news[0]?.text}</p>
-        </div>
+        {lesson && !lesson.demo && !notice && at !== null && <Coach s={s} at={at} onNext={onNext} onSkip={() => teach(null)} />}
+        <Ticker s={s} spot={spot} />
         <nav aria-label="Run the company" className="grid grid-cols-4 gap-1 rounded-2xl bg-card p-1 text-text shadow-[0_3px_0_rgb(4_28_32/0.35)]">
           {TOOLS.map(({ is, name, icon: Icon }) => (
-            <button key={is} type="button" onClick={() => setOpen({ is })} className="relative flex min-h-13 flex-col items-center justify-center rounded-xl text-[13px] font-bold hover:bg-soft">
+            <button key={is} type="button" onClick={() => setOpen({ is })} className={cn("relative flex min-h-13 flex-col items-center justify-center rounded-xl text-[13px] font-bold hover:bg-soft", spot === is && RING)}>
               <Icon className="size-5" aria-hidden />
               {name}
               {is === "ideas" && ideas > 0 && <span className="absolute top-1 left-1/2 ml-2 grid size-5 place-items-center rounded-full bg-sun text-xs text-ink">{ideas}</span>}
@@ -266,24 +309,30 @@ export function Play() {
       </div>
 
       {open?.is === "job" && <JobSheet key={open.id} id={open.id} {...sheet} />}
-      {open?.is === "trade" && <TradeSheet {...sheet} onBuild={() => setOpen({ is: "build" })} />}
-      {open?.is === "build" && <BuildSheet {...sheet} />}
+      {open?.is === "trade" && <TradeSheet {...sheet} tip={tipFor(s, "trade")} onBuild={() => setOpen({ is: "build" })} />}
+      {open?.is === "build" && <BuildSheet {...sheet} tip={tipFor(s, "build")} />}
       {open?.is === "ideas" && <IdeasSheet {...sheet} />}
       {open?.is === "accounts" && <AccountsSheet {...sheet} />}
-      {open?.is === "menu" && <MenuSheet onRestart={restart} onClose={close} />}
+      {open?.is === "menu" && <MenuSheet onShow={() => { teach(0); close(); }} onRestart={restart} onClose={close} />}
       {open?.is === "goal" && GOALS[s.goal] && (
         <Sheet title={GOALS[s.goal].text} onClose={close}>
           <p className="text-[17px]">{GOALS[s.goal].why}</p>
           <p className="mt-2 text-muted">
             Goal {s.goal + 1} of {GOALS.length}. Worth {GOAL_KNOW} know-how.
           </p>
-          <Go className="mt-5 w-full" onClick={close}>
+          {place && (
+            <Go className="mt-5 w-full" onClick={() => setOpen({ is: place.is })}>
+              Open {place.name}
+            </Go>
+          )}
+          <Quiet className={cn("w-full", place ? "mt-2" : "mt-5")} onClick={close}>
             Back to work
-          </Go>
+          </Quiet>
         </Sheet>
       )}
+      {lesson?.demo && !open && !notice && <SellAhead title={lesson.title} button="Next" onClose={onNext} onGo={onNext} />}
 
-      {kind === "hello" && <Hello onClose={seen} />}
+      {kind === "hello" && <Hello onClose={seen} onShow={() => { seen(); teach(0); }} />}
       {kind === "month" && <MonthSheet key={which} s={s} n={Number(which)} onClose={seen} />}
       {kind === "job" && <JobSheet key={which} s={s} id={which} set={(next) => set(reach(next))} onClose={seen} />}
       {kind === "end" && (

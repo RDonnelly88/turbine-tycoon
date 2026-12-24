@@ -4,6 +4,7 @@ import { IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, has, ne
 import { CRISIS } from "@/lib/kelpie/crisis";
 import { GOALS } from "@/lib/kelpie/goals";
 import { JOBS, job, scoreOf, settle, taskFor } from "@/lib/kelpie/jobs";
+import { LESSONS, lessonAt, tipFor } from "@/lib/kelpie/lesson";
 import { headOf } from "@/lib/kelpie/map";
 import { nextDay } from "@/lib/kelpie/run";
 import { DAYS, FREEZE, year } from "@/lib/kelpie/year";
@@ -108,6 +109,36 @@ describe("a year at Kelpie", () => {
     expect(readKelpie(JSON.parse(JSON.stringify(s)))).toEqual(s);
     expect(readKelpie({ day: "soon" })).toBeNull();
     expect(readKelpie(null)).toBeNull();
+  });
+});
+
+describe("the tutorial", () => {
+  it("goes from the first step to a first sale and out the other end", () => {
+    let s: Kelpie = { ...newKelpie(1), lesson: 0 };
+    const steps: number[] = [];
+    for (let at = lessonAt(s); at !== null; at = lessonAt(s)) {
+      steps.push(at);
+      const { spot, task } = LESSONS[at];
+      if (!task) s = { ...s, lesson: at + 1 };
+      else if (spot === "build") {
+        expect(tipFor(s, "build")).toContain("trading desk");
+        s = buy(s, "desk");
+        expect(tipFor(s, "build")).toContain("Trade");
+      } else {
+        expect(tipFor(s, "trade")).toContain("20 MW");
+        s = deal(s, 20);
+        expect(tipFor(s, "trade")).toContain("Close this");
+      }
+    }
+    expect(steps).toEqual(LESSONS.map((_, i) => i));
+    expect(tipFor(s, "trade")).toBeUndefined();
+  });
+  it("never asks for what’s been done, or can’t be", () => {
+    const stuck = (s: Kelpie) => LESSONS.filter((l, i) => l.task && lessonAt({ ...s, lesson: i }) === i).length;
+    expect(stuck({ ...newKelpie(1), cash: 0.2 })).toBe(0);
+    expect(stuck(deal(buy(newKelpie(1), "desk"), 20))).toBe(0);
+    // Games from before there was one
+    expect(lessonAt({ ...newKelpie(1), lesson: undefined })).toBeNull();
   });
 });
 

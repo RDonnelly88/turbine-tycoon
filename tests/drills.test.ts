@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { KNOWN_AT, ROUND, SUM_KEYS, learn, readKnown, round } from "@/lib/drills";
 import { random } from "@/lib/random";
+import { sideOf } from "@/lib/sides";
 import { TERMS } from "@/lib/terms";
 import { expectHelp } from "./sums";
 
 describe("a round of drills", () => {
-  it.each(["terms", "sums", "both"] as const)("is ten different questions of %s", (mode) => {
+  it.each(["terms", "sums", "sides", "both"] as const)("is ten different questions of %s", (mode) => {
     for (let seed = 0; seed < 50; seed++) {
       const qs = round(mode, {}, random(seed));
       expect(new Set(qs.map((q) => q.key)).size).toBe(ROUND);
@@ -27,6 +28,21 @@ describe("a round of drills", () => {
           expectHelp(q, q.title);
         }
     expect(SUM_KEYS.length).toBeGreaterThanOrEqual(ROUND);
+  });
+  it("has plenty of each side, with working that agrees with the numbers", () => {
+    const sides = { long: 0, short: 0, flat: 0 };
+    for (let seed = 0; seed < 100; seed++)
+      for (const q of round("sides", {}, random(seed)))
+        if (q.kind === "side") {
+          sides[q.side]++;
+          expect(`${q.ask}${q.why}`).not.toMatch(/['"]|NaN|undefined/);
+          // The question mustn't say it
+          expect(q.ask).not.toMatch(/\b(long|short|flat)\b/);
+        }
+    for (const n of Object.values(sides)) expect(n).toBeGreaterThan(100);
+    expect(sideOf(120, 50)).toBe("long");
+    expect(sideOf(50, 120)).toBe("short");
+    expect(sideOf(50, 50)).toBe("flat");
   });
   it("asks the least-known first", () => {
     const known = Object.fromEntries(TERMS.slice(0, TERMS.length - 10).map((t) => [t.id, KNOWN_AT]));

@@ -46,7 +46,7 @@ npm run artifact    # the whole game as one file, dist/index.html
 | `lib/drills.ts`, `lib/terms.ts` | The drills and the glossary |
 | `artifact/` | What stands in for Next.js in the one-file build |
 
-Sums come with the constants and conversions they need, ready to tap in (`lib/handy.ts`), and
+The tutorial (`lib/kelpie/lesson.ts`) runs on the real game with its clock stopped. Sums come with the constants and conversions they need, ready to tap in (`lib/handy.ts`), and
 the tests check none are missing. Answers that can be worked out are worked out, from the same functions the game uses, so
 changing a price changes every sum and sentence that rests on it. The tests check that
 every choice has one best answer, that it isn't given away by being the longest, and that

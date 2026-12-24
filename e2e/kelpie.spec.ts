@@ -59,7 +59,7 @@ test("a new company: help someone, build, sell some winter, and come back to it 
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Trade", exact: true }).click();
   await page.getByRole("button", { name: "Sell 20 MW", exact: true }).click();
-  await expect(page.getByText("Sold 20 MW")).toBeVisible();
+  await expect(page.getByText(/^Sold 20 MW at £/)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: /Put an idea to work/ })).toBeVisible();
 
@@ -69,6 +69,54 @@ test("a new company: help someone, build, sell some winter, and come back to it 
   await page.getByRole("link", { name: /^Carry on from/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect(await saved(page)).toMatchObject({ day: after.day, seed: after.seed });
+});
+
+test("the tutorial leads to a first sale, with the clock stopped", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/play");
+  await page.getByRole("button", { name: "Show me how" }).click();
+  const coach = page.getByRole("region", { name: "Tutorial" });
+  const go = () => coach.getByRole("button", { name: "Next" }).click();
+  await expect(coach).toContainText("You make power, and you sell it");
+  await go();
+  await expect(coach).toContainText("The winter’s sold ahead");
+  await go();
+  const demo = page.getByRole("dialog", { name: "Why sell it now?" });
+  await expect(demo).toContainText("£19.7m");
+  await demo.getByRole("button", { name: "All of it" }).click();
+  await expect(demo).not.toContainText("£19.7m");
+  await demo.getByRole("button", { name: "Next" }).click();
+  await expect(coach).toContainText("Hire some traders");
+  // A reload keeps the place
+  await page.reload();
+  await expect(coach).toContainText("Hire some traders");
+  await page.getByRole("button", { name: "Build", exact: true }).click();
+  await page.getByRole("button", { name: /^Trading desk, / }).click();
+  await expect(page.getByRole("dialog")).toContainText("Close this, then tap Trade");
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await expect(coach).toContainText("Make your first sale");
+  await page.getByRole("button", { name: "Trade", exact: true }).click();
+  const change = page.getByLabel("What a change in the price would do");
+  const before = await change.innerText();
+  await page.getByRole("button", { name: "Sell 20 MW", exact: true }).click();
+  await expect(page.getByText(/^Sold 20 MW at £/)).toBeVisible();
+  expect(await change.innerText()).not.toBe(before);
+  await page.keyboard.press("Escape");
+  await expect(coach).toContainText("What to do next");
+  await go();
+  await page.clock.runFor(5000);
+  expect((await saved(page)).day).toBe(0);
+  await coach.getByRole("button", { name: "Start the clock" }).click();
+  await expect(coach).toBeHidden();
+  await expect(async () => {
+    await page.clock.runFor(1500);
+    expect((await saved(page)).day).toBeGreaterThan(0);
+  }).toPass();
+  // And it can be had again, or skipped
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: "Show me how to play" }).click();
+  await coach.getByRole("button", { name: "Skip the tutorial" }).click();
+  await expect(coach).toBeHidden();
 });
 
 test("the month ends with the accounts, and the clock waits for them to be read", async ({ page }) => {

@@ -1,12 +1,14 @@
 import type { Help } from "@/lib/handy";
 import { DAILY_VOL } from "@/lib/risk";
 import { shuffle } from "@/lib/random";
+import { CASES, CASE_KEYS, sideOf, type Side } from "@/lib/sides";
 import { TERMS, type Term } from "@/lib/terms";
 import { CPS, EFFICIENCY, MWH_PER_THERM, POWER_CO2, SEASON_HOURS, carbonLeg, cleanSpark, gasLeg, gasMwh, num, price, thermsFor } from "@/lib/units";
 
 export type SumQuestion = { kind: "sum"; key: string; title: string; ask: string; answer: number; unit: string; dp: number; help: Help[]; steps: string[] };
 export type TermQuestion = { kind: "term"; key: string; term: Term; choices: Term[] };
-export type Question = SumQuestion | TermQuestion;
+export type SideQuestion = { kind: "side"; key: string; ask: string; side: Side; why: string };
+export type Question = SumQuestion | TermQuestion | SideQuestion;
 
 type Next = () => number;
 const between = (next: Next, low: number, high: number, step = 1) => low + step * Math.floor(next() * (Math.floor((high - low) / step) + 1));
@@ -116,17 +118,28 @@ function termQuestion(term: Term, next: Next): TermQuestion {
   return { kind: "term", key: term.id, term, choices: shuffle([term, ...near.slice(0, 3)], next) };
 }
 
-export type Mode = "terms" | "sums" | "both";
-export const ROUND = 10;
+function sideQuestion(key: string, next: Next): SideQuestion {
+  const { ask, have, owe, why } = CASES[key](next);
+  return { kind: "side", key: `side-${key}`, ask, side: sideOf(have, owe), why };
+}
 
-/** Ten questions: the least-known terms first, and no kind of sum twice. */
+export type Mode = "terms" | "sums" | "sides" | "both";
+export const ROUND = 10;
+/** How many of each there are in a round */
+const MIX: Record<Mode, { terms: number; sums: number; sides: number }> = {
+  terms: { terms: ROUND, sums: 0, sides: 0 },
+  sums: { terms: 0, sums: ROUND, sides: 0 },
+  sides: { terms: 0, sums: 0, sides: ROUND },
+  both: { terms: 4, sums: 4, sides: 2 },
+};
+
+/** Ten questions: the least-known terms first, and no kind of sum or story twice. */
 export function round(mode: Mode, known: Known, next: Next): Question[] {
-  const sums = shuffle(SUM_KEYS, next).slice(0, mode === "sums" ? ROUND : ROUND / 2);
-  const terms = shuffle(TERMS, next).sort((a, b) => (known[a.id] ?? 0) - (known[b.id] ?? 0)).slice(0, mode === "terms" ? ROUND : ROUND / 2);
-  const all: Question[] = [];
-  if (mode !== "sums") all.push(...terms.map((t) => termQuestion(t, next)));
-  if (mode !== "terms") all.push(...sums.map((k) => sumQuestion(k, next)));
-  return shuffle(all, next);
+  const mix = MIX[mode];
+  const sums = shuffle(SUM_KEYS, next).slice(0, mix.sums);
+  const terms = shuffle(TERMS, next).sort((a, b) => (known[a.id] ?? 0) - (known[b.id] ?? 0)).slice(0, mix.terms);
+  const sides = shuffle(CASE_KEYS, next).slice(0, mix.sides);
+  return shuffle<Question>([...terms.map((t) => termQuestion(t, next)), ...sums.map((k) => sumQuestion(k, next)), ...sides.map((k) => sideQuestion(k, next))], next);
 }
 
 export function learn(known: Known, id: string, right: boolean): Known {
