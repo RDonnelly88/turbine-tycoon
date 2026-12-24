@@ -20,7 +20,7 @@ export const SEAT_KEYS = Object.keys(SEATS) as Seat[];
 
 export const IDEAS = {
   forecast: { name: "A better wind forecast", know: 6, needs: null, does: "See a week ahead instead of three days, and halve what you pay for getting the wind wrong.", term: "imbalance" },
-  hub: { name: "Wake steering", know: 8, needs: null, does: "Turn the front turbines slightly, so the slow air behind them misses the rest. Your wind farms make 6% more.", term: "wakesteering" },
+  hub: { name: "Wake steering", know: 4, needs: null, does: "Turn the front turbines slightly, so the slow air behind them misses the rest. Your wind farms make 2% more.", term: "wakesteering" },
   calls: { name: "Pick up the phone", know: 7, needs: null, does: "Answer customers in a minute. Trust goes up by 6 and gets easier to win.", term: null },
   bands: { name: "A glide path", know: 6, needs: "desk", does: "Ruth warns you a week before she checks how much of the winter’s covered, if you’re not where she wants you.", term: "glidepath" },
   proxy: { name: "Proxy hedging", know: 8, needs: "desk", does: "Use gas and carbon where power’s thinly traded. Dealing costs you half as much.", term: "proxy" },
@@ -50,6 +50,7 @@ const homesTrust = (homes: number) => 46 + homes * 6;
 
 export const LINES = {
   wind: "Wind power sold",
+  cfd: "[[cfd|CfD]] top-ups, less what’s paid back",
   plant: "Gas plant, after its gas and carbon",
   battery: "Battery",
   homes: "Homes, after buying their power",
@@ -62,7 +63,7 @@ export const LINE_KEYS = Object.keys(LINES) as Line[];
 type Lines = Record<Line, number>;
 /** A month's profit by where it came from, and the cash that came and went without being profit: to and from the exchange, on building, and from banks. */
 export type Month = Lines & { margin: number; spent: number; loans?: number };
-const EMPTY: Month = { wind: 0, plant: 0, battery: 0, homes: 0, hedge: 0, costs: 0, other: 0, margin: 0, spent: 0 };
+const EMPTY: Month = { wind: 0, cfd: 0, plant: 0, battery: 0, homes: 0, hedge: 0, costs: 0, other: 0, margin: 0, spent: 0 };
 export const profitOf = (m: Month) => LINE_KEYS.reduce((s, k) => s + m[k], 0);
 /** What came in and went out on winter deals. A finished deal's profit has been paid already, so it cancels out here. */
 export const dealsCash = (m: Month) => m.hedge + m.margin;
@@ -80,6 +81,8 @@ export type Kingsley = {
   trust: number;
   know: number;
   farms: number;
+  /** What one of the farms gets for each MWh under its CfD, in £ */
+  cfd?: number;
   plant: boolean;
   plantOn: boolean;
   /** The day it's mended */
@@ -174,7 +177,7 @@ export function newKingsley(seed: number, start: StartKey = "wind", beat?: numbe
 
 export function readKingsley(value: unknown): Kingsley | null {
   const s = value as Kingsley | null;
-  return s && s.v === 1 && Number.isInteger(s.day) && Number.isFinite(s.cash) && Array.isArray(s.live) && Array.isArray(s.notices) && (s.start === undefined || isStart(s.start)) ? s : null;
+  return s && s.v === 1 && Number.isInteger(s.day) && Number.isFinite(s.cash) && Array.isArray(s.live) && Array.isArray(s.notices) && (s.start === undefined || isStart(s.start)) ? { ...s, month: { ...EMPTY, ...s.month }, months: s.months.map((m) => ({ ...EMPTY, ...m })) } : null;
 }
 
 export const has = (s: Kingsley, what: Seat | Idea | "plant") => (what === "plant" ? s.plant : (s.seats as string[]).includes(what) || (s.ideas as string[]).includes(what));
@@ -208,15 +211,17 @@ const WINTER_MOST = 600;
 
 /* What there is to sell, and how much is spoken for */
 
-const reach = (s: Kingsley) => FARM_MW * (has(s, "hub") ? 1.06 : 1);
+const reach = (s: Kingsley) => FARM_MW * (has(s, "hub") ? 1.02 : 1);
 /** What the wind farms should average over the winter, in MW. */
 export const windAhead = (s: Kingsley) => s.farms * reach(s) * 0.43;
+/** The part of it that a CfD has fixed the price of, in MW. */
+export const fixedAhead = (s: Kingsley) => (s.cfd ? reach(s) * 0.43 : 0);
 /** What the homes should use over the winter, in MW. */
 export const homesAhead = (s: Kingsley) => s.homes * HOMES_MW * 1.24;
-/** Wind that nobody's promised to buy yet, in MW. Below nothing means more's been promised than the wind should make. */
-export const open = (s: Kingsley) => windAhead(s) - homesAhead(s) - s.sold;
-/** Power promised for the winter, and power that's coming: wind, and anything bought. In MW. */
-const owed = (s: Kingsley) => homesAhead(s) + Math.max(0, s.sold);
+/** Wind that's got no price on it yet, in MW. Below nothing means more's been promised than the wind should make. */
+export const open = (s: Kingsley) => windAhead(s) - fixedAhead(s) - homesAhead(s) - s.sold;
+/** Power promised for the winter or on a CfD, and power that's coming: wind, and anything bought. In MW. */
+const owed = (s: Kingsley) => fixedAhead(s) + homesAhead(s) + Math.max(0, s.sold);
 export const coming = (s: Kingsley) => windAhead(s) + Math.max(0, -s.sold);
 /** Promised, with nothing at all to keep the promise with */
 export const NOTHING = 9.99;
@@ -340,7 +345,7 @@ export function buy(s: Kingsley, what: Buy): Kingsley {
 }
 
 /** A wind farm that was bought at a price of its own. */
-export const addFarm = (s: Kingsley, cost: number): Kingsley => ({ ...spend(s, cost), farms: s.farms + 1 });
+export const addFarm = (s: Kingsley, cost: number): Kingsley => ({ ...greeted(spend(s, cost), "farm"), farms: s.farms + 1 });
 
 export function draw(s: Kingsley): Kingsley {
   if (!has(s, "facility") || s.loan > 0) return s;
@@ -390,7 +395,13 @@ const HEADLINES: Record<number, string> = {
 };
 
 /** They're paid about what they'd have made, so it's the same day's money either way. */
-const FULL = "What a wind! But the wires south are full, so your turbines have to wait their turn.";
+const FULL = "What a wind! But the wires south are full, so the grid’s paying some wind farms to turn down.";
+
+/** What the wind's earning today, in £, with any CfD counted. */
+export function windToday(s: Kingsley): number {
+  const { wind, power } = today(s);
+  return reach(s) * wind * 24 * (s.farms * power + (s.cfd ? s.cfd - power : 0));
+}
 
 const START_COST = 0.04;
 /** The least the exchange has to move for it to be news, in £m, and how many days before it's news again */
@@ -416,6 +427,7 @@ export function tick(was: Kingsley): Kingsley {
   const windMw = s.farms * reach(s) * now.wind;
   s = { ...s, blown: (s.blown ?? 0) + windMw * 24 };
   s = book(s, "wind", worth(windMw, now.power) - worth(windMw, 1) * (has(s, "forecast") ? 1.7 : 3.4));
+  if (s.cfd) s = book(s, "cfd", worth(reach(s) * now.wind, s.cfd - now.power));
   const spark = now.spark + 4 + (has(s, "quick") ? 3 : 0);
   const on = s.plant && s.day >= s.plantBack && spark > 0;
   if (on) s = book(s, "plant", worth(PLANT_MW, spark) - (s.plantOn ? 0 : START_COST));

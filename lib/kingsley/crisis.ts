@@ -10,6 +10,8 @@ import { money, num, price } from "@/lib/units";
  */
 export type Moment = Job & {
   day: number;
+  /** The day it comes up in a given year, if that depends on the weather. Below nothing means it doesn't */
+  when?: (seed: number) => number;
   /** Waits in its bubble, instead of stopping the clock */
   quiet?: boolean;
   /** What happens if it can’t come up on the day, or nobody answers */

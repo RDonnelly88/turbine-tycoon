@@ -33,6 +33,9 @@ export const CAP = {
   ],
 } as const;
 
+/** What onshore wind could ask for at most in the summer 2026 CfD round, and what it got in the one before, in £/MWh of 2024 money. */
+export const CFD = { cap: 92, last: 72 } as const;
+
 /** The grid's year to March 2026: £bn in all, £bn on full wires, and how much of that bought replacement power. */
 export const GRID = { all: 3.1, wires: 2, replacing: 0.75 } as const;
 

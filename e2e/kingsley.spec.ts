@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { buy, deal, newKingsley, type Buy, type Kingsley } from "../lib/kingsley/company";
-import { taskFor } from "../lib/kingsley/jobs";
+import { DATED, taskFor } from "../lib/kingsley/jobs";
 import { nextDay } from "../lib/kingsley/run";
 import { FREEZE } from "../lib/kingsley/year";
 import { doTask } from "./play";
@@ -390,4 +390,42 @@ test("everyone says hello once, and you’ve a desk of your own", async ({ page 
   }
   await page.getByRole("button", { name: "You", exact: true }).click();
   await expect(page.getByRole("status")).toContainText(/^You/);
+});
+
+/** A company on the morning that something dated turns up. */
+function onTheDay(id: string, more: Partial<Kingsley> = {}): Kingsley {
+  const j = DATED.find((d) => d.id === id)!;
+  const day = j.when ? j.when(1) : j.day;
+  const s: Kingsley = { ...grown(day), farms: 2, plantOn: true, ...more };
+  return { ...s, facts: { ...s.facts, [id]: j.facts!(s) }, live: [{ id, due: day + 8 }] };
+}
+
+test("a CfD’s won with a low enough bid, and then it’s covered and paid the same every day", async ({ page }) => {
+  const s = onTheDay("c-round", { flags: ["met:farm", "told:cover", "told:var", "told:cash"] });
+  const strike = s.facts["c-round"][1];
+  await openAt(page, s);
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: /^What do we ask for/ }).click({ force: true });
+  await expect(page.getByRole("dialog")).toContainText("Everyone who wins gets the same price");
+  await page.getByText(/It’s the least we’d be happy with/).click();
+  await expect(page.getByRole("dialog")).toContainText(`came out at £${strike}`);
+  await page.keyboard.press("Escape");
+  await expect.poll(async () => (await saved(page)).cfd).toBe(strike);
+  expect((await saved(page)).farms).toBe(3);
+  await page.getByRole("button", { name: "Accounts", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Accounts" })).toContainText(`One of your wind farms gets £${strike} a MWh`);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Trade", exact: true }).click();
+  const trade = page.getByRole("dialog", { name: "Trade", exact: true });
+  await expect(trade).toContainText("CfD 52 MW");
+  await expect(trade).toContainText("it’s covered already");
+});
+
+test("the grid rings, and pays a fair price", async ({ page }) => {
+  await openAt(page, onTheDay("g-windy"));
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: /^The grid’s rung/ }).click({ force: true });
+  await page.getByText(/it only has to cover the bother/).click();
+  await expect(page.getByRole("dialog")).toContainText("+£9k");
+  await expect(page.getByRole("dialog")).toContainText("That’s £9k for an afternoon’s sheep-watching");
 });

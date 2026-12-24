@@ -5,10 +5,12 @@ import { hash, random } from "@/lib/random";
 import { STEPS } from "@/lib/steps";
 import type { Option, Task } from "@/lib/tasks";
 import { money, num, price } from "@/lib/units";
+import { ROUND } from "@/lib/kingsley/cfd";
 import { CRISIS } from "@/lib/kingsley/crisis";
+import { CALLS } from "@/lib/kingsley/grid";
 import { RIVALRY, rivalNews } from "@/lib/kingsley/rival";
 import { SILLY } from "@/lib/kingsley/silly";
-import { FARM_MW, HOMES_MW, TARIFF, apply, has, homesAhead, remember, tell, today, windAhead, type Kingsley, type Seat } from "@/lib/kingsley/company";
+import { FARM_MW, HOMES_MW, TARIFF, apply, fixedAhead, has, homesAhead, remember, tell, today, windAhead, type Kingsley, type Seat } from "@/lib/kingsley/company";
 import { startOf } from "@/lib/kingsley/starts";
 import { FREEZE, hoursLeft, year } from "@/lib/kingsley/year";
 
@@ -114,19 +116,20 @@ const OWN: Record<string, Job> = {
     label: "How covered are we?",
     needs: "risk",
     also: (s) => s.sold > 0 && s.farms > 0,
-    facts: (s) => [Math.round(windAhead(s)), s.sold, Math.round(homesAhead(s))],
-    task: ([wind, sold, homes]) => ({
+    facts: (s) => [Math.round(windAhead(s)), s.sold, Math.round(homesAhead(s)), Math.round(fixedAhead(s))],
+    // Games from before there were CfDs have no fourth figure
+    task: ([wind, sold, homes, fixed = 0]) => ({
       id: "own-ratio",
       kind: "sum",
       title: "How covered are we?",
       from: "dev",
-      body: [`Your real numbers, this time. We expect the wind to make **${wind} MW** this winter. You’ve sold **${sold} MW** ahead${homes ? `, and our homes will use **${homes} MW**` : ""}. What share of the wind is spoken for, as a **percentage**?`],
-      answer: ((sold + homes) / wind) * 100,
+      body: [`Your real numbers, this time. We expect the wind to make **${wind} MW** this winter. You’ve sold **${sold} MW** ahead${homes ? `, and our homes will use **${homes} MW**` : ""}. ${fixed ? `Another **${fixed} MW** is on the CfD, so its price is fixed. ` : ""}What share of the wind is spoken for, as a **percentage**?`],
+      answer: ((sold + homes + fixed) / wind) * 100,
       unit: "%",
       dp: 0,
-      hint: "Add up what’s promised, and divide by what the wind should make.",
+      hint: "Add up what’s spoken for, and divide by what the wind should make.",
       help: ["percent"],
-      steps: [...(homes ? [`${sold} + ${homes} = ${sold + homes} MW promised`] : []), `${sold + homes} ÷ ${wind} = ${num(((sold + homes) / wind) * 100)}%`],
+      steps: [...(homes || fixed ? [`${[sold, homes, fixed].filter(Boolean).join(" + ")} = ${sold + homes + fixed} MW spoken for`] : []), `${sold + homes + fixed} ÷ ${wind} = ${num(((sold + homes + fixed) / wind) * 100)}%`],
       so: "That’s your [[hedgeratio|hedge ratio]]. Too low and a fall in the price hurts. Over 100% and you’ve sold wind you won’t have, so a **rise** hurts instead. That’s being [[overhedged|over-hedged]].",
     }),
   },
@@ -220,7 +223,7 @@ export const JOBS: Job[] = [
 ];
 
 /** The ones that come up on their own day, whatever else is going on. */
-export const DATED = [...CRISIS, ...RIVALRY, ...SILLY];
+export const DATED = [...CRISIS, ...RIVALRY, ...ROUND, ...CALLS, ...SILLY];
 const ALL = new Map([...JOBS, ...DATED].map((j) => [j.id, j]));
 export const job = (id: string) => ALL.get(id);
 export const taskFor = (s: Kingsley, id: string) => job(id)?.task(s.facts[id] ?? []);
@@ -256,7 +259,7 @@ export function work(was: Kingsley): Kingsley {
     const otherwise = DATED.find((d) => d.id === l.id)?.otherwise;
     if (otherwise) s = otherwise(s);
   }
-  for (const j of DATED.filter((d) => d.day === s.day && !gone(s, d.id))) {
+  for (const j of DATED.filter((d) => (d.when ? d.when(s.seed) : d.day) === s.day && !gone(s, d.id))) {
     if (j.also && !j.also(s)) s = j.otherwise ? j.otherwise(s) : s;
     else s = j.quiet ? place(s, j) : { ...place(s, j), notices: [...s.notices, `job:${j.id}`] };
   }

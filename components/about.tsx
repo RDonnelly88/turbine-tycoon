@@ -33,7 +33,7 @@ const REAL = [
   "The figures in “Why’s power so expensive?” Each one says who published it and when.",
   "The words, the units and the sums. A therm, a clean spark spread and VaR work here as they do on a real desk.",
   "The way the work’s split up, so that whoever does a deal is never the one who checks it or pays for it. Most big firms are set up like this.",
-  "Merit order pricing, start costs, imbalance, margin calls and the supplier of last resort. They’re simplified, and they all happen.",
+  "Merit order pricing, start costs, CfD rounds, calls from the grid, imbalance, margin calls and the supplier of last resort. They’re simplified, and they all happen.",
   "[[remit|REMIT]] and [[ifrs9|IFRS 9]], the rules on inside information and on how hedges are accounted for.",
   "The carbon tax on gas plants, Carbon Price Support, at £18 a tonne.",
 ];
@@ -109,6 +109,11 @@ export function About() {
             <li>The other ways to start. “Just the winter” is the same last two months, with the company already built.</li>
             <li>Know-how. Nobody’s found a way to put it in the bank.</li>
             <li>The week in February. Prices like those have happened, though not all of it to one company at once.</li>
+            <li>
+              <Rich>
+                {"How quick a [[cfd|CfD]] is. A real farm waits months to hear and years to be built, its strike price goes up with inflation, and nearly all of the 20 years come after February. The £92 and the £72 are real, in 2024 money."}
+              </Rich>
+            </li>
             <li>The offers when you&rsquo;re running the grid, and the few gales a year that stop your wind farms. The real grid has thousands of offers to choose from, and full wires far more often.</li>
             <li>Britain&rsquo;s plants in the market step. The order&rsquo;s right, and the sizes and costs are rounded.</li>
             <li>The prices. They start near where the GB market was in late December 2026, then follow the story.</li>

@@ -21,7 +21,7 @@ import { World } from "@/components/world";
 import { useNoises } from "@/hooks/use-noises";
 import { useStored } from "@/hooks/use-stored";
 import { cn } from "@/lib/cn";
-import { FARM_MW, IDEA_KEYS, SEAT_KEYS, blocked, cushion, dealsCash, monthName, newKingsley, runningOf, today, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
+import { IDEA_KEYS, SEAT_KEYS, blocked, cushion, dealsCash, monthName, newKingsley, runningOf, today, value, windToday, type Buy, type Kingsley } from "@/lib/kingsley/company";
 import { readChallenge, weekSeed, type Challenge } from "@/lib/kingsley/challenge";
 import { GOAL_KNOW, goalsOf, reach, seasonOf } from "@/lib/kingsley/goals";
 import { isMet } from "@/lib/kingsley/intros";
@@ -189,7 +189,7 @@ function Ticker({ s, spot }: { s: Kingsley; spot?: Spot }) {
         <dl aria-label="Today" className={cn("grid flex-1 grid-cols-[auto_auto_auto] gap-2 rounded-lg px-1.5", spot === "today" && RING)}>
           {cell("Wind today", pct(now.wind))}
           {cell("Power today", `£${Math.round(now.power)}`)}
-          {cell("Wind earns", money(s.farms * FARM_MW * now.wind * 24 * now.power))}
+          {cell("Wind earns", money(windToday(s)))}
         </dl>
         <dl aria-label="Ahead" className={cn("rounded-lg border-l-2 border-white/25 px-2", spot === "winter" && RING)}>
           {cell(s.day < WINTER ? "Next winter" : "Rest of winter", `£${Math.round(now.winter)}`)}

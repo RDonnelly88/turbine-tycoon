@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { best as bestPlan } from "@/lib/dispatch";
-import { VAR_LIMIT, moragLooks, open, putRight, ruthLooks, varNow, wellCovered, changeOf, cushion, dealsCash, swing, tick, IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, good, has, newKingsley, profitOf, readKingsley, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
+import { MAX_FARMS, VAR_LIMIT, fixedAhead, windAhead, windToday, moragLooks, open, putRight, ruthLooks, varNow, wellCovered, changeOf, cushion, dealsCash, swing, tick, IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, good, has, newKingsley, profitOf, readKingsley, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
 import { AWARDS, awardsOf } from "@/lib/kingsley/awards";
 import { linkTo, readChallenge, weekSeed } from "@/lib/kingsley/challenge";
 import { TANNOY, THOUGHTS, folk, thoughtOf } from "@/lib/kingsley/chatter";
@@ -17,6 +17,7 @@ import { DAYS, FREEZE, hoursLeft, year } from "@/lib/kingsley/year";
 import { marginal, type Answer } from "@/lib/marking";
 import type { Option, Task } from "@/lib/tasks";
 import { TERMS } from "@/lib/terms";
+import { CFD } from "@/lib/today";
 import { expectHelp } from "./sums";
 
 const worth = (o: Option) => Object.values(o.marks).reduce((a, b) => a + b, 0);
@@ -66,6 +67,8 @@ function play(seed: number, { buys, cover = 0, answer, start }: Robot, each?: (s
   while (!s.over) {
     s = { ...s, notices: [] };
     if (answer) for (const l of s.live) s = settle(s, l.id, answer(taskFor(s, l.id)!));
+    // There may be no hill left, if they’ve been winning them
+    if (queue[0] === "farm" && s.farms >= MAX_FARMS) queue.shift();
     if (queue.length && !saving(s) && !blocked(s, queue[0]) && s.cash - costOf(s, queue[0]) >= 2) s = buy(s, queue.shift()!);
     if (answer) for (const i of IDEA_KEYS) if (!blocked(s, i)) s = buy(s, i);
     if (cover && has(s, "desk") && s.day % 14 === 0 && s.day < FREEZE - 10 && covered(s) < cover * Math.min(1, s.day / 183) - 0.05) s = deal(s, 20);
@@ -126,6 +129,80 @@ describe("a year at Kingsley", () => {
     expect(readKingsley(JSON.parse(JSON.stringify(s)))).toEqual(s);
     expect(readKingsley({ day: "soon" })).toBeNull();
     expect(readKingsley(null)).toBeNull();
+  });
+});
+
+describe("a CfD", () => {
+  const round = DATED.find((d) => d.id === "c-round")!;
+  const entered = (seed: number, more: Partial<Kingsley> = {}): Kingsley => {
+    const s: Kingsley = { ...newKingsley(seed), day: round.day, cash: 20, notices: [], ...more };
+    return { ...s, facts: { "c-round": round.facts!(s) }, live: [{ id: "c-round", due: round.day + 8 }] };
+  };
+  const answered = (s: Kingsley, n: number) => settle(s, "c-round", { picks: [n] });
+  it("goes to whoever asks for little enough, at the same price for all of them", () => {
+    for (const seed of SEEDS) {
+      const s = entered(seed);
+      const [least, settles] = s.facts["c-round"];
+      expect(least).toBeLessThan(settles);
+      expect(settles).toBeLessThan(CFD.cap);
+      const [cap, honest, low, none] = [0, 1, 2, 3].map((n) => answered(s, n));
+      for (const lost of [cap, none]) expect([lost.farms, lost.cfd, lost.cash]).toEqual([1, undefined, 20]);
+      for (const won of [honest, low]) expect([won.farms, won.cfd]).toEqual([2, settles]);
+      expect(honest.cash).toBeLessThan(20);
+    }
+    // No hill, or no money, by the time it's answered
+    expect(answered(entered(1, { farms: MAX_FARMS }), 1).cfd).toBeUndefined();
+    expect(answered(entered(1, { cash: 1 }), 1)).toMatchObject({ farms: 1, cash: 1 });
+  });
+  it("earns its farm the same whatever power costs, and leaves nothing to sell ahead", () => {
+    for (const seed of SEEDS) {
+      const plain: Kingsley = { ...newKingsley(seed), farms: 2, seats: ["desk", "risk"] };
+      const s: Kingsley = { ...plain, cfd: 75 };
+      for (const day of [120, 200, FREEZE + 3]) {
+        const now = year(seed)[day];
+        const [a, b] = [tick({ ...plain, day, cash: 90 }), tick({ ...s, day, cash: 90 })];
+        expect(b.month.cfd).toBeCloseTo((120 * now.wind * 24 * (75 - now.power)) / 1e6, 6);
+        expect(b.cash - a.cash).toBeCloseTo(b.month.cfd, 6);
+        expect(windToday({ ...s, day })).toBeCloseTo(120 * now.wind * 24 * (now.power + 75), 4);
+      }
+      expect(open(s)).toBeCloseTo(open(plain) / 2);
+      expect(varNow(s)).toBeCloseTo(varNow(plain) / 2);
+      expect(covered(s)).toBeCloseTo(0.5);
+      expect(open({ ...s, sold: windAhead(s) - fixedAhead(s) })).toBeCloseTo(0);
+      // With homes to supply and nothing else, a fixed price is no help with theirs
+      expect(covered({ ...s, farms: 1, homes: 1 })).toBeGreaterThan(1);
+    }
+  });
+  it("doesn’t upset a game from before there were any", () => {
+    const { cfd: _, ...month } = newKingsley(1).month;
+    const old = readKingsley(JSON.parse(JSON.stringify({ ...newKingsley(1), month, months: [month] })))!;
+    expect(profitOf(old.months[0])).toBe(0);
+    expect(Number.isFinite(changeOf(tick(old).month))).toBe(true);
+  });
+});
+
+describe("calls from the grid", () => {
+  it("come when the weather would bring them on, and pay whoever asks a fair price", () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const y = year(seed);
+      for (const id of ["g-windy", "g-still", "g-down"]) {
+        const call = DATED.find((d) => d.id === id)!;
+        const day = call.when ? call.when(seed) : call.day;
+        if (day < 0) continue;
+        if (id === "g-windy") expect(y[day].full).toBe(true);
+        if (id === "g-still") expect(y[day].wind).toBeLessThan(0.25);
+        for (const battery of [true, false]) {
+          const s: Kingsley = { ...newKingsley(seed), day, plant: !battery, plantOn: !battery, battery, notices: [] };
+          if (call.also && !call.also(s)) continue;
+          const task = call.task(call.facts!(s));
+          if (task.kind !== "choice") throw new Error(id);
+          const profits = task.options.map((o) => o.effect?.profit ?? 0);
+          const right = task.options.findIndex((o) => worth(o) === 2);
+          expect(profits[right], `${id}, seed ${seed}`).toBeGreaterThan(0);
+          expect(Math.max(...profits), `${id}, seed ${seed}`).toBe(profits[right]);
+        }
+      }
+    }
   });
 });
 

@@ -6,6 +6,7 @@ import { share, type Tally } from "@/lib/marking";
 import { PEOPLE, type Person } from "@/lib/people";
 import { CRIB, POLICY } from "@/lib/policy";
 import { GAUGES, GAUGE_KEYS, SKILLS, SKILL_KEYS, type Effect } from "@/lib/tasks";
+import { money } from "@/lib/units";
 
 /* Pieces that the game and the practice steps both use. */
 
@@ -85,7 +86,7 @@ export function Effects({ effects }: { effects: Effect[] }) {
       {lines.map(({ k, n }) => (
         <li key={k}>
           <Badge tone={n < 0 ? "bad" : "good"}>
-            {GAUGES[k].name} {k === "trust" ? `${n < 0 ? "−" : "+"}${Math.abs(n)}` : inMillions(n, true)}
+            {GAUGES[k].name} {k === "trust" ? `${n < 0 ? "−" : "+"}${Math.abs(n)}` : Math.abs(n) < 0.05 ? money(n * 1e6, true) : inMillions(n, true)}
           </Badge>
         </li>
       ))}

@@ -9,7 +9,7 @@ import { SellAhead } from "@/components/play/sell-ahead";
 import { Rich, Sheet, ShowMe } from "@/components/rich";
 import { Go, Quiet } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { NOTHING, coming, covered, cushion, deal, gap, has, homesAhead, open, soldGain, swing, today, windAhead, type Kingsley } from "@/lib/kingsley/company";
+import { NOTHING, coming, covered, cushion, deal, fixedAhead, gap, has, homesAhead, open, soldGain, swing, today, type Kingsley } from "@/lib/kingsley/company";
 import { reach } from "@/lib/kingsley/goals";
 import { DAYS, WINTER, dateOf, hoursLeft, year } from "@/lib/kingsley/year";
 import { normal, random, hash } from "@/lib/random";
@@ -45,9 +45,10 @@ function Cover({ s }: { s: Kingsley }) {
   const bought = Math.max(0, -s.sold);
   const due = coming(s);
   // With nothing coming there's nothing to take a share of, so the bar's simply full
+  const fixed = due ? fixedAhead(s) / due : 0;
   const homes = due ? homesAhead(s) / due : Math.min(1, homesAhead(s));
   const sold = due ? Math.max(0, s.sold) / due : 0;
-  const most = Math.max(1.25, homes + sold + 0.1);
+  const most = Math.max(1.25, fixed + homes + sold + 0.1);
   const at = (n: number) => `${Math.min(100, Math.max(0, (n / most) * 100))}%`;
   const wants = ruthWants(s);
   const over = covered(s) > 1;
@@ -59,9 +60,10 @@ function Cover({ s }: { s: Kingsley }) {
         <span className="font-bold">Winter’s power, promised so far</span>
         <span className={cn("text-lg font-bold tabular-nums", over && "text-bad")}>{share}</span>
       </h3>
-      <div role="img" aria-label={`${Math.round(homesAhead(s))} MW to homes and ${Math.max(0, s.sold)} MW sold ahead, out of ${Math.round(due)} MW`} className="relative mt-2 h-6 overflow-hidden rounded-md bg-soft">
-        <span className="absolute inset-y-0 left-0 bg-fair" style={{ width: at(homes) }} />
-        <span className="absolute inset-y-0 border-l-2 border-card bg-chart" style={{ left: at(homes), width: at(sold) }} />
+      <div role="img" aria-label={`${s.cfd ? `${Math.round(fixedAhead(s))} MW on a CfD, ` : ""}${Math.round(homesAhead(s))} MW to homes and ${Math.max(0, s.sold)} MW sold ahead, out of ${Math.round(due)} MW`} className="relative mt-2 h-6 overflow-hidden rounded-md bg-soft">
+        <span className="absolute inset-y-0 left-0 bg-muted" style={{ width: at(fixed) }} />
+        <span className={cn("absolute inset-y-0 bg-fair", fixed > 0 && "border-l-2 border-card")} style={{ left: at(fixed), width: at(homes) }} />
+        <span className="absolute inset-y-0 border-l-2 border-card bg-chart" style={{ left: at(fixed + homes), width: at(sold) }} />
         <span className="absolute inset-y-0 w-0.5 bg-text" style={{ left: at(1) }} />
       </div>
       {wants && (
@@ -70,6 +72,12 @@ function Cover({ s }: { s: Kingsley }) {
         </div>
       )}
       <p className="mt-1.5 text-[15px]">
+        {s.cfd && (
+          <span className="mr-3 inline-flex items-center gap-1.5">
+            <span aria-hidden className="size-3 rounded-sm bg-muted" />
+            CfD {Math.round(fixedAhead(s))} MW
+          </span>
+        )}
         {s.homes > 0 && (
           <span className="mr-3 inline-flex items-center gap-1.5">
             <span aria-hidden className="size-3 rounded-sm bg-fair" />
@@ -94,7 +102,7 @@ function Cover({ s }: { s: Kingsley }) {
       )}
       <p className="mt-1 text-[15px]">
         <Rich>
-          {`${due ? `The upright line is all the power you should have${bought ? ", with what you’ve bought" : ""}: **${Math.round(due)} MW**.` : "You’ve no power coming at all."} ${left > 0 ? `**${left} MW** of it isn’t sold, so you’re [[long]].` : left < 0 ? `You’ve promised **${-left} MW**${due ? " more than that" : ""}, so you’re [[short]].` : "It’s all sold, so you’re [[flat]]."}`}
+          {`${due ? `The upright line is all the power you should have${bought ? ", with what you’ve bought" : ""}: **${Math.round(due)} MW**.` : "You’ve no power coming at all."} ${left > 0 ? `**${left} MW** of it isn’t sold, so you’re [[long]].` : left < 0 ? `You’ve promised **${-left} MW**${due ? " more than that" : ""}, so you’re [[short]].` : "It’s all sold, so you’re [[flat]]."}${s.cfd ? ` The CfD farm gets **£${s.cfd}** whatever happens, so it’s covered already.` : ""}`}
         </Rich>
       </p>
       <p className="mt-3 font-bold">What you’d earn over the winter</p>
@@ -167,7 +175,7 @@ export function TradeSheet({ s, set, onClose, onBuild, tip }: Props) {
   const from = Math.max(0, s.day - 90);
   const side = gap(s) / 2;
   const before = s.day < WINTER;
-  const buyer = homesAhead(s) > windAhead(s);
+  const buyer = open({ ...s, sold: 0 }) < 0;
   const winter = before ? "Next winter" : "The rest of winter";
   const go = (mw: number) => {
     const at = now.winter - Math.sign(mw) * side;

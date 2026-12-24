@@ -63,6 +63,21 @@ function Table({ m }: { m: Month }) {
   );
 }
 
+/** What the CfD's doing today. */
+function Contract({ s }: { s: Kingsley }) {
+  if (!s.cfd) return null;
+  const { power } = today(s);
+  const gap = Math.round(power) - s.cfd;
+  return (
+    <>
+      <h3 className="display mt-6 text-xl">Your CfD</h3>
+      <p className="mt-1">
+        <Rich>{`One of your wind farms gets **£${s.cfd}** a MWh, whatever power costs. It’s **£${Math.round(power)}** today, so ${gap > 0 ? `it **pays back £${gap}** on each MWh, which goes towards people’s bills` : gap < 0 ? `it’s **topped up by £${-gap}** on each MWh` : "nobody owes anybody anything"}. Its winter’s covered already, so you don’t need to sell it ahead.`}</Rich>
+      </p>
+    </>
+  );
+}
+
 /** What the homes are making today, and why. */
 function Homes({ s }: { s: Kingsley }) {
   if (!s.homes) return null;
@@ -124,6 +139,7 @@ export function AccountsSheet({ s, set, onClose }: { s: Kingsley; set: (next: Ki
         <Table m={s.month} />
       </div>
       <Rivals s={s} />
+      <Contract s={s} />
       <Homes s={s} />
       <h3 className="display mt-6 text-xl">What could go wrong</h3>
       <h4 className="mt-2 text-lg font-bold">Could you run out of cash?</h4>
