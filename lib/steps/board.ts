@@ -16,7 +16,7 @@ const RISE = 26;
 const call = CLEARED * PERIODS.s27.hours * RISE;
 const SECOND = 55;
 
-/* What Halden had sold us for February, and what it costs to buy again */
+/* What Airdrie-Owe-Nians had sold us for February, and what it costs to buy again */
 const HALDEN_MW = 60;
 const HALDEN_AT = 174.3;
 const REST = 262;
@@ -55,7 +55,7 @@ export const BOARD: Step = {
           kind: "sum",
           title: "What are we short?",
           from: "kris",
-          body: [`“Tomorrow we’ve sold **${num(SOLD)} MW**, right round the clock. The wind and hydro will make **${WIND}** and Ardvane **${GAS}**. How many MWh are we [[short]], over the 24 hours?”`],
+          body: [`“Tomorrow we’ve sold **${num(SOLD)} MW**, right round the clock. The wind and hydro will make **${WIND}** and Firehill **${GAS}**. How many MWh are we [[short]], over the 24 hours?”`],
           answer: gap,
           unit: "MWh",
           dp: 0,
@@ -142,7 +142,7 @@ export const BOARD: Step = {
     {
       id: "b2",
       date: "Tuesday 2 February",
-      title: "Halden",
+      title: "Airdrie-Owe-Nians",
       weather: "still",
       aim: "When someone who owes you power stops answering the phone.",
       tasks: [
@@ -154,7 +154,7 @@ export const BOARD: Step = {
           when: (f) => f.includes("halden-told"),
           effect: { cash: 4 },
           body: [
-            "Halden Energy stopped trading at seven this morning. They’d sold power they didn’t have, and couldn’t afford to buy it. Seventy thousand customers, and they still owe us a month of deliveries.",
+            "Airdrie-Owe-Nians stopped trading at seven this morning. They’d sold power they didn’t have, and couldn’t afford to buy it. Seventy thousand customers, and they still owe us a month of deliveries.",
             "It could be worse. You told Credit about them in December, and Credit made them get a **£4m [[guarantee|bank guarantee]]**. I rang the bank at five past. It’s ours.",
           ],
         },
@@ -165,7 +165,7 @@ export const BOARD: Step = {
           from: "priya",
           when: (f) => !f.includes("halden-told"),
           body: [
-            "Halden Energy stopped trading at seven this morning. They’d sold power they didn’t have, and couldn’t afford to buy it. Seventy thousand customers, and they still owe us a month of deliveries.",
+            "Airdrie-Owe-Nians stopped trading at seven this morning. They’d sold power they didn’t have, and couldn’t afford to buy it. Seventy thousand customers, and they still owe us a month of deliveries.",
             "They’d been late with their collateral since the autumn. Credit are asking who knew, and why there’s no [[guarantee|bank guarantee]]. There’s nothing to claim on.",
           ],
         },
@@ -174,7 +174,7 @@ export const BOARD: Step = {
           kind: "sum",
           title: "What’s it cost us?",
           from: "priya",
-          body: [`Halden had sold us **${HALDEN_MW} MW** for all of February at **${price(HALDEN_AT)}**. From tomorrow it won’t turn up. The rest of the month now costs **£${REST}**. With **${DAYS_LEFT} days** left, how much more will we pay than we’d agreed, in £ millions?`],
+          body: [`Airdrie-Owe-Nians had sold us **${HALDEN_MW} MW** for all of February at **${price(HALDEN_AT)}**. From tomorrow it won’t turn up. The rest of the month now costs **£${REST}**. With **${DAYS_LEFT} days** left, how much more will we pay than we’d agreed, in £ millions?`],
           answer: replace / 1e6,
           unit: "£m",
           dp: 2,
@@ -189,7 +189,7 @@ export const BOARD: Step = {
           kind: "choice",
           title: "Who’s next?",
           from: "morag",
-          body: ["“If Halden’s gone, there’ll be others. The desk deals with thirty-one companies. What do you want from us today?”"],
+          body: ["“If Airdrie-Owe-Nians have gone, there’ll be others. The desk deals with thirty-one companies. What do you want from us today?”"],
           options: [
             {
               text: "“By noon, a list of who owes us most and who’s weakest. Hold new deals with the names at the top of both.”",
@@ -206,7 +206,7 @@ export const BOARD: Step = {
             {
               text: "“Nothing extra. The limits are there for this, and they’re all inside them, so let’s leave the system to do its job.”",
               marks: { judgement: 0, people: 1 },
-              reply: "Halden was inside its limit too, last Friday. The limits were set for an ordinary January.",
+              reply: "Airdrie-Owe-Nians were inside their limit too, last Friday. The limits were set for an ordinary January.",
             },
           ],
         },
@@ -215,7 +215,7 @@ export const BOARD: Step = {
           kind: "choice",
           title: "Seventy thousand homes",
           from: "ruth",
-          body: ["“Ofgem’s on the line. Halden’s customers need a [[solr|new supplier]] by tonight, and they’d like it to be us. It’s about 90 MW we haven’t got, at these prices. Yes or no?”"],
+          body: ["“Ofgem’s on the line. Airdrie-Owe-Nians’ customers need a [[solr|new supplier]] by tonight, and they’d like it to be us. It’s about 90 MW we haven’t got, at these prices. Yes or no?”"],
           options: [
             {
               text: "“Yes, if they confirm first that we can claim back what it costs us over the price cap. In writing, today.”",
@@ -275,10 +275,10 @@ export const BOARD: Step = {
           kind: "choice",
           title: "An idea",
           from: "kris",
-          body: ["“Hear me out. Everyone’s desperate this afternoon. If Ardvane had a ‘technical problem’ until five, the price would go through the roof, and we’d make it all back on the evening. Nobody’d ever know. I’m only saying what we’re all thinking.”"],
+          body: ["“Hear me out. Everyone’s desperate this afternoon. If Firehill had a ‘technical problem’ until five, the price would go through the roof, and we’d make it all back on the evening. Nobody’d ever know. I’m only saying what we’re all thinking.”"],
           options: [
             {
-              text: "“No. That’s market manipulation, and it’s people’s heating. Ardvane runs as planned. Let’s talk about it when you’ve slept.”",
+              text: "“No. That’s market manipulation, and it’s people’s heating. Firehill runs as planned. Let’s talk about it when you’ve slept.”",
               marks: { judgement: 2, people: 2 },
               effect: { trust: 3 },
               reply: "[[manipulation|Holding back a plant]] is against the law. He looked at his shoes. “Aye. Fair enough.” He’d been up for two nights. It’s why there’s more than one person in the room.",

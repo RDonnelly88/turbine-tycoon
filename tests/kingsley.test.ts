@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { best as bestPlan } from "@/lib/dispatch";
-import { changeOf, cushion, dealsCash, swing, tick, IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, good, has, newKingsley, profitOf, readKingsley, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
+import { open, varNow, changeOf, cushion, dealsCash, swing, tick, IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, good, has, newKingsley, profitOf, readKingsley, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
 import { AWARDS, awardsOf } from "@/lib/kingsley/awards";
 import { linkTo, readChallenge, weekSeed } from "@/lib/kingsley/challenge";
 import { TANNOY, THOUGHTS, folk, thoughtOf } from "@/lib/kingsley/chatter";
@@ -12,7 +12,7 @@ import { rivalWorth } from "@/lib/kingsley/rival";
 import { nextDay } from "@/lib/kingsley/run";
 import { SILLY, sillyOnes } from "@/lib/kingsley/silly";
 import { STARTS, START_KEYS, startOf, type StartKey } from "@/lib/kingsley/starts";
-import { DAYS, FREEZE, year } from "@/lib/kingsley/year";
+import { DAYS, FREEZE, hoursLeft, year } from "@/lib/kingsley/year";
 import { marginal, type Answer } from "@/lib/marking";
 import type { Option, Task } from "@/lib/tasks";
 import { TERMS } from "@/lib/terms";
@@ -243,6 +243,23 @@ describe("the tutorial", () => {
     expect(stuck(deal(buy(newKingsley(1), "desk"), 20))).toBe(0);
     // Games from before there was one
     expect(lessonAt({ ...newKingsley(1), lesson: undefined })).toBeNull();
+  });
+});
+
+describe("VaR", () => {
+  it("is beaten about one day in twenty, by the game’s own prices", () => {
+    let [days, beaten] = [0, 0];
+    for (let seed = 1; seed <= 150; seed++) {
+      const y = year(seed);
+      for (let d = 0; d < 180; d++) {
+        const s: Kingsley = { ...newKingsley(seed), farms: 2, day: d };
+        const lost = (open(s) * hoursLeft(d) * (y[d].winter - y[d + 1].winter)) / 1e6;
+        days++;
+        if (lost > varNow(s)) beaten++;
+      }
+    }
+    expect(beaten / days).toBeGreaterThan(0.04);
+    expect(beaten / days).toBeLessThan(0.06);
   });
 });
 

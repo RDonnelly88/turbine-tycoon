@@ -263,7 +263,7 @@ describe("the company", () => {
     expect(company(run).cash).toBeGreaterThan(15);
     expect(ending(company(run)).title).toMatch(/lights/);
   });
-  it("remembers Halden", () => {
+  it("remembers Airdrie-Owe-Nians", () => {
     const [, tuesday] = STEPS.find((s) => s.key === "board")!.days;
     const first = (flag: string) => tasksOn(choose(NEW_RUN, "o3-late", flag), tuesday)[0].id;
     expect(first("halden-told")).toBe("b2-told");

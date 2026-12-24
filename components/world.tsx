@@ -366,7 +366,7 @@ function Office({ seats }: { seats: readonly Seat[] }) {
 }
 
 /** The gas plant: a turbine hall, a boiler house, two stacks, a tank and Mark. */
-function Ardvane({ on }: { on: boolean }) {
+function Firehill({ on }: { on: boolean }) {
   return (
     <g>
       <Flat x={0} y={0} w={11} d={8} fill="#c9cfc4" />
@@ -512,7 +512,7 @@ export const World = memo(function World({ farms, plant, plantOn, battery, homes
       {!homes && <Plot x={VILLAGE[1].x - 2.2} y={VILLAGE[1].y} w={4.4} d={2} />}
       <g transform="translate(205 392)">{battery ? <Battery /> : <Plot x={0} y={0} w={4} d={3} />}</g>
       <Pylon {...onMap(122, 392)} />
-      <g transform="translate(-30 432)">{plant ? <Ardvane on={plantOn} /> : <Plot x={0} y={0} w={11} d={8} />}</g>
+      <g transform="translate(-30 432)">{plant ? <Firehill on={plantOn} /> : <Plot x={0} y={0} w={11} d={8} />}</g>
       {TREES.slice(7).map((t, i) => (
         <Tree key={t.x} {...t} s={0.75 + (i % 3) * 0.14} snow={snow} />
       ))}

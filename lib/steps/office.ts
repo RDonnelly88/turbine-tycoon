@@ -9,11 +9,11 @@ const SLIP = 1.3;
 const SLIP_MW = 30;
 const slip = SLIP * SLIP_MW * hours;
 
-/* Halden's bill for November, both ways */
+/* Airdrie-Owe-Nians’ bill for November, both ways */
 const OWED = 7.3;
 const OWING = 3.1;
 
-const PARTIES = ["Corran", "Halden", "Northgate"];
+const PARTIES = ["Dunfirmline", "Airdrie-Owe-Nians", "Clydro"];
 
 export const OFFICE: Step = {
   key: "office",
@@ -48,7 +48,7 @@ export const OFFICE: Step = {
           chat: [
             { who: "Broker", says: "Morning Kris. Win-27 baseload, I’ve got 134 bid, 134.60 offered." },
             { who: "Kris", says: "Who’s the bid?" },
-            { who: "Broker", says: "Corran, for 30 meg." },
+            { who: "Broker", says: "Dunfirmline, for 30 meg." },
             { who: "Kris", says: "OK, hit it. I’ll do the 30." },
             { who: "Broker", says: "Done. Thirty Win-27, thanks both." },
           ],
@@ -57,7 +57,7 @@ export const OFFICE: Step = {
             { name: "Size", options: ["3 MW", "30 MW", "300 MW"], answer: "30 MW", why: "“Meg” is a megawatt." },
             { name: "Product", options: ["Sum-27 baseload", "Win-27 baseload", "Win-27 peak"], answer: "Win-27 baseload", why: "Said twice, as it should be." },
             { name: "Price", options: ["£134.00", "£134.30", "£134.60"], answer: "£134.00", why: "He sold, so he gets the bid." },
-            { name: "Other side", options: PARTIES, answer: "Corran", why: "The broker only introduces them. The deal’s with Corran." },
+            { name: "Other side", options: PARTIES, answer: "Dunfirmline", why: "The broker only introduces them. The deal’s with Dunfirmline." },
           ],
           so: "“Hit” means sell and “lift” means buy. Get that one word backwards and you’re not 30 MW out, you’re 60.",
         },
@@ -68,7 +68,7 @@ export const OFFICE: Step = {
           from: "priya",
           body: ["Same again. Listen to the end before you write anything down."],
           chat: [
-            { who: "Broker", says: "Kris, Halden’s offering Feb gas at 171. Fifty thousand a day." },
+            { who: "Broker", says: "Kris, Airdrie-Owe-Nians are offering Feb gas at 171. Fifty thousand a day." },
             { who: "Kris", says: "Too rich. I’d pay 170 for it." },
             { who: "Broker", says: "Let me ask… He’ll meet you at 170 and a half, but only for twenty-five." },
             { who: "Kris", says: "Go on then. Mine." },
@@ -79,7 +79,7 @@ export const OFFICE: Step = {
             { name: "Size", options: ["25,000 therms a day", "50,000 therms a day", "25,000 MWh a day"], answer: "25,000 therms a day", why: "The size changed halfway through, and gas goes in [[therm|therms]]." },
             { name: "Product", options: ["Feb-27 gas", "Feb-27 power", "Sum-27 gas"], answer: "Feb-27 gas", why: "“Feb gas”, right at the start." },
             { name: "Price", options: ["70.50p", "170.00p", "170.50p", "171.00p"], answer: "170.50p", why: "The broker says “seventy and a half”. Everyone on the call knows the hundred’s there. The system doesn’t." },
-            { name: "Other side", options: PARTIES, answer: "Halden", why: "They were the one offering it." },
+            { name: "Other side", options: PARTIES, answer: "Airdrie-Owe-Nians", why: "They were the ones offering it." },
           ],
           so: "Both the size and the price moved during the call, and the broker dropped a hundred at the end. Real calls are worse.",
         },
@@ -124,25 +124,25 @@ export const OFFICE: Step = {
           from: "priya",
           body: ["The left’s our system. The right’s what the other side sent. Tap any that don’t match and say what’s wrong."],
           deals: [
-            { id: "K-3871", system: { side: "Sell", size: "30 MW", what: "Win-27 power", price: "£134.00", party: "Corran" }, paper: { side: "Sell", size: "30 MW", what: "Win-27 power", price: "£134.00", party: "Corran" } },
+            { id: "K-3871", system: { side: "Sell", size: "30 MW", what: "Win-27 power", price: "£134.00", party: "Dunfirmline" }, paper: { side: "Sell", size: "30 MW", what: "Win-27 power", price: "£134.00", party: "Dunfirmline" } },
             {
               id: "K-3872",
-              system: { side: "Buy", size: "25,000 th/d", what: "Feb-27 gas", price: "70.50p", party: "Halden" },
-              paper: { side: "Buy", size: "25,000 th/d", what: "Feb-27 gas", price: "170.50p", party: "Halden" },
+              system: { side: "Buy", size: "25,000 th/d", what: "Feb-27 gas", price: "70.50p", party: "Airdrie-Owe-Nians" },
+              paper: { side: "Buy", size: "25,000 th/d", what: "Feb-27 gas", price: "170.50p", party: "Airdrie-Owe-Nians" },
               fault: { cause: "Wrong price", why: "“Seventy and a half.” Someone wrote down what was said and not what was meant. It shows a profit of a pound on every therm." },
             },
             {
               id: "K-3873",
-              system: { side: "Buy", size: "20 MW", what: "Sum-27 power", price: "£115.20", party: "Northgate" },
-              paper: { side: "Sell", size: "20 MW", what: "Sum-27 power", price: "£115.20", party: "Northgate" },
+              system: { side: "Buy", size: "20 MW", what: "Sum-27 power", price: "£115.20", party: "Clydro" },
+              paper: { side: "Sell", size: "20 MW", what: "Sum-27 power", price: "£115.20", party: "Clydro" },
               fault: { cause: "Wrong direction", why: "We sold it. The system thinks we’re 20 MW longer when we’re 20 MW shorter, so the position’s out by 40." },
             },
             { id: "K-3874", system: { side: "Buy", size: "15 kt", what: "Dec-27 UKA", price: "£63.40", party: "Exchange" }, paper: { side: "Buy", size: "15 kt", what: "Dec-27 UKA", price: "£63.40", party: "Exchange" } },
             {
               id: "K-3875",
-              system: { side: "Sell", size: "30 MW", what: "Win-27 power", price: "£134.00", party: "Corran" },
+              system: { side: "Sell", size: "30 MW", what: "Win-27 power", price: "£134.00", party: "Dunfirmline" },
               paper: null,
-              fault: { cause: "Booked twice", why: "It’s K-3871 again. Corran’s only heard of one. Someone pressed the button twice." },
+              fault: { cause: "Booked twice", why: "It’s K-3871 again. Dunfirmline’s only heard of one. Someone pressed the button twice." },
             },
           ],
           so: "Three out of five, on an ordinary Monday. Most are found by breakfast and fixed by ten, which is why nobody’s ever heard of us.",
@@ -166,7 +166,7 @@ export const OFFICE: Step = {
           kind: "choice",
           title: "Who’s wrong?",
           from: "priya",
-          body: ["“Northgate’s confirmation says £118.40. We’ve got £118.60. Kris’s certain it was .60, and their trader’s certain it was .40. What do we do?”"],
+          body: ["“Clydro’s confirmation says £118.40. We’ve got £118.60. Kris’s certain it was .60, and their trader’s certain it was .40. What do we do?”"],
           options: [
             {
               text: "“Play back the call and look at the broker’s recap. Then whoever’s wrong changes theirs.”",
@@ -174,7 +174,7 @@ export const OFFICE: Step = {
               reply: "It was .40. Kris bought the biscuits. That’s why the lines are recorded: nobody has to be called a liar.",
             },
             {
-              text: "“Go with ours. Kris did the deal and he’s sure, so ask Northgate to send us a corrected one.”",
+              text: "“Go with ours. Kris did the deal and he’s sure, so ask Clydro to send us a corrected one.”",
               marks: { judgement: 0, people: 0 },
               reply: "Everyone’s sure. That’s what makes it a dispute and not a typo.",
             },
@@ -193,9 +193,9 @@ export const OFFICE: Step = {
           body: ["You’ve seen most of the building now. Who should be doing each of these?"],
           buckets: ["Front office", "Middle office", "Back office"],
           items: [
-            { id: "deal", text: "Agreeing a price with Northgate", answer: "Front office", why: "The [[frontoffice|front office]] deals. Nobody else should." },
+            { id: "deal", text: "Agreeing a price with Clydro", answer: "Front office", why: "The [[frontoffice|front office]] deals. Nobody else should." },
             { id: "check", text: "Checking today’s deals against the confirmations", answer: "Middle office", why: "It has to be someone who didn’t do the deal." },
-            { id: "pay", text: "Sending Corran its money on the twentieth", answer: "Back office", why: "The [[backoffice|back office]] settles. It’s kept well away from the people who trade." },
+            { id: "pay", text: "Sending Dunfirmline its money on the twentieth", answer: "Back office", why: "The [[backoffice|back office]] settles. It’s kept well away from the people who trade." },
             { id: "hedge", text: "Choosing how much of next winter to sell this month", answer: "Front office", why: "Within limits that somebody else sets." },
             { id: "price", text: "Checking the desk’s closing prices against the broker’s", answer: "Middle office", why: "Otherwise traders would be marking their own homework." },
           ],
@@ -216,26 +216,26 @@ export const OFFICE: Step = {
           kind: "sum",
           title: "Both ways at once",
           from: "priya",
-          body: [`November’s bills. Kingsley owes Halden **£${OWED}m** for power it bought. Halden owes us **£${OWING}m** for gas. We’ve a [[netting]] agreement. How much do we actually pay, in £ millions?`],
+          body: [`November’s bills. Kingsley owes Airdrie-Owe-Nians **£${OWED}m** for power it bought. They owe us **£${OWING}m** for gas. We’ve a [[netting]] agreement. How much do we actually pay, in £ millions?`],
           answer: OWED - OWING,
           unit: "£m",
           dp: 1,
           hint: "One payment, for the difference.",
           help: [],
           steps: [`£${OWED}m − £${OWING}m = £${(OWED - OWING).toFixed(1)}m`],
-          so: "It saves a bank transfer, but that isn’t why we do it. If Halden went bust tomorrow, we’d owe their receivers one small sum. Without netting we’d pay all of ours and queue for theirs.",
+          so: "It saves a bank transfer, but that isn’t why we do it. If Airdrie-Owe-Nians went bust tomorrow, we’d owe their receivers one small sum. Without netting we’d pay all of ours and queue for theirs.",
         },
         {
           id: "o3-bank",
           kind: "choice",
           title: "New bank details",
           from: "priya",
-          body: ["“It’s due today. This came in at two: **‘Please note Halden Energy has changed bank. Kindly use the account below for all payments from today. Regards, Accounts.’** It’s on their letterhead. Shall I pay it?”"],
+          body: ["“It’s due today. This came in at two: **‘Please note Airdrie-Owe-Nians have changed bank. Kindly use the account below for all payments from today. Regards, Accounts.’** It’s on their letterhead. Shall I pay it?”"],
           options: [
             {
-              text: "“Ring Halden first, on the number we already have. Don’t use the one on the letter.”",
+              text: "“Ring Airdrie-Owe-Nians first, on the number we already have. Don’t use the one on the letter.”",
               marks: { judgement: 2, people: 1 },
-              reply: "Halden had never heard of it. Someone had been reading their email. It’s the oldest trick there is, and one phone call beats it.",
+              reply: "Airdrie-Owe-Nians had never heard of it. Someone had been reading their email. It’s the oldest trick there is, and one phone call beats it.",
               flag: "checked-bank",
             },
             {
@@ -257,7 +257,7 @@ export const OFFICE: Step = {
           kind: "choice",
           title: "Third time this quarter",
           from: "priya",
-          body: ["“One more thing. Halden were three days late with their collateral again. They always pay up in the end, and they always apologise. It’s probably just a small team. Do we need to do anything?”"],
+          body: ["“One more thing. Airdrie-Owe-Nians were three days late with their collateral again. They always pay up in the end, and they always apologise. It’s probably just a small team. Do we need to do anything?”"],
           options: [
             {
               text: "“Tell Credit today. Three times is a pattern, and firms that are short of cash are always very sorry.”",
@@ -268,7 +268,7 @@ export const OFFICE: Step = {
             {
               text: "“They’ve always paid, so there’s no loss to report. Let’s keep a note of it and see how January goes.”",
               marks: { judgement: 0, people: 1 },
-              reply: "That note’s only any use to the person who reads it, and that’s you. The people who decide how much to lend Halden don’t know.",
+              reply: "That note’s only any use to the person who reads it, and that’s you. The people who decide how much to lend Airdrie-Owe-Nians don’t know.",
               flag: "halden-quiet",
             },
             {
@@ -287,8 +287,8 @@ export const OFFICE: Step = {
           body: ["It’s ten to five. What has to be done before you go home?"],
           buckets: ["Tonight", "It can wait"],
           items: [
-            { id: "big", text: "A 100 MW deal that’s in our system and that Corran says never happened", answer: "Tonight", why: "One of us has a hole in the position, and the market opens before we do." },
-            { id: "typo", text: "“Nortgate”, on a confirmation where everything else is right", answer: "It can wait", why: "A spelling mistake never cost anyone a winter." },
+            { id: "big", text: "A 100 MW deal that’s in our system and that Dunfirmline says never happened", answer: "Tonight", why: "One of us has a hole in the position, and the market opens before we do." },
+            { id: "typo", text: "“Dunfermline” for Dunfirmline, on a confirmation where everything else is right", answer: "It can wait", why: "A spelling mistake never cost anyone a winter." },
             { id: "margin", text: "The exchange wants £2m by nine tomorrow", answer: "Tonight", why: "Miss a [[variationmargin|margin]] payment and they can close your positions for you." },
             { id: "report", text: "Last month’s count of breaks, for a meeting on Friday", answer: "It can wait", why: "It’ll be just as interesting on Thursday." },
           ],

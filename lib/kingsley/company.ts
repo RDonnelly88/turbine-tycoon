@@ -1,6 +1,6 @@
 import type { Answer } from "@/lib/marking";
 import { hash, random } from "@/lib/random";
-import { simpleVar, DAILY_VOL } from "@/lib/risk";
+import { simpleVar } from "@/lib/risk";
 import type { Effect } from "@/lib/tasks";
 import { CAP } from "@/lib/today";
 import { POWER_CO2, pct } from "@/lib/units";
@@ -218,9 +218,11 @@ export const coming = (s: Kingsley) => windAhead(s) + Math.max(0, -s.sold);
 export const NOTHING = 9.99;
 /** The share of what's coming that's spoken for. */
 export const covered = (s: Kingsley) => (coming(s) > 0 ? Math.min(NOTHING, owed(s) / coming(s)) : owed(s) > 0 ? NOTHING : 0);
+/** How much the winter’s price moves in a day here, so that VaR’s beaten about one day in twenty. The tests hold it to that. */
+const WINTER_VOL = 0.013;
 /** What tomorrow could take off the value of the winter, on the worst day in twenty. */
-export const varNow = (s: Kingsley) => simpleVar(open(s) * hoursLeft(s.day), today(s).winter, DAILY_VOL.power) / 1e6;
-export const VAR_LIMIT = 4;
+export const varNow = (s: Kingsley) => simpleVar(open(s) * hoursLeft(s.day), today(s).winter, WINTER_VOL) / 1e6;
+export const VAR_LIMIT = 2;
 /** What the exchange would ask for if the price rose by this much. */
 export const marginFor = (s: Kingsley, rise: number) => Math.max(0, (s.sold * hoursLeft(s.day) * rise) / 1e6);
 /** What a move in the price would send to the exchange, or bring back from it, that night. */
@@ -280,13 +282,13 @@ export function blocked(s: Kingsley, what: Buy): string | null {
 
 const OPENED: Record<Exclude<Buy, Idea>, string> = {
   farm: "A new wind farm’s turning.",
-  plant: "Ardvane is yours. Mark Doolan comes with it, and will tell you what it costs to run.",
+  plant: "Firehill is yours. Mark Doolan comes with it, and will tell you what it costs to run.",
   battery: "The battery’s switched on. It fills up when power’s cheap and empties when it’s dear.",
   homes: "Another 50,000 homes have joined Kingsley.",
   desk: "Kris Wilson and his traders have moved in. You can sell the winter ahead now.",
-  office: "Priya Nair has started in the middle office. She’s already found something.",
-  risk: "Morag Sinclair and Dev Okafor have started. You can see what you could lose now.",
-  board: "The boardroom’s open. Euan Baxter has the banks’ phone numbers.",
+  office: "Priya Craigen has started in the middle office. She’s already found something.",
+  risk: "Morag Hardie and Dev Balatoni have started. You can see what you could lose now.",
+  board: "The boardroom’s open. Euan Lawless has the banks’ phone numbers.",
 };
 
 export function buy(s: Kingsley, what: Buy): Kingsley {
@@ -336,10 +338,11 @@ const HEADLINES: Record<number, string> = {
   14: "Greenwatt Morton say they’ll be twice our size by February. We’ll see.",
   60: "Mild and calm. Forecasters expect a quiet summer for prices.",
   88: "Ron the office cat has been found asleep on the server. It’s the warmest seat in the building.",
+  104: "St Mirrenergy have switched on a wind farm in the hills above Paisley. Ruth’s sent a card. The more the merrier.",
   120: "Norway starts its summer maintenance. Gas is a bit dearer.",
   150: "Hedging season: big suppliers are buying their winter power now.",
   [WINTER]: "Winter’s here. What you’ve sold ahead is being delivered, a day at a time.",
-  205: "Everyone’s in red and yellow today. Ruth says it’s to do with a cup final in 1971, and you’d best not ask who lost.",
+  205: "Everyone’s in red and yellow today. Ruth says there’s a match on, and nobody’s to book a meeting after two.",
   232: "The wind’s dropped right across Britain, and could stay down for a week.",
   239: "The wind’s back, and power’s cheaper already.",
   245: "Shops are busy, turbines are turning, and nobody’s talking about power prices.",

@@ -162,7 +162,7 @@ export const CRISIS: Moment[] = [
     id: "z-halden",
     day: FREEZE + 4,
     who: "priya",
-    label: "Halden’s gone",
+    label: "They’ve gone bust",
     rush: 2,
     facts: (s) => [told(s) ? 1 : 0, has(s, "netting") ? 1 : 0, s.flags.includes("halden-quiet") ? 1 : 0],
     task: ([was, net, quiet]) => {
@@ -170,11 +170,11 @@ export const CRISIS: Moment[] = [
       return {
         id: "z-halden",
         kind: "scene",
-        title: "Halden’s gone",
+        title: "They’ve gone bust",
         from: "priya",
         effect: { profit: -Math.round(loss * (net ? 5 : 10)) / 10 + (was ? 1.6 : 0) },
         body: [
-          `Halden Energy stopped trading at seven this morning. They’d sold us **${HALDEN_MW} MW** for the rest of the month at **${price(HALDEN_AT)}**. It won’t turn up, and it costs **£262** to buy again. That’s **${money(loss * 1e6)}**, and it’s called [[counterparty|counterparty risk]].`,
+          `**Airdrie-Owe-Nians** stopped trading at seven this morning. They’d sold us **${HALDEN_MW} MW** for the rest of the month at **${price(HALDEN_AT)}**. It won’t turn up, and it costs **£262** to buy again. That’s **${money(loss * 1e6)}**, and it’s called [[counterparty|counterparty risk]].`,
           net ? "The [[netting]] agreement’s in place, so what we owe them comes off what they owe us. That halves it." : "Without a [[netting]] agreement we still have to pay what we owe them, and queue up for what they owe us.",
           was
             ? "And you told Credit about them in December, so there’s a [[guarantee|bank guarantee]]. I rang the bank at five past. It’s ours."

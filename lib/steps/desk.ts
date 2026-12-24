@@ -70,7 +70,7 @@ export const DESK: Step = {
           items: [
             { id: "wind", text: "A wind farm that hasn’t sold any of next year’s power", answer: "Long", why: "Higher prices, more income. It never did a trade, and it still has a position." },
             { id: "supplier", text: "A supplier that’s promised homes a fixed price and hasn’t bought the power", answer: "Short", why: "It has to buy later. If the price jumps, it pays. That’s what finished off a lot of suppliers in 2021." },
-            { id: "back", text: "Bought 50 MW from Corran, sold 50 MW of the same to Northgate", answer: "Flat", why: "The price can do what it likes. What’s left is the risk that one of them doesn’t pay." },
+            { id: "back", text: "Bought 50 MW from Dunfirmline, sold 50 MW of the same to Clydro", answer: "Flat", why: "The price can do what it likes. What’s left is the risk that one of them doesn’t pay." },
             { id: "hunch", text: "Sold 25 MW you don’t own, because you think it’ll fall", answer: "Short", why: "You’ll have to buy it back. You’re hoping that’s cheaper." },
             { id: "sold", text: "A wind farm that’s sold exactly what it ends up making", answer: "Flat", why: "Price doesn’t matter to it any more. It never works out that neatly." },
           ],
@@ -164,7 +164,7 @@ export const DESK: Step = {
           kind: "sum",
           title: "How much gas?",
           from: "kris",
-          body: [`To lock in Ardvane’s margin you sell power, and buy the gas and carbon to make it. For **100 MW**, all day, how much gas is that? In **thousands of therms a day**.`],
+          body: [`To lock in Firehill’s margin you sell power, and buy the gas and carbon to make it. For **100 MW**, all day, how much gas is that? In **thousands of therms a day**.`],
           answer: daily / 1000,
           unit: "k therms",
           dp: 0,

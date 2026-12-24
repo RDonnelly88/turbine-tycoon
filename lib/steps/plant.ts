@@ -42,10 +42,10 @@ export const PLANT: Step = {
         {
           id: "p1-hello",
           kind: "scene",
-          title: "Ardvane",
+          title: "Firehill",
           from: "mark",
           body: [
-            `Mind your head. This is **Ardvane**: ${MW} MW, a [[ccgt|gas turbine]] with a steam turbine on the back. It could light up a city, and most days the question is whether it should.`,
+            `Mind your head. This is **Firehill**: ${MW} MW, a [[ccgt|gas turbine]] with a steam turbine on the back. It could light up a city, and most days the question is whether it should.`,
             `Three things to know. It costs **${price(COST)}** a MWh to run at today’s gas and carbon. It costs **${money(START)}** to [[startcost|start from cold]]. And once it’s on it stays on for **at least eight hours**, because heating and cooling the metal is what wears it out.`,
           ],
         },

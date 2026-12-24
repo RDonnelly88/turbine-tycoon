@@ -147,8 +147,8 @@ const poach = (id: string, day: number): Moment => ({
 });
 
 export const RIVALRY: Moment[] = [
-  warning("r-hill", 90, "Fir Hill"),
-  hill("r-hill", 90, "A hill for sale", "Fir Hill", false),
+  warning("r-hill", 90, "Jaggy Hill"),
+  hill("r-hill", 90, "A hill for sale", "Jaggy Hill", false),
   poach("r-homes", 124),
   warning("r-hill-two", 190, "Thistle Brae"),
   hill("r-hill-two", 190, "Another hill", "Thistle Brae", true),

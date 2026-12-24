@@ -62,7 +62,7 @@ export const STARTS = {
     name: "Going green",
     text: "An old gas company with its first wind farm, not much cash and fewer friends. Turn it round.",
     news: "Your first day at Kingsley Power. One old gas plant, and one new wind farm.",
-    hello: ["“We’ve burned gas at Ardvane for thirty years. Last month we switched on our first wind farm, and I stood on the hill and grinned like an idiot.”", "“I want more of those. We haven’t much money, and people don’t believe us yet. Show them.”"],
+    hello: ["“We’ve burned gas at Firehill for thirty years. Last month we switched on our first wind farm, and I stood on the hill and grinned like an idiot.”", "“I want more of those. We haven’t much money, and people don’t believe us yet. Show them.”"],
     points: [
       ["The gas plant pays the bills for now.", "It runs when power’s worth more than its gas and carbon."],
       ["Build wind as soon as you can afford it.", "The aim’s to earn more from the wind than from the gas."],
