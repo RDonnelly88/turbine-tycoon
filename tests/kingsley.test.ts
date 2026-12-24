@@ -56,7 +56,7 @@ const PLANS: Record<StartKey, Buy[]> = {
   green: ["farm", "desk", "office", "homes", "farm", "homes", "risk", "battery", "board", "homes", "farm"],
   homes: ["farm", "office", "farm", "risk", "battery", "board", "farm", "plant", "farm"],
 };
-/** Whether an auction's been announced, and a careful player would be keeping some money by for it. */
+/** Whether a hill's coming up for sale, and a careful player would be keeping some money by for it. */
 const saving = (s: Kingsley) => ["r-hill", "r-hill-two"].some((id) => `${id}-soon` in s.answers && !(id in s.answers) && s.day <= DATED.find((d) => d.id === id)!.day);
 
 /** Plays a whole year the same way every day. */

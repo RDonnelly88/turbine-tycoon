@@ -61,8 +61,8 @@ const warning = (id: string, day: number, name: string): Moment => ({
     title: "A hill’s coming up",
     from: "isla",
     body: [
-      `**${name}** is going to auction on **${dateOf(day)}**. It’s one of the windiest spots I’ve seen, and it should go for less than it costs to start from nothing.`,
-      `They’ll want to see that we’ve got the money. If we have about **£${ready}m** in the bank that morning, we can bid. **${RIVAL_IN_FULL}** certainly will.`,
+      `**${name}** comes up for sale on **${dateOf(day)}**. It’s one of the windiest spots I’ve seen, and it should go for less than it costs to start from nothing.`,
+      `They’ll want to see that we’ve got the money. If we have about **£${ready}m** in the bank that morning, we can bid for it. **${RIVAL_IN_FULL}** want it too, so it’s us or them.`,
     ],
   }),
 });
@@ -103,8 +103,8 @@ function hill(id: string, day: number, label: string, name: string, rising: bool
       title: rising ? "Another hill" : "A hill for sale",
       from: "isla",
       body: [
-        `“**${name}**’s come up for sale. It’s windy, it’s got planning permission, and there’s room on the wires. Everyone sends in **one sealed bid** and the highest gets it. Building our next farm from nothing would cost **${m(own)}**.”`,
-        `“**${RIVAL}** want it too. ${rising ? "They hate losing, so they go up each time." : "They’re careful with money."} Their last three bids were **${m(a)}**, **${m(b)}** and **${m(c)}**. What do we write down?”`,
+        `“**${name}**’s up for sale, and it’s between us and **${RIVAL_IN_FULL}**. It’s windy, it’s got planning permission, and there’s room on the wires. We each put in **one bid** without seeing the other’s, and the higher one gets it. Building our next farm from nothing would cost **${m(own)}**.”`,
+        `“${rising ? `${RIVAL} hate losing, so they go up each time.` : `${RIVAL} are careful with money.`} Their last three bids were **${m(a)}**, **${m(b)}** and **${m(c)}**. What do we write down?”`,
       ],
       options: [
         { text: `“${m(low)}. It’s ${rising ? "more than they paid last time" : "about what these go for"}, and there’s no sense in paying over the odds.”`, marks: { judgement: 1 }, reply: `They bid **${m(theirs)}**, and it’s theirs. ${rising ? "Look at the three bids again. Each one’s about £0.5m more than the last, so the next one was easy to guess." : "They’d gone higher than that before, so they might again. The hill was worth more to us than the money we saved."}`, flag: `${id}-low` },
