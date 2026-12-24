@@ -281,7 +281,7 @@ test("everyone can be tapped, the cat keeps count, and a sheep can be in the way
   await page.getByRole("button", { name: "Isla", exact: true }).click();
   await expect(thought).not.toHaveText(said);
   // On the screen, all of it
-  for (const name of ["Mark", "Wragg the cat"]) {
+  for (const name of ["Mark", "Ron the cat"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await expect(thought).toContainText(name);
     const box = (await thought.locator("p").boundingBox())!;

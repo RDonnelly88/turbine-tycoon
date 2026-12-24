@@ -186,7 +186,7 @@ export function folk(s: Kingsley): Folk[] {
   add("you", "you", "You", has(s, "risk") ? onFoot.at(4.4, 13.2) : onFoot.at(10.2, 10.9));
   if (has(s, "desk")) for (const [i, [x, y]] of [[10.05, 5.15], [11.8, 5.15], [8.4, 8.05], [11.9, 8.05]].entries()) add(`trader${i}`, "trader", "A trader", onFoot.at(x, y));
   if (s.homes) add("home", "home", "Someone at home", [-212, 402]);
-  add("cat", "cat", "Wragg the cat", onFoot.at(11.75, 13.25));
+  add("cat", "cat", "Ron the cat", onFoot.at(11.75, 13.25));
   for (const [i, { left, top, far }] of NEAR_SHEEP.entries()) add(`sheep${i}`, "sheep", "A sheep", [left, top - 6], far);
   return out;
 }
@@ -225,12 +225,12 @@ export const TANNOY: Line[] = [
   [losing, `Whoever’s wearing the ${RIVAL} lanyard, we can see you.`],
   [wintry, "Would people please stop putting jumpers on the plants. They’re plastic."],
   "Today’s fire drill has been put off, as it’s raining.",
-  "Wragg’s had breakfast. Please don’t believe anything you’re told.",
+  "Ron’s had breakfast. Please don’t believe anything you’re told.",
   "A sheep’s been seen in the car park. Act normally.",
   "The meeting about having fewer meetings is now two meetings.",
   "Somebody’s left a pie and Bovril in reception. It’ll be there until half-time.",
   "Lost property has a glove, a kazoo and a set of teeth. Teeth will be asked for at the desk.",
-  "It’s Bring Your Dog to Work day. It’s also Wragg’s day off, for reasons that will be clear.",
+  "It’s Bring Your Dog to Work day. It’s also Ron’s day off, for reasons that will be clear.",
 ];
 
 const QUIET_FOR = 3;

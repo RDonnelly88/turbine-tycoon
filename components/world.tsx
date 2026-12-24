@@ -151,13 +151,16 @@ const D = 14;
 const WALL = 3.1;
 
 /** The office cat, on the sofa, with one eye open. */
-const Wragg = ({ x, y, z = 0 }: At) => (
+const Ron = ({ x, y, z = 0 }: At) => (
   <g transform={`translate(${sx(x, y)} ${sy(x, y, z)})`}>
-    <path d="M9 -2Q17 -2 15 -9" stroke="#2f3a40" strokeWidth="3" fill="none" strokeLinecap="round" />
-    <ellipse cx="2" cy="-5" rx="10" ry="6" fill="#3d4a51" />
-    <path d="M-13 -9L-12.500 -17L-8.500 -13.500H-5.500L-1.500 -17L-1 -9Q-1 -4 -7 -4Q-13 -4 -13 -9Z" fill="#3d4a51" />
-    <path d="M-9 -4.500Q-7 -7.500 -5 -4.500Z" fill="#ffffff" />
-    <path d="M-10 -10v1.600M-5.200 -9.300h2" stroke="#ffcb2e" strokeWidth="1.800" strokeLinecap="round" />
+    <path d="M9 -2Q17 -2 15 -9" stroke="#c9600f" strokeWidth="4.600" fill="none" strokeLinecap="round" />
+    <path d="M9 -2Q17 -2 15 -9" stroke="#f08a2c" strokeWidth="3" fill="none" strokeLinecap="round" />
+    <ellipse cx="2" cy="-5" rx="10" ry="6" fill="#ffffff" stroke="#8a4a1c" strokeWidth="0.8" />
+    <path d="M1 -10.900Q9 -11 11.500 -6.500Q7 -4.500 3.500 -6.500Q0.500 -8 1 -10.900Z" fill="#f08a2c" />
+    <path d="M-13 -9L-12.500 -17L-8.500 -13.500H-5.500L-1.500 -17L-1 -9Q-1 -4 -7 -4Q-13 -4 -13 -9Z" fill="#ffffff" stroke="#8a4a1c" strokeWidth="0.8" strokeLinejoin="round" />
+    <path d="M-12.600 -9.500L-12.200 -16.300L-8.500 -13.100H-7.600Q-7.800 -10 -12.600 -9.500ZM-6.400 -13.100H-5.500L-1.800 -16.300L-1.400 -9.500Q-6.200 -10 -6.400 -13.100Z" fill="#f08a2c" />
+    <path d="M-10 -9.800v1.700M-5.200 -8.900h2" stroke="#0b2f35" strokeWidth="1.500" strokeLinecap="round" />
+    <path d="M-7.800 -6.900h1.600l-0.800 0.900z" fill="#e8637d" />
   </g>
 );
 
@@ -199,7 +202,7 @@ function floor(seats: readonly Seat[]): { key: number; id: string; art: ReactNod
     <g>
       <Box x={10.6} y={12.4} w={2} d={0.35} h={1} fill="#ff7a52" />
       <Box x={10.6} y={12.75} w={2} d={0.8} h={0.5} fill="#ff8f6b" />
-      <Wragg x={11.65} y={13.15} z={0.5} />
+      <Ron x={11.65} y={13.15} z={0.5} />
     </g>
   ));
   return out.sort((a, b) => a.key - b.key);

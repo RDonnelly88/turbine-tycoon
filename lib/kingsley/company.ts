@@ -319,7 +319,7 @@ export const remember = (s: Kingsley, flag: string): Kingsley => ({
 const HEADLINES: Record<number, string> = {
   14: "Morton say they’ll be twice our size by February. We’ll see.",
   60: "Mild and calm. Forecasters expect a quiet summer for prices.",
-  88: "Wragg the office cat has been found asleep on the server. It’s the warmest seat in the building.",
+  88: "Ron the office cat has been found asleep on the server. It’s the warmest seat in the building.",
   120: "Norway starts its summer maintenance. Gas is a bit dearer.",
   150: "Hedging season: big suppliers are buying their winter power now.",
   [WINTER]: "Winter’s here. What you’ve sold ahead is being delivered, a day at a time.",

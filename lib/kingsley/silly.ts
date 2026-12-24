@@ -71,9 +71,9 @@ const WRITTEN: Silly[] = [
     label: "The cat’s done a deal",
     needs: "desk",
     title: "The cat’s done a deal",
-    body: ["“Right. Don’t shout. I went for a coffee, and **Wragg** walked across my keyboard. We seem to have offered to buy **4,444 MW**.", "Somebody’s said yes.”"],
+    body: ["“Right. Don’t shout. I went for a coffee, and **Ron** walked across my keyboard. We seem to have offered to buy **4,444 MW**.", "Somebody’s said yes.”"],
     options: [
-      { text: "“Ring them now. Tell them the truth, and ask to cancel it.”", marks: { judgement: 2, people: 2 }, effect: { trust: 2 }, reply: "There was a long silence, and then they asked what sort of cat. It’s cancelled. The desk has a rule about locking screens now, and Wragg has a rule about nothing." },
+      { text: "“Ring them now. Tell them the truth, and ask to cancel it.”", marks: { judgement: 2, people: 2 }, effect: { trust: 2 }, reply: "There was a long silence, and then they asked what sort of cat. It’s cancelled. The desk has a rule about locking screens now, and Ron has a rule about nothing." },
       { text: "“Keep it. That cat might be on to something.”", marks: { judgement: 0, people: 1 }, effect: { profit: -0.6 }, reply: "It wasn’t. That’s more power than the city we’re sitting in uses. It took Kris all day to sell it back, a bit at a time, to people who could tell." },
       { text: "“Delete it at our end, and we’ll never speak of it.”", marks: { judgement: 0, people: 0 }, effect: { trust: -4 }, reply: "They had it at their end. That’s what the other side’s for. It took a week and two lawyers, and one of them was allergic." },
     ],
