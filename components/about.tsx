@@ -7,6 +7,7 @@ const OTHERS = [
   { name: "Partick Quizzle", href: "https://partickquizzle.vercel.app", what: "A daily quiz about Partick Thistle." },
   { name: "Golf Weather Watcher", href: "https://golf-weather-watcher.vercel.app", what: "Pick a course and a tee time, and it scores the weather out of a hundred." },
   { name: "The Dugout", href: "https://the-dugout-fives.vercel.app", what: "Fair teams, results and a league table for your five-a-sides." },
+  { name: "Enigma", href: "https://enigma-cyan-omega.vercel.app", what: "How the code machine worked and how it was broken, with one to try." },
 ];
 
 const SEATS = [

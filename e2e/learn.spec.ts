@@ -58,7 +58,7 @@ test("the glossary finds a word by name first", async ({ page }) => {
 test("About says why it was made, and has the other apps", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("Why I made this");
-  for (const [name, host] of [["Stramash", "playstramash"], ["Partick Quizzle", "partickquizzle"], ["Golf Weather Watcher", "golf-weather-watcher"], ["The Dugout", "the-dugout-fives"]])
+  for (const [name, host] of [["Stramash", "playstramash"], ["Partick Quizzle", "partickquizzle"], ["Golf Weather Watcher", "golf-weather-watcher"], ["The Dugout", "the-dugout-fives"], ["Enigma", "enigma-cyan-omega"]])
     await expect(page.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute("href", `https://${host}.vercel.app`);
 });
 
