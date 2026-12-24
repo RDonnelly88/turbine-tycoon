@@ -6,7 +6,7 @@ import { Speaker } from "@/components/parts";
 import { Go, Pick, Quiet } from "@/components/ui";
 import { useStored } from "@/hooks/use-stored";
 import { cn } from "@/lib/cn";
-import type { Kingsley } from "@/lib/kingsley/company";
+import { ruthLooks, type Kingsley } from "@/lib/kingsley/company";
 import { anySeed, weekSeed, type Challenge } from "@/lib/kingsley/challenge";
 import { STARTS, START_KEYS, startOf } from "@/lib/kingsley/starts";
 import { dateOf } from "@/lib/kingsley/year";
@@ -92,6 +92,9 @@ export function Hello({ s, onClose, onShow }: { s: Kingsley; onClose: () => void
           </li>
         ))}
       </ul>
+      <p className="mt-4 text-[17px]">
+        Three things to watch: <strong>cash</strong>, <strong>trust</strong>, and <strong>{ruthLooks(s.day) === null ? "how much a bad day could cost you" : `how much of the winter you’ve ${s.farms ? "sold" : "bought"}`}</strong>. The rules are in the menu, and people will tell you more when it matters.
+      </p>
       {s.homes > 0 && <ShowMe id="supplier">How do homes make money?</ShowMe>}
       {teach && (
         <Go className="mt-5 w-full" onClick={onShow}>

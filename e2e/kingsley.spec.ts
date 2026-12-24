@@ -146,7 +146,7 @@ test("the freeze, played well, all the way to the end", async ({ page }) => {
       await doTask(page, task);
       await page.getByRole("dialog").getByRole("button", { name: task.kind === "scene" ? "Right" : "Back to work" }).click();
       answered++;
-    } else if (kind === "cash") await page.getByRole("button", { name: "Back to work" }).click();
+    } else if (["cash", "cover", "var", "warned"].includes(kind)) await page.getByRole("button", { name: "Back to work" }).click();
     else if (kind === "month") await page.getByRole("button", { name: /^On to|^See how it ended/ }).click();
     else await page.clock.runFor(400);
     await expect(async () => expect((await saved(page)).notices.length === 0 || (await page.getByRole("dialog").count()) > 0).toBe(true)).toPass({ timeout: 5000 });
@@ -347,4 +347,28 @@ test("it says how homes make money, and what makes it safer", async ({ page }) =
   await expect(how).toContainText("You make today£57k");
   await how.getByRole("slider").fill("60");
   await expect(how).toContainText("You make today£57k");
+});
+
+test("the rules are explained when they start to matter, and are always in the menu", async ({ page }) => {
+  await openAt(page, { ...grown(110), sold: 0, homes: 0, plant: false, flags: [], ideas: [], notices: ["cover", "var"] });
+  const cover = page.getByRole("dialog", { name: "How much of the winter’s covered?" });
+  await expect(cover).toContainText("Ruth checks on Sat 1 Aug, and wants 40% to 100%. Sell 70 MW in Trade by then, or it’ll cost you 3 trust.");
+  await cover.getByRole("button", { name: "Open Trade" }).click();
+  const risk = page.getByRole("dialog", { name: "How much could you lose?" });
+  await expect(page.getByRole("dialog", { name: "Trade", exact: true })).toContainText("Sell 70 MW in Trade by then");
+  await page.getByRole("button", { name: "Sell 50 MW" }).click();
+  await page.getByRole("button", { name: "Sell 20 MW" }).click();
+  await expect(page.getByRole("dialog", { name: "Trade", exact: true })).toContainText("You’re there.");
+  await page.keyboard.press("Escape");
+  await expect(risk).toContainText("You’d lose£1.");
+  await expect(risk).toContainText("You’re inside the limit. Morag next checks on Wed 22 Jul.");
+  await risk.getByRole("button", { name: "Back to work" }).click();
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: "The rules, and how you’re doing" }).click();
+  const rules = page.getByRole("dialog", { name: "The rules" });
+  for (const rule of ["Don’t run out of cash", "Keep people’s trust", "Cover enough of the winter, but not too much", "Don’t bet too much on the price", "Get to the end of February"]) await expect(rules.getByRole("heading", { name: rule })).toBeVisible();
+  await rules.getByRole("button", { name: "Back to work" }).click();
+  await page.getByRole("button", { name: "Accounts", exact: true }).click();
+  await expect(page.getByText(/You’re inside the limit\. Morag next checks/)).toBeVisible();
 });

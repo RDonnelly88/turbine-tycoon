@@ -2,6 +2,7 @@
 
 import { Rich, Sheet, ShowMe } from "@/components/rich";
 import { Skills, Speaker, inMillions } from "@/components/parts";
+import { moragWants } from "@/components/play/rules";
 import { Share } from "@/components/share";
 import { Trophy } from "lucide-react";
 import { Bar, Go, Quiet } from "@/components/ui";
@@ -143,6 +144,9 @@ export function AccountsSheet({ s, set, onClose }: { s: Kingsley; set: (next: Ki
           <Bar share={risk / VAR_LIMIT} tone={tone} label={`VaR is ${pct(risk / VAR_LIMIT)} of its limit`} />
           <p className="mt-2 text-[15px]">
             {open(s) > 0 ? `${Math.round(open(s))} MW of the winter has no price on it, so a fall would hurt.` : `You’ve promised ${Math.round(-open(s))} MW more than you have coming, so a rise would hurt.`} One day in twenty should be worse than this.
+          </p>
+          <p className="mt-2 text-[15px]">
+            <Rich>{moragWants(s)}</Rich>
           </p>
         </div>
       ) : (

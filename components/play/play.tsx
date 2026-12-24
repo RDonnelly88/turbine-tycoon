@@ -9,6 +9,7 @@ import { CashSheet } from "@/components/play/cash-sheet";
 import { Coach } from "@/components/play/coach";
 import { JobSheet } from "@/components/play/job-sheet";
 import { Hello, NewCompany, Sent } from "@/components/play/new-company";
+import { CoverSheet, RulesSheet, VarSheet } from "@/components/play/rules";
 import { SellAhead } from "@/components/play/sell-ahead";
 import { Thoughts } from "@/components/play/thoughts";
 import { TradeSheet } from "@/components/play/trade-sheet";
@@ -36,7 +37,7 @@ import { money, pct } from "@/lib/units";
 /** Milliseconds a day takes, stopped, at a walk and at a run */
 const PACE = [0, 1500, 400] as const;
 type Speed = 0 | 1 | 2;
-type Open = { is: "job"; id: string } | { is: "trade" | "build" | "ideas" | "accounts" | "goal" | "menu" | "new" | "note" } | null;
+type Open = { is: "job"; id: string } | { is: "trade" | "build" | "ideas" | "accounts" | "goal" | "menu" | "rules" | "new" | "note" } | null;
 
 /** Moves the company on by a day, and keeps a copy at the start of each month. */
 function passDay() {
@@ -206,7 +207,7 @@ function Ticker({ s, spot }: { s: Kingsley; spot?: Spot }) {
   );
 }
 
-function MenuSheet({ onShow, onNew, onNote, onClose }: { onShow?: () => void; onNew: () => void; onNote?: () => void; onClose: () => void }) {
+function MenuSheet({ onShow, onRules, onNew, onNote, onClose }: { onShow?: () => void; onRules: () => void; onNew: () => void; onNote?: () => void; onClose: () => void }) {
   const { value: sound, set: setSound } = useStored(SOUND);
   const links = [
     { href: "/learn", name: "Learn the ropes" },
@@ -221,6 +222,9 @@ function MenuSheet({ onShow, onNew, onNote, onClose }: { onShow?: () => void; on
           Show me how to play
         </Go>
       )}
+      <Quiet className="mt-2 w-full" onClick={onRules}>
+        The rules, and how you’re doing
+      </Quiet>
       <button type="button" role="switch" aria-checked={sound} onClick={() => setSound(!sound)} className="my-2 flex min-h-12 w-full items-center gap-3 text-lg font-semibold">
         {sound ? <Volume2 className="size-6" aria-hidden /> : <VolumeX className="size-6" aria-hidden />}
         Sound
@@ -309,6 +313,10 @@ export function Play() {
     const latest = load(KINGSLEY);
     if (latest) set({ ...latest, notices: latest.notices.slice(1) });
   };
+  const toTrade = () => {
+    seen();
+    setOpen({ is: "trade" });
+  };
   const pat = (which: "cat" | "sheep") => {
     const latest = load(KINGSLEY);
     if (latest) set({ ...latest, pats: (latest.pats ?? 0) + 1 });
@@ -359,7 +367,8 @@ export function Play() {
       {open?.is === "build" && <BuildSheet {...sheet} tip={tipFor(s, "build")} />}
       {open?.is === "ideas" && <IdeasSheet {...sheet} />}
       {open?.is === "accounts" && <AccountsSheet {...sheet} />}
-      {open?.is === "menu" && <MenuSheet onShow={s.farms ? () => { teach(0); close(); } : undefined} onNew={() => setOpen({ is: "new" })} onNote={note} onClose={close} />}
+      {open?.is === "menu" && <MenuSheet onRules={() => setOpen({ is: "rules" })} onShow={s.farms ? () => { teach(0); close(); } : undefined} onNew={() => setOpen({ is: "new" })} onNote={note} onClose={close} />}
+      {open?.is === "rules" && <RulesSheet s={s} onClose={close} />}
       {open?.is === "new" && <NewCompany s={s} onStart={begin} onClose={close} />}
       {open?.is === "note" && <Feedback onClose={close} />}
       {sent && !open && <Sent s={s} sent={sent} onStart={begin} onClose={() => setSent(null)} />}
@@ -383,6 +392,8 @@ export function Play() {
 
       {kind === "hello" && <Hello s={s} onClose={seen} onShow={() => { seen(); teach(0); }} />}
       {kind === "cash" && <CashSheet s={s} onClose={seen} />}
+      {(kind === "cover" || kind === "warned") && <CoverSheet s={s} again={kind === "warned"} onClose={seen} onTrade={toTrade} />}
+      {kind === "var" && <VarSheet s={s} onClose={seen} onTrade={toTrade} />}
       {kind === "month" && <MonthSheet key={which} s={s} n={Number(which)} onClose={seen} />}
       {kind === "job" && <JobSheet key={which} s={s} id={which} set={(next) => set(reach(next))} onClose={seen} />}
       {kind === "end" && (

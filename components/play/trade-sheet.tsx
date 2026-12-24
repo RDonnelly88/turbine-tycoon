@@ -4,11 +4,12 @@ import { useState } from "react";
 import { LineChart } from "@/components/line-chart";
 import { inMillions } from "@/components/parts";
 import { Tip } from "@/components/play/coach";
+import { ruthWants } from "@/components/play/rules";
 import { SellAhead } from "@/components/play/sell-ahead";
 import { Rich, Sheet, ShowMe } from "@/components/rich";
 import { Go, Quiet } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { NOTHING, band, coming, covered, cushion, deal, gap, has, homesAhead, open, soldGain, swing, today, windAhead, type Kingsley } from "@/lib/kingsley/company";
+import { NOTHING, coming, covered, cushion, deal, gap, has, homesAhead, open, soldGain, swing, today, windAhead, type Kingsley } from "@/lib/kingsley/company";
 import { reach } from "@/lib/kingsley/goals";
 import { DAYS, WINTER, dateOf, hoursLeft, year } from "@/lib/kingsley/year";
 import { normal, random, hash } from "@/lib/random";
@@ -48,7 +49,7 @@ function Cover({ s }: { s: Kingsley }) {
   const sold = due ? Math.max(0, s.sold) / due : 0;
   const most = Math.max(1.25, homes + sold + 0.1);
   const at = (n: number) => `${Math.min(100, Math.max(0, (n / most) * 100))}%`;
-  const [low, high] = band(s.day);
+  const wants = ruthWants(s);
   const over = covered(s) > 1;
   const left = Math.round(open(s));
   const share = covered(s) >= NOTHING ? "Far too much" : pct(covered(s));
@@ -63,9 +64,9 @@ function Cover({ s }: { s: Kingsley }) {
         <span className="absolute inset-y-0 border-l-2 border-card bg-chart" style={{ left: at(homes), width: at(sold) }} />
         <span className="absolute inset-y-0 w-0.5 bg-text" style={{ left: at(1) }} />
       </div>
-      {has(s, "bands") && (
-        <div className="relative mt-1 h-2" role="img" aria-label={`The glide path is ${pct(low)} to ${pct(high)}`}>
-          <span className="absolute inset-y-0 rounded-full bg-good" style={{ left: at(low), width: `${((high - low) / most) * 100}%` }} />
+      {wants && (
+        <div className="relative mt-1 h-2" aria-hidden>
+          <span className="absolute inset-y-0 rounded-full bg-good" style={{ left: at(wants.low), width: `${((1 - wants.low) / most) * 100}%` }} />
         </div>
       )}
       <p className="mt-1.5 text-[15px]">
@@ -79,13 +80,18 @@ function Cover({ s }: { s: Kingsley }) {
           {bought === 0 && <span aria-hidden className="size-3 rounded-sm bg-chart" />}
           {bought ? `Bought ${bought} MW` : `Sold ${s.sold} MW`}
         </span>
-        {has(s, "bands") && (
+        {wants && (
           <span className="mr-3 inline-flex items-center gap-1.5">
             <span aria-hidden className="h-2 w-4 rounded-full bg-good" />
-            Glide path
+            What Ruth wants
           </span>
         )}
       </p>
+      {wants && (
+        <p className={cn("mt-2 rounded-xl px-3 py-2 text-[15px]", wants.fine ? "bg-soft" : "bg-fair-soft")}>
+          <Rich>{wants.text}</Rich>
+        </p>
+      )}
       <p className="mt-1 text-[15px]">
         <Rich>
           {`${due ? `The upright line is all the power you should have${bought ? ", with what you’ve bought" : ""}: **${Math.round(due)} MW**.` : "You’ve no power coming at all."} ${left > 0 ? `**${left} MW** of it isn’t sold, so you’re [[long]].` : left < 0 ? `You’ve promised **${-left} MW**${due ? " more than that" : ""}, so you’re [[short]].` : "It’s all sold, so you’re [[flat]]."}`}

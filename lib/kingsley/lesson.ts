@@ -50,7 +50,7 @@ export const LESSONS: Lesson[] = [
   },
   {
     title: "Now run the company",
-    text: () => "**Bubbles** are people who need you. White ones will wait and yellow ones won’t. **Plus signs** are things you can build. Tap on **anybody** to see what they’re thinking. Whatever you do, don’t run out of cash. The line under it says where this month’s has gone.",
+    text: () => "**Bubbles** are people who need you. White ones will wait and yellow ones won’t. **Plus signs** are things you can build. Tap on **anybody** to see what they’re thinking. Whatever you do, don’t run out of cash. The line under it says where this month’s has gone. **The rules** are in the menu, at the top left.",
   },
 ];
 

@@ -22,7 +22,7 @@ export const IDEAS = {
   forecast: { name: "A better wind forecast", know: 6, needs: null, does: "See a week ahead instead of three days, and halve what you pay for getting the wind wrong.", term: "imbalance" },
   hub: { name: "Longer blades", know: 8, needs: null, does: "Your wind farms make 6% more.", term: "loadfactor" },
   calls: { name: "Pick up the phone", know: 7, needs: null, does: "Answer customers in a minute. Trust goes up by 6 and gets easier to win.", term: null },
-  bands: { name: "A glide path", know: 6, needs: "desk", does: "Shows how much of the winter you should have sold by now.", term: "glidepath" },
+  bands: { name: "A glide path", know: 6, needs: "desk", does: "Ruth warns you a week before she checks how much of the winter’s covered, if you’re not where she wants you.", term: "glidepath" },
   proxy: { name: "Proxy hedging", know: 8, needs: "desk", does: "Use gas and carbon where power’s thinly traded. Dealing costs you half as much.", term: "proxy" },
   matching: { name: "Matching by computer", know: 8, needs: "office", does: "Every deal’s checked the minute it’s done. Trust goes up by 3.", term: "reconciliation" },
   netting: { name: "Netting agreements", know: 7, needs: "office", does: "If a company you deal with goes bust, you lose half as much.", term: "netting" },
@@ -202,6 +202,10 @@ export function apply(s: Kingsley, e: Effect): Kingsley {
   return { ...(e.cash ? borrow(after, e.cash) : after), trust: swayed(s, e.trust ?? 0) };
 }
 
+/** The first day of each month */
+const MONTHS = [0, 30, 61, 91, 122, 153, 183, 214, 244, 275, 306];
+const WINTER_MOST = 600;
+
 /* What there is to sell, and how much is spoken for */
 
 const reach = (s: Kingsley) => FARM_MW * (has(s, "hub") ? 1.06 : 1);
@@ -223,6 +227,8 @@ const WINTER_VOL = 0.013;
 /** What tomorrow could take off the value of the winter, on the worst day in twenty. */
 export const varNow = (s: Kingsley) => simpleVar(open(s) * hoursLeft(s.day), today(s).winter, WINTER_VOL) / 1e6;
 export const VAR_LIMIT = 2;
+/** How far the winter's price falls or rises on a bad day, in £. */
+export const badDay = (s: Kingsley) => simpleVar(1, today(s).winter, WINTER_VOL);
 /** What the exchange would ask for if the price rose by this much. */
 export const marginFor = (s: Kingsley, rise: number) => Math.max(0, (s.sold * hoursLeft(s.day) * rise) / 1e6);
 /** What a move in the price would send to the exchange, or bring back from it, that night. */
@@ -232,10 +238,32 @@ const dailyCosts = (s: Kingsley) => 0.022 + 0.05 * s.farms + (s.plant ? 0.035 : 
 /** What's worth keeping in the bank: two weeks of costs, and enough for the price to go the wrong way by £10. */
 export const cushion = (s: Kingsley) => dailyCosts(s) * 14 + swing(s, 10);
 export const soldGain = (s: Kingsley) => ((s.soldAt - today(s).winter) * s.sold * hoursLeft(s.day)) / 1e6;
-/** Where the glide path says the cover should be: nothing in April, 70% by October. */
-export function band(day: number): [number, number] {
-  const along = Math.min(1, day / WINTER);
-  return [0.6 * along, 0.25 + 0.6 * along];
+
+/* The rules, and when they're checked */
+
+export const SACKED = 8;
+/** The least of the winter that Ruth wants covered: nothing in April, 60% by October. She never wants more than all of it. */
+export const least = (day: number) => 0.6 * Math.min(1, day / WINTER);
+export const wellCovered = (s: Kingsley, day: number) => covered(s) >= least(day) && covered(s) <= 1;
+/** How long before her first look Ruth says what she'll be looking for. */
+const FAIR_WARNING = 21;
+const RUTH_LOOKS = MONTHS.filter((d) => d > 100 && d < FREEZE);
+/** The next day that Ruth looks at the cover, or null if she's finished for the winter. */
+export const ruthLooks = (day: number) => RUTH_LOOKS.find((d) => d > day) ?? null;
+const FORTNIGHT = 14;
+/** The next day that Morag looks at the VaR, or null once the freeze is on and it's too late. */
+export function moragLooks(day: number): number | null {
+  const next = (Math.floor(day / FORTNIGHT) + 1) * FORTNIGHT;
+  return next < FREEZE ? next : null;
+}
+
+/** The smallest deal that would put something right, in the tens that Trade deals in. Below nothing is a purchase, and null means no deal would do it. */
+export function putRight(s: Kingsley, right: (s: Kingsley) => boolean): number | null {
+  for (let mw = 0; mw <= WINTER_MOST; mw += 10) {
+    const way = [mw, -mw].find((by) => Math.abs(s.sold + by) <= WINTER_MOST && right({ ...s, sold: s.sold + by }));
+    if (way !== undefined) return way;
+  }
+  return null;
 }
 
 /* What the player can do */
@@ -243,7 +271,6 @@ export function band(day: number): [number, number] {
 const canBuy = (s: Kingsley, cost: number) => s.cash >= cost;
 export const gap = (s: Kingsley) => (has(s, "proxy") ? 0.3 : 0.6);
 
-const WINTER_MOST = 600;
 /** Sells winter power, or buys it if `mw` is below nothing. It starts out worth what it cost, less half the gap between the prices. */
 export function deal(s: Kingsley, mw: number): Kingsley {
   if (!has(s, "desk") || Math.abs(s.sold + mw) > WINTER_MOST) return s;
@@ -276,6 +303,7 @@ export function blocked(s: Kingsley, what: Buy): string | null {
     if (needs && !has(s, needs)) return `Needs the ${needs === "plant" ? "gas plant" : SEATS[needs].name.toLowerCase()}`;
     if (s.know < know) return `Needs ${know} know-how`;
   }
+  if (what === "bands" && ruthLooks(s.day) === null) return "Ruth’s done checking";
   if (what === "facility" && s.loan > 0) return "You owe a bank already";
   return canBuy(s, costOf(s, what)) ? null : "Not enough cash";
 }
@@ -366,6 +394,8 @@ function overnight(s: Kingsley, paid: number, moved: number) {
   const amount = `£${Math.abs(paid).toFixed(1)}m`;
   return `Winter power went ${moved > 0 ? "up" : "down"} ${by} overnight, so the exchange ${paid < 0 ? `took ${amount} from` : `paid ${amount} to`} you on the winter you’ve ${s.sold > 0 ? "sold" : "bought"}.`;
 }
+/** Stops the clock to explain a rule, the first time it matters. */
+const explain = (s: Kingsley, rule: "cover" | "var"): Kingsley => (s.flags.includes(`told:${rule}`) ? s : { ...s, flags: [...s.flags, `told:${rule}`], notices: [...s.notices, rule] });
 /** One day's trading, and everything that happens overnight. */
 export function tick(was: Kingsley): Kingsley {
   if (was.over) return was;
@@ -415,7 +445,9 @@ export function tick(was: Kingsley): Kingsley {
     const lost = 0.2 + luck() * 0.5;
     s = tell(book(s, "other", -lost), `A deal was booked the wrong way round, and it cost £${lost.toFixed(1)}m to put right. A middle office would have caught it.`);
   }
-  if (has(s, "risk") && s.day % 14 === 0 && s.day < FREEZE && varNow(s) > VAR_LIMIT) s = tell({ ...s, trust: trusted(s.trust - 1) }, `Morag has reported you over your VaR limit: £${varNow(s).toFixed(1)}m against £${VAR_LIMIT}m.`);
+  // Nobody's marked down for a rule they haven't been told
+  if (s.flags.includes("told:var") && has(s, "risk") && moragLooks(s.day - 1) === s.day && varNow(s) > VAR_LIMIT) s = tell({ ...s, trust: trusted(s.trust - 1) }, `Morag has reported you over your VaR limit: £${varNow(s).toFixed(1)}m against £${VAR_LIMIT}m. That’s cost you 1 trust.`);
+  if (has(s, "risk")) s = explain(s, "var");
   if (y[s.day].full && s.farms) s = tell(s, FULL);
   if (Math.abs(paid) >= WORTH_SAYING && s.day - (s.settled ?? -SAID_AGAIN) >= SAID_AGAIN && s.day < FREEZE - 9) s = { ...tell(s, overnight(s, paid, s.mark - was.mark)), settled: s.day };
   // The first time it's a lot, the clock stops for it
@@ -426,18 +458,19 @@ export function tick(was: Kingsley): Kingsley {
 
   if (s.cash < 0 && has(s, "facility") && !s.loan) s = draw(s);
   if (s.cash < 0) return { ...s, over: "sold", live: [], notices: ["end"] };
-  if (s.trust < 8) return { ...s, over: "sacked", live: [], notices: ["end"] };
-  if (isFirst(s.day) && has(s, "desk") && s.day > 100 && s.day < FREEZE) {
-    const [low, high] = band(s.day);
+  if (s.trust < SACKED) return { ...s, over: "sacked", live: [], notices: ["end"] };
+  if (has(s, "desk")) {
     const cover = covered(s);
-    if (cover < low || cover > Math.max(1, high)) s = tell({ ...s, trust: trusted(s.trust - 3) }, cover < low ? `Ruth’s asking why only ${pct(cover)} of the winter’s covered. The banks have been asking her.` : cover >= NOTHING ? "Ruth’s asking where the homes’ winter power is coming from. You haven’t bought any, and you don’t make any." : `Ruth’s asking why you’ve promised ${pct(cover)} of the power you’ve got coming. That’s more than there’ll be.`);
+    const looks = ruthLooks(s.day);
+    if (s.flags.includes("told:cover") && ruthLooks(s.day - 1) === s.day && !wellCovered(s, s.day)) s = tell({ ...s, trust: trusted(s.trust - 3) }, `${cover < least(s.day) ? `Only ${pct(cover)} of the winter’s covered, and Ruth wanted ${pct(least(s.day))}.` : cover >= NOTHING ? "Ruth’s asking where the homes’ winter power is coming from. You haven’t bought any, and you don’t make any." : `Ruth’s asking why you’ve promised ${pct(cover)} of the power you’ve got coming.`} That’s cost you 3 trust.`);
+    if (looks && looks - s.day <= FAIR_WARNING) s = explain(s, "cover");
+    if (looks && looks - s.day === 7 && has(s, "bands") && !wellCovered(s, looks) && !s.notices.includes("cover")) s = { ...s, notices: [...s.notices, "warned"] };
   }
   if (isFirst(s.day)) s = { ...s, months: [...s.months, s.month], month: EMPTY, notices: [...s.notices, `month:${s.months.length}`] };
   if (s.day >= DAYS) return { ...s, over: "done", live: [], notices: [...s.notices, "end"] };
   return s;
 }
 
-const MONTHS = [0, 30, 61, 91, 122, 153, 183, 214, 244, 275, 306];
 /** The name of a company's nth month, and whether there's another after it. */
 export const monthName = (s: Kingsley, n: number) => monthOf(MONTHS[MONTHS.indexOf(startOf(s).day) + n]);
 export const isLast = (s: Kingsley, n: number) => MONTHS.indexOf(startOf(s).day) + n >= MONTHS.length - 1;

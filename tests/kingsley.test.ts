@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { best as bestPlan } from "@/lib/dispatch";
-import { open, varNow, changeOf, cushion, dealsCash, swing, tick, IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, good, has, newKingsley, profitOf, readKingsley, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
+import { VAR_LIMIT, moragLooks, open, putRight, ruthLooks, varNow, wellCovered, changeOf, cushion, dealsCash, swing, tick, IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, good, has, newKingsley, profitOf, readKingsley, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
 import { AWARDS, awardsOf } from "@/lib/kingsley/awards";
 import { linkTo, readChallenge, weekSeed } from "@/lib/kingsley/challenge";
 import { TANNOY, THOUGHTS, folk, thoughtOf } from "@/lib/kingsley/chatter";
@@ -260,6 +260,59 @@ describe("VaR", () => {
     }
     expect(beaten / days).toBeGreaterThan(0.04);
     expect(beaten / days).toBeLessThan(0.06);
+  });
+});
+
+describe("the rules", () => {
+  const farm = (day: number, more: Partial<Kingsley> = {}): Kingsley => ({ ...newKingsley(1), day, farms: 3, cash: 90, trust: 60, seats: ["desk", "office", "risk"], notices: [], mark: year(1)[day].winter, ...more });
+  /** Lets the days go by with nobody at work, and says what was heard and what it did to trust. */
+  const wait = (from: Kingsley, days: number) => {
+    let s = from;
+    const heard: { day: number; what: string; trust: number }[] = [];
+    for (let i = 0; i < days; i++) {
+      const was = s.trust;
+      s = tick({ ...s, notices: [], cash: 90 });
+      for (const what of s.notices) if (!what.startsWith("month")) heard.push({ day: s.day, what, trust: s.trust - was });
+      if (s.trust < was) heard.push({ day: s.day, what: "marked down", trust: s.trust - was });
+    }
+    return heard;
+  };
+  it("are explained before anyone’s marked down for breaking them, whenever they hire", () => {
+    for (let day = 0; day < 300; day += 7) {
+      const heard = wait(farm(day), Math.min(60, DAYS - day - 1));
+      const first = heard.findIndex((h) => h.what === "marked down");
+      if (first < 0) continue;
+      const { day: when, trust } = heard[first];
+      const rule = trust === -1 ? "var" : "cover";
+      const told = heard.find((h) => h.what === rule);
+      expect(told, `day ${day}`).toBeDefined();
+      expect(told!.day, `day ${day}`).toBeLessThan(when);
+    }
+  });
+  it("mark down on the days they say, and leave alone anyone who does what they’re told", () => {
+    const heard = wait(farm(95, { farms: 4 }), 130).filter((h) => h.what === "marked down");
+    expect(heard.length).toBeGreaterThan(5);
+    for (const h of heard) expect([ruthLooks(h.day - 1), moragLooks(h.day - 1)]).toContain(h.day);
+    const s = farm(95, { farms: 4 });
+    const sold = putRight(s, (x) => wellCovered(x, 183) && varNow(x) < VAR_LIMIT)!;
+    expect(sold).toBeGreaterThan(0);
+    expect(wait({ ...s, sold, soldAt: s.mark }, 180).filter((h) => h.what === "marked down")).toEqual([]);
+  });
+  it("say the smallest deal that would put it right, in either direction", () => {
+    const long = farm(100, { farms: 4 });
+    expect(varNow(long)).toBeGreaterThan(VAR_LIMIT);
+    const sell = putRight(long, (x) => varNow(x) <= VAR_LIMIT)!;
+    expect(varNow(deal(long, sell))).toBeLessThanOrEqual(VAR_LIMIT);
+    expect(varNow(deal(long, sell - 10))).toBeGreaterThan(VAR_LIMIT);
+    const short = farm(100, { farms: 0, homes: 3 });
+    const buying = putRight(short, (x) => wellCovered(x, 122))!;
+    expect(buying).toBeLessThan(0);
+    expect(wellCovered(deal(short, buying), 122)).toBe(true);
+  });
+  it("come with a week’s warning for anyone who’s paid for one", () => {
+    const warned = (ideas: Kingsley["ideas"]) => wait(farm(95, { ideas }), 60).filter((h) => h.what === "warned").map((h) => h.day);
+    expect(warned([])).toEqual([]);
+    expect(warned(["bands"])).toEqual([115, 146]);
   });
 });
 
