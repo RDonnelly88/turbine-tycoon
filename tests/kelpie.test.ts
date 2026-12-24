@@ -10,6 +10,7 @@ import { DAYS, FREEZE, year } from "@/lib/kelpie/year";
 import { marginal, type Answer } from "@/lib/marking";
 import type { Option, Task } from "@/lib/tasks";
 import { TERMS } from "@/lib/terms";
+import { expectHelp } from "./sums";
 
 const worth = (o: Option) => Object.values(o.marks).reduce((a, b) => a + b, 0);
 const setsOf = (t: Task) => (t.kind === "choice" ? [t.options] : t.kind === "note" ? t.slots.map((s) => s.options) : []);
@@ -175,7 +176,10 @@ describe("the jobs", () => {
         const top = Math.max(...set.map(worth));
         expect(set.filter((o) => worth(o) === top), id).toHaveLength(1);
       }
-      if (t.kind === "sum") expect(Math.abs(t.answer), id).toBeGreaterThan(0);
+      if (t.kind === "sum") {
+        expect(Math.abs(t.answer), id).toBeGreaterThan(0);
+        expectHelp(t, id);
+      }
     }
   });
 });

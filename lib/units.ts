@@ -9,6 +9,9 @@ export const POWER_CO2 = GAS_CO2 / EFFICIENCY;
 /** Carbon Price Support, £ a tonne on top of the allowance. It ends in April 2028 */
 export const CPS = 18;
 
+/** Six months, summer or winter, in hours */
+export const SEASON_HOURS = 4392;
+
 /** Pence a therm to £/MWh of gas. */
 export const gasMwh = (pence: number) => pence / 100 / MWH_PER_THERM;
 /** What the gas for one MWh of power costs, in £. */

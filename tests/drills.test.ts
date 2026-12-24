@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { KNOWN_AT, ROUND, SUM_KEYS, learn, readKnown, round } from "@/lib/drills";
 import { random } from "@/lib/random";
 import { TERMS } from "@/lib/terms";
+import { expectHelp } from "./sums";
 
 describe("a round of drills", () => {
   it.each(["terms", "sums", "both"] as const)("is ten different questions of %s", (mode) => {
@@ -23,6 +24,7 @@ describe("a round of drills", () => {
           expect(Number.isFinite(q.answer)).toBe(true);
           const shown = Math.abs(q.answer).toLocaleString("en-GB", { minimumFractionDigits: q.dp, maximumFractionDigits: q.dp });
           expect(q.steps.join(" "), q.title).toContain(shown);
+          expectHelp(q, q.title);
         }
     expect(SUM_KEYS.length).toBeGreaterThanOrEqual(ROUND);
   });

@@ -1,11 +1,11 @@
-import { CPS, carbonLeg, cleanSpark, gasLeg } from "@/lib/units";
+import { CPS, carbonLeg, cleanSpark, gasLeg, SEASON_HOURS } from "@/lib/units";
 
 /** What Kelpie trades: next month and the three seasons after it. */
 export const PERIODS = {
   feb: { name: "Feb-27", hours: 672, support: CPS },
-  s27: { name: "Sum-27", hours: 4392, support: CPS },
-  w27: { name: "Win-27", hours: 4392, support: CPS },
-  s28: { name: "Sum-28", hours: 4392, support: 0 },
+  s27: { name: "Sum-27", hours: SEASON_HOURS, support: CPS },
+  w27: { name: "Win-27", hours: SEASON_HOURS, support: CPS },
+  s28: { name: "Sum-28", hours: SEASON_HOURS, support: 0 },
 } as const;
 export type Period = keyof typeof PERIODS;
 export const PERIOD_KEYS = Object.keys(PERIODS) as Period[];

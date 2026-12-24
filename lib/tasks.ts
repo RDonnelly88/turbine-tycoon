@@ -1,4 +1,5 @@
 import type { ScenarioKey } from "@/lib/floor";
+import type { Help } from "@/lib/handy";
 import type { Person } from "@/lib/people";
 
 /** What the work tests: getting the figures right, making the right call, and keeping people willing to talk to you. */
@@ -70,7 +71,7 @@ type Base = {
 export type Task = Base &
   (
     | { kind: "scene"; market?: boolean; people?: Person[]; carried?: boolean }
-    | { kind: "sum"; answer: number; unit: string; dp: number; hint: string; steps: string[]; so: string }
+    | { kind: "sum"; answer: number; unit: string; dp: number; help: Help[]; hint: string; steps: string[]; so: string }
     | { kind: "recon"; deals: Deal[]; so: string }
     | { kind: "limits"; lines: LimitLine[]; so: string }
     | { kind: "choice"; options: Option[] }

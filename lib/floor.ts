@@ -1,6 +1,6 @@
 import { hash, normal, random } from "@/lib/random";
 import { DAILY_VOL, correlated, legsVar, mean, percentile, type Legs } from "@/lib/risk";
-import { CPS, POWER_CO2, thermsFor } from "@/lib/units";
+import { CPS, POWER_CO2, thermsFor, SEASON_HOURS } from "@/lib/units";
 
 /*
  * The trading floor: one delivery period, traded in steps up to delivery. All
@@ -38,7 +38,6 @@ export type Scenario = {
   stop?: number;
 };
 
-const SEASON = 4392;
 const START: Legs = { power: 134, gas: 97, carbon: 25.5 };
 /** Carbon Price Support for each MWh of power. A cost, but not one that can be traded */
 const SUPPORT = CPS * POWER_CO2;
@@ -54,7 +53,7 @@ export const SCENARIOS: Record<ScenarioKey, Scenario> = {
       "Keep your [[hedgeratio|hedge ratio]] inside the band, and watch [[par|Profit at Risk]] fall as you go. Sell more than the wind delivers and you’ll be buying it back.",
     ],
     product: "Win-27",
-    hours: SEASON,
+    hours: SEASON_HOURS,
     steps: 12,
     step: "month",
     days: 21,
@@ -73,7 +72,7 @@ export const SCENARIOS: Record<ScenarioKey, Scenario> = {
       "At delivery the plant runs only if the spread is positive. If you’ve locked in a good one and it goes negative, you leave the plant off, unwind the hedge and keep the money. That’s [[swing|optionality]].",
     ],
     product: "Win-27",
-    hours: SEASON,
+    hours: SEASON_HOURS,
     steps: 12,
     step: "month",
     days: 21,
@@ -91,7 +90,7 @@ export const SCENARIOS: Record<ScenarioKey, Scenario> = {
       "Stay under **£1.5m** of [[var|VaR]]. Lose **£2m** and you hit the [[stoploss|stop-loss]]: the book’s closed. Risk is watching. You know what they’re like.",
     ],
     product: "Win-27",
-    hours: SEASON,
+    hours: SEASON_HOURS,
     steps: 20,
     step: "day",
     days: 1,

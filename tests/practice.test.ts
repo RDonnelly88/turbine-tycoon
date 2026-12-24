@@ -1,3 +1,4 @@
+import { expectHelp } from "./sums";
 import { describe, expect, it } from "vitest";
 import { OUTPUT, hedged } from "@/lib/book";
 import { NEW_RUN, baggage, company, dayTally, isOpen, readRun, runTally, stepTally, tasksOn, type Run } from "@/lib/practice";
@@ -240,5 +241,11 @@ describe("the glossary", () => {
   it("has no id twice, and says something for each", () => {
     expect(new Set(TERMS.map((t) => t.id)).size).toBe(TERMS.length);
     for (const t of TERMS) expect(t.is.length * t.why.length).toBeGreaterThan(0);
+  });
+});
+
+describe("the sums", () => {
+  it("have every constant and conversion ready to tap in", () => {
+    for (const t of all) if (t.kind === "sum") expectHelp(t, t.id);
   });
 });

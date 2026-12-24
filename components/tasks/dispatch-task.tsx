@@ -4,10 +4,10 @@ import { useState } from "react";
 import { Rich } from "@/components/rich";
 import { Go, Verdict } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { BLOCKS, NONE, allowed, best, margins, profit } from "@/lib/dispatch";
+import { BLOCKS, BLOCK_HOURS, NONE, allowed, best, margins, profit } from "@/lib/dispatch";
 import type { Answer } from "@/lib/marking";
 import type { TaskOf } from "@/lib/tasks";
-import { money, price } from "@/lib/units";
+import { money, num, price } from "@/lib/units";
 
 /** A day at the gas plant: which four-hour blocks to run. */
 export function DispatchTask({ task, answer, onAnswer }: { task: TaskOf<"dispatch">; answer?: Answer; onAnswer: (a: Answer) => void }) {
@@ -23,6 +23,8 @@ export function DispatchTask({ task, answer, onAnswer }: { task: TaskOf<"dispatc
     <div className="flex flex-col gap-3">
       <p className="rounded-xl bg-soft px-4 py-3 tabular-nums">
         Costs <strong>{price(task.cost)}</strong> a MWh to run, and <strong>{money(task.start)}</strong> for each start. Eight hours at least.
+        <br />
+        Each block is {BLOCK_HOURS} hours × {num(task.mw)} MW = <strong>{num(BLOCK_HOURS * task.mw)} MWh</strong>, so every £10 a block pays above the running cost makes <strong>{money(10 * BLOCK_HOURS * task.mw)}</strong>.
       </p>
       <ul className="flex flex-col gap-1.5">
         {BLOCKS.map((b, i) => (

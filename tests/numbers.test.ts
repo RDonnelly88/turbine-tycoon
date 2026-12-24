@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { needsBrackets, tapped } from "@/lib/handy";
+import { outBy } from "@/lib/marking";
 import { sum } from "@/lib/sum";
 import { PERIOD_KEYS, powerOn, screen, sparkOn } from "@/lib/market";
 import { correlated, legsVar, percentile, simpleVar } from "@/lib/risk";
@@ -33,8 +35,13 @@ describe("the sum in the answer box", () => {
     ["−7.5", -7.5],
     ["2 * -3", -6],
     ["108.6%", 108.6],
+    ["80 × 5%", 4],
+    ["£86.1 × 4.6% × 1.645", 86.1 * 0.046 * 1.645],
+    ["1.01 / 0.93 × 100%", (1.01 / 0.93) * 100],
+    ["6.52 × √10", 6.52 * Math.sqrt(10)],
+    ["√(9 + 7)", 4],
   ])("works out %s", (text, value) => expect(sum(text)).toBeCloseTo(value, 6));
-  it.each(["", "abc", "2 +", "(2", "2)", "1/0", "2 3 x", "alert(1)"])("won't take %s", (text) => expect(sum(text)).toBeNull());
+  it.each(["", "abc", "2 +", "(2", "2)", "1/0", "√", "%", "2 3 x", "alert(1)"])("won't take %s", (text) => expect(sum(text)).toBeNull());
 });
 
 describe("the market", () => {
@@ -75,5 +82,27 @@ describe("answers with their units", () => {
     expect(withUnit(58.006, 2, "£/MWh")).toBe("£58.01/MWh");
     expect(withUnit(-0.01, 0, "%")).toBe("0%");
     expect(withUnit(26, 0, "days")).toBe("26 days");
+  });
+});
+
+describe("tapping in a number", () => {
+  it("leaves out the sign when there's nothing before it", () => {
+    expect(tapped("", "× 24")).toBe("24 ");
+    expect(tapped("130", "÷ 100")).toBe(" ÷ 100 ");
+    expect(tapped("130 × ", "× 24")).toBe("24 ");
+    expect(tapped("6.52 ", "× √")).toBe("× √");
+    expect(sum(`6.52 ${tapped("6.52 ", "× √")}10`)).toBeCloseTo(6.52 * Math.sqrt(10));
+  });
+  it("mentions brackets only when they’re missing and would matter", () => {
+    for (const yes of ["67 + 18 × 0.3745", "134 − 131.2 × 50"]) expect(needsBrackets(yes), yes).toBe(true);
+    for (const no of ["(67 + 18) × 0.3745", "67 + 18", "50 × 24 − 3", "−3 × 4", "2 × -3 × 4"]) expect(needsBrackets(no), no).toBe(false);
+  });
+  it("spots the right digits at the wrong size", () => {
+    expect(outBy(1_950_048, 1.95)).toBe(1_000_000);
+    expect(outBy(150_288, 150.288)).toBe(1000);
+    expect(outBy(1.086, 108.6)).toBe(0.01);
+    expect(outBy(-3420, -3.42)).toBe(1000);
+    for (const not of [1.95, 19.5, -1950, 2, 0]) expect(outBy(not, 1.95), String(not)).toBeNull();
+    expect(outBy(5, 0)).toBeNull();
   });
 });

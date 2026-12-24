@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { Rich } from "@/components/rich";
 import { Badge, Go, Pick, Verdict } from "@/components/ui";
+import { LIMITS } from "@/lib/book";
 import { markLimits, type Answer } from "@/lib/marking";
 import { STATUSES, type Status, type TaskOf } from "@/lib/tasks";
+import { pct } from "@/lib/units";
 
 export function LimitsTask({ task, answer, onAnswer }: { task: TaskOf<"limits">; answer?: Answer; onAnswer: (a: Answer) => void }) {
   const [chosen, setChosen] = useState<Record<string, Status>>({});
@@ -13,6 +15,11 @@ export function LimitsTask({ task, answer, onAnswer }: { task: TaskOf<"limits">;
   const got = markLimits(task.lines, said).got.judgement ?? 0;
   return (
     <div className="flex flex-col gap-3">
+      {!done && (
+        <p className="rounded-xl bg-soft px-4 py-3">
+          Early warning starts at <strong>{pct(LIMITS.warn)}</strong> of any limit in £. To get the share, divide what’s used by the limit.
+        </p>
+      )}
       <ul className="flex flex-col gap-2">
         {task.lines.map((l) => (
           <li key={l.id} className="flex flex-col gap-2 rounded-xl border-2 border-edge px-3 py-3">

@@ -77,3 +77,27 @@ test("gives a sum a second go, takes a whole sum, and explains words", async ({ 
   await page.getByRole("button", { name: "Crib sheet" }).click();
   await expect(page.getByRole("dialog", { name: "Crib sheet and policy" })).toBeVisible();
 });
+
+test("a sum can be tapped together, and the wrong size doesn’t cost a go", async ({ page, isMobile }) => {
+  await openStep(page, "risk");
+  await openDay(page, step("risk").days[0]);
+  await next(page);
+  await next(page);
+  const box = page.getByRole("textbox");
+  const handy = page.getByRole("group", { name: "Handy numbers" });
+  // In pence, so it's a hundred times too big
+  await box.fill("170");
+  await handy.getByRole("button", { name: /MWh in a therm/ }).click();
+  await expect(box).toHaveValue("170 ÷ 0.0293071 ");
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByText("100 times too big. Divide by 100. That go’s free.")).toBeVisible();
+  if (isMobile) await page.getByRole("button", { name: "Divided by" }).click();
+  else {
+    await box.press("End");
+    await box.pressSequentially("/ ");
+  }
+  await handy.getByRole("button", { name: /pence into pounds/ }).click();
+  await expect(page.getByText("= 58.01")).toBeVisible();
+  await page.getByRole("button", { name: "Check" }).click();
+  await expect(page.getByText("Right first time")).toBeVisible();
+});

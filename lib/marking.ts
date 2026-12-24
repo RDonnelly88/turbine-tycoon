@@ -11,6 +11,13 @@ export function close(given: number, answer: number, dp: number) {
   return Math.abs(given - answer) <= Math.max(Math.abs(answer) * 0.015, 0.5 / 10 ** dp + 1e-9);
 }
 
+const SIZES = [100, 1000, 1_000_000];
+/** How many times too big an answer is, when that's all that's wrong with it: 1,000 for pounds given as £k, or 0.01 for a share given as a percentage. */
+export function outBy(given: number, answer: number): number | null {
+  const near = (n: number) => answer !== 0 && Math.abs(n - answer) <= Math.abs(answer) * 0.015;
+  return SIZES.flatMap((s) => [s, 1 / s]).find((s) => near(given / s)) ?? null;
+}
+
 /** The most each skill could have had from a set of options. */
 function best(options: readonly Option[]): Marks {
   const of: Marks = {};

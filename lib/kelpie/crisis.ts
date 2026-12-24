@@ -116,6 +116,7 @@ export const CRISIS: Moment[] = [
       unit: "£m",
       dp: 1,
       hint: "MW × hours × the rise. We sold, so when it goes up, we pay.",
+      help: [{ hours }, "million"],
       steps: [`${mw} × ${num(hours)} = ${num(mw * hours)} MWh`, `${num(mw * hours)} × £${rise} = ${money(mw * hours * rise)}`],
       so: "It’s gone already: look at the cash. But we haven’t **lost** it. It’s [[variationmargin|margin]], and it comes back when the price falls, or as we deliver. What matters is still being here when it does.",
     }),
