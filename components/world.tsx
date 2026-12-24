@@ -323,6 +323,11 @@ function Walls() {
           <polyline points={pts(onY(y + 1.2, 1.2), onY(y + 1.2, 2.7))} stroke="#ffffff" strokeWidth="2" />
         </g>
       ))}
+      {/* Somebody here follows the football. A pennant, in bands that get shorter towards the point */}
+      {[[8.6, 8.2], [8.2, 7.4], [7.4, 7], [7, 5.7]].map(([from, to], i) => {
+        const [near, far] = [(from - 5.7) * 0.27, (to - 5.7) * 0.27];
+        return <polygon key={from} points={pts(onY(from, 2.15 - near), onY(from, 2.15 + near), onY(to, 2.15 + far), onY(to, 2.15 - far))} fill={i % 2 ? "#e3202c" : "#ffcb2e"} />;
+      })}
       {/* Risk's wall chart */}
       <polygon points={pts(onY(11.7, 1.2), onY(13.4, 1.2), onY(13.4, 2.6), onY(11.7, 2.6))} fill="#ffffff" />
       {[0.5, 0.9, 0.7].map((h, i) => (
