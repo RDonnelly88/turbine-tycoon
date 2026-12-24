@@ -42,9 +42,15 @@ export type Today = {
   spark: number;
   /** £/MWh for the winter, or what's left of it */
   winter: number;
+  /** The wires south can't carry any more, so the grid pays the wind farms to stop */
+  full: boolean;
   /** The gap between the day's dearest and cheapest hours */
   spread: number;
 };
+
+/** It takes a gale to fill the wires, and it isn't news every time it happens. */
+const GALE = 0.7;
+const NEWS_AGAIN = 45;
 
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 
@@ -58,6 +64,7 @@ function make(seed: number): Today[] {
   let blow = 0;
   let mood = 0;
   let far = 0;
+  let lastFull = -20;
   return Array.from({ length: DAYS + 1 }, (_, d) => {
     // +1 in the middle of January, −1 in the middle of July
     const season = Math.cos((2 * Math.PI * (d - 289)) / 365);
@@ -80,7 +87,9 @@ function make(seed: number): Today[] {
     const power = gasLeg(gasNow) + carbonLeg(carbonNow) + spark;
     const calm = (38 + 96 * turned) * Math.exp(far) + (d >= THAW ? -14 : 0);
     const winter = calm + 78 * deep + (lull ? 7 : 0);
-    return { wind, need: 1 + 0.32 * season + 0.35 * deep, gas: gasNow, carbon: carbonNow, power, spark, winter, spread: 38 + 3 * Math.abs(mood) + 260 * deep };
+    const full = wind > GALE && !deep && d - lastFull > NEWS_AGAIN && d < FREEZE - 10;
+    if (full) lastFull = d;
+    return { wind, full, need: 1 + 0.32 * season + 0.35 * deep, gas: gasNow, carbon: carbonNow, power, spark, winter, spread: 38 + 3 * Math.abs(mood) + 260 * deep };
   });
 }
 

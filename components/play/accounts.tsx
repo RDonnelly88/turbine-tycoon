@@ -2,11 +2,12 @@
 
 import { Rich, Sheet } from "@/components/rich";
 import { Skills, Speaker, inMillions } from "@/components/parts";
+import { Share } from "@/components/share";
 import { Bar, Go, Quiet } from "@/components/ui";
 import { useStored } from "@/hooks/use-stored";
 import { FACILITY, LINES, LINE_KEYS, VAR_LIMIT, covered, draw, endingOf, has, marginFor, monthName, open, profitOf, value, varNow, type Kelpie, type Month } from "@/lib/kelpie/company";
 import { record } from "@/lib/kelpie/jobs";
-import { FREEZE } from "@/lib/kelpie/year";
+import { FREEZE, dateOf } from "@/lib/kelpie/year";
 import { BEST } from "@/lib/stores";
 import { pct } from "@/lib/units";
 
@@ -132,6 +133,12 @@ export function AccountsSheet({ s, set, onClose }: { s: Kelpie; set: (next: Kelp
   );
 }
 
+/** What to tell people about it. */
+const boast = (s: Kelpie) =>
+  s.over === "done"
+    ? `I ran a made-up power company for a year in Spark Spread, and it’s worth £${Math.round(value(s))}m. Can you beat that?`
+    : `I ran a made-up power company in Spark Spread and ${s.over === "sold" ? "it went bust" : "got sacked"} on ${dateOf(s.day)}. Can you get it through the winter?`;
+
 export function EndSheet({ s, kept, onAgain, onBack, onClose }: { s: Kelpie; kept: Kelpie | null; onAgain: () => void; onBack: () => void; onClose: () => void }) {
   const { title, text } = endingOf(s);
   const { value: best } = useStored(BEST);
@@ -162,6 +169,7 @@ export function EndSheet({ s, kept, onAgain, onBack, onClose }: { s: Kelpie; kep
       <div className="mt-6 flex flex-col gap-2">
         {s.over !== "done" && kept && <Go onClick={onBack}>Go back to 1 {monthName(kept.months.length)}</Go>}
         {s.over === "done" ? <Go onClick={onAgain}>Another year, with different weather</Go> : <Quiet onClick={onAgain}>Start again from April</Quiet>}
+        <Share text={boast(s)} />
       </div>
     </Sheet>
   );

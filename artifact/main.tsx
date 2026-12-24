@@ -11,8 +11,9 @@ import { Glossary } from "@/components/rich";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Terms } from "@/components/terms";
+import { Why } from "@/components/why";
 
-const PAGES: Record<string, ComponentType> = { "/": Home, "/play": Play, "/practice": Practice, "/floor": Floor, "/drills": Drills, "/terms": Terms, "/about": About };
+const PAGES: Record<string, ComponentType> = { "/": Home, "/play": Play, "/why": Why, "/practice": Practice, "/floor": Floor, "/drills": Drills, "/terms": Terms, "/about": About };
 
 function App() {
   const path = usePathname();

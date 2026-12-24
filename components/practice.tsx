@@ -7,6 +7,7 @@ import { Landscape } from "@/components/landscape";
 import { MarketScreen } from "@/components/market-screen";
 import { Effects, PolicySheet, Skills, Speaker, inMillions, percent } from "@/components/parts";
 import { Text } from "@/components/rich";
+import { Sources } from "@/components/sources";
 import { GameTask } from "@/components/tasks/game-task";
 import { TaskBody } from "@/components/tasks/task-body";
 import { Card, Go, MAIN, PageHead, Quiet } from "@/components/ui";
@@ -85,6 +86,7 @@ function TaskCard({ task, day, run, onAnswer }: { task: Task; day: number; run: 
       )}
       {task.kind === "scene" && task.carried && <Carried run={run} />}
       {task.kind !== "game" && <TaskBody task={task} {...props} />}
+      {task.sources && answer && <Sources list={task.sources} />}
       {effects.length > 0 && (task.kind === "scene" || answer) && (
         <div className="mt-3">
           <Effects effects={effects} />
@@ -112,6 +114,10 @@ function weakest(t: Tally): Skill | null {
   return overall(t) < 0.97 && tested.length ? tested.reduce((a, b) => ((share(t[b]) ?? 1) < (share(t[a]) ?? 1) ? b : a)) : null;
 }
 
+const lower = (title: string) => title.charAt(0).toLowerCase() + title.slice(1);
+/** What a step's made of: days in a job, or questions. */
+const part = (s: Step, n: number) => `${s.asks ? "question" : "day"}${n === 1 ? "" : "s"}`;
+
 const ROW = "flex w-full items-center gap-4 overflow-hidden rounded-2xl text-left";
 const isOver = (run: Run, s: Step) => daysDone(run, s) === s.days.length;
 
@@ -126,14 +132,14 @@ function Reset({ onReset }: { onReset: () => void }) {
     );
   return (
     <Card className="flex flex-wrap items-center gap-3">
-      <p className="mr-auto font-semibold">Clear all six steps and start again?</p>
+      <p className="mr-auto font-semibold">Clear every step and start again?</p>
       <Quiet onClick={() => setSure(false)}>Keep them</Quiet>
       <Go onClick={() => (onReset(), setSure(false))}>Start again</Go>
     </Card>
   );
 }
 
-/** The six seats. Any of them can be opened. */
+/** The questions and the six seats. Any of them can be opened. */
 function Steps({ run, onReset }: { run: Run; onReset: () => void }) {
   const next = STEPS.find((s) => !isOver(run, s));
   const total = runTally(run);
@@ -141,7 +147,7 @@ function Steps({ run, onReset }: { run: Run; onReset: () => void }) {
   const begun = run.done.length > 0 || run.read.length > 0 || Object.keys(run.answers).length > 0;
   return (
     <main className={MAIN}>
-      <PageHead title="Practice" help="Six seats at one company. Follow the power from the market to the boardroom, or go straight to the one you want. What you decide in one has a way of turning up in another." />
+      <PageHead title="Practice" help="Start with the question everyone’s asking. Then sit in six seats at one company, from the market to the boardroom, in any order you like. What you decide in one has a way of turning up in another." />
       <div className="flex flex-col gap-4">
         {!next && (
           <Card>
@@ -164,7 +170,7 @@ function Steps({ run, onReset }: { run: Run; onReset: () => void }) {
                   <span className="min-w-0 flex-1 py-3.5 pr-3">
                     <span className="display block text-2xl">{s.title}</span>
                     <span className="block text-[15px] text-muted">{s.tag}</span>
-                    <span className="mt-1.5 block font-semibold tabular-nums">{over ? `Done · ${percent(overall(stepTally(run, s)))}` : done || s.days.some((d) => isStarted(run, d)) ? `${done} of ${s.days.length} days done` : `${s.days.length} days`}</span>
+                    <span className="mt-1.5 block font-semibold tabular-nums">{over ? `Done · ${percent(overall(stepTally(run, s)))}` : done || s.days.some((d) => isStarted(run, d)) ? `${done} of ${s.days.length} ${part(s, 2)} done` : `${s.days.length} ${part(s, 2)}`}</span>
                   </span>
                 </button>
               </li>
@@ -197,9 +203,10 @@ function StepView({ run, step }: { run: Run; step: Step }) {
   const mean = overall(total);
   const weak = weakest(total);
   const after = STEPS[STEPS.indexOf(step) + 1];
+  const upNext = step.days.find((d) => !run.done.includes(d.id))?.id;
   return (
     <main className={cn(MAIN, "pt-3")}>
-      <Up to="">All six steps</Up>
+      <Up to="">All the steps</Up>
       <PageHead title={step.title} help={step.tag} />
       <div className="flex flex-col gap-4">
         {over && (
@@ -213,7 +220,7 @@ function StepView({ run, step }: { run: Run; step: Step }) {
             <Skills tally={total} />
             {after && (
               <Go className="mt-5" onClick={() => goTo(after.key)}>
-                On to {after.title.toLowerCase()} <ArrowRight className="size-5" aria-hidden />
+                On to {lower(after.title)} <ArrowRight className="size-5" aria-hidden />
               </Go>
             )}
           </Card>
@@ -222,7 +229,7 @@ function StepView({ run, step }: { run: Run; step: Step }) {
           {step.days.map((d, i) => {
             const locked = !isOpen(run, step, i);
             const done = run.done.includes(d.id);
-            const next = !locked && !done;
+            const next = d.id === upNext;
             return (
               <li key={d.id}>
                 <button type="button" disabled={locked} onClick={() => goTo(`${step.key}/${i + 1}`)} className={cn(ROW, locked ? "bg-white/10" : "bg-card text-text hover:brightness-95 dark:hover:brightness-110", next && "outline-3 outline-sun")}>
@@ -272,7 +279,7 @@ function DayOver({ run, step, at, onAgain }: { run: Run; step: Step; at: number;
   const marked = tasksOn(run, day).filter((t) => t.kind !== "scene");
   return (
     <Card>
-      <h2 className="display text-3xl">Day done</h2>
+      <h2 className="display text-3xl">{step.asks ? "Question answered" : "Day done"}</h2>
       <div className="mt-4">
         <Skills tally={dayTally(run, day)} />
       </div>
@@ -299,9 +306,9 @@ function DayOver({ run, step, at, onAgain }: { run: Run; step: Step; at: number;
       </ul>
       <div className="mt-5 flex flex-wrap gap-2">
         <Go onClick={() => goTo(next ? `${step.key}/${at + 2}` : step.key)}>
-          {next ? `On to ${next.date.split(" ")[0]}` : "See how it went"} <ArrowRight className="size-5" aria-hidden />
+          {next ? `On to ${step.asks ? lower(next.date) : next.date.split(" ")[0]}` : "See how it went"} <ArrowRight className="size-5" aria-hidden />
         </Go>
-        <Quiet onClick={onAgain}>Do this day again</Quiet>
+        <Quiet onClick={onAgain}>Do this {part(step, 1)} again</Quiet>
       </div>
     </Card>
   );
@@ -375,7 +382,7 @@ function DayView({ run, step, index, set }: { run: Run; step: Step; index: numbe
             <TaskCard key={task.id} task={task} day={index} run={run} onAnswer={(a) => set({ ...run, answers: { ...run.answers, [task.id]: a } })} />
             {(task.kind === "scene" || task.id in run.answers) && (
               <Go className="mt-4" onClick={forward}>
-                {at + 1 < tasks.length ? "Next" : "Finish the day"} <ArrowRight className="size-5" aria-hidden />
+                {at + 1 < tasks.length ? "Next" : `Finish the ${part(step, 1)}`} <ArrowRight className="size-5" aria-hidden />
               </Go>
             )}
           </>

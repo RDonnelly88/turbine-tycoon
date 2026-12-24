@@ -2,6 +2,7 @@ import { expectHelp } from "./sums";
 import { describe, expect, it } from "vitest";
 import { OUTPUT, hedged } from "@/lib/book";
 import { NEW_RUN, baggage, company, dayTally, isOpen, readRun, runTally, stepTally, tasksOn, type Run } from "@/lib/practice";
+import { gapAt, plans, range, takes, total, usedUp } from "@/lib/balance";
 import { START, ending } from "@/lib/company";
 import { NONE, allowed, best, profit } from "@/lib/dispatch";
 import { SCENARIOS, advance, cover, dealProduct, newGame, path, PRODUCTS, type Game, type ScenarioKey } from "@/lib/floor";
@@ -41,6 +42,8 @@ function perfect(t: Task): Answer {
   if (t.kind === "sort") return { said: Object.fromEntries(t.items.map((i) => [i.id, i.answer])) };
   if (t.kind === "ticket") return { said: Object.fromEntries(t.fields.map((f) => [f.name, f.answer])) };
   if (t.kind === "dispatch") return { on: best(t) };
+  if (t.kind === "split") return { picks: t.parts.map((p) => p.share) };
+  if (t.kind === "balance") return { picks: range(t.moments).best };
   if (t.kind === "game") return { game: traded(t.scenario) };
   return { picks: setsOf(t).map((s) => s.reduce((b, o, i) => (worth(o) > worth(s[b]) ? i : b), 0)) };
 }
@@ -55,9 +58,9 @@ function play(answer: (t: Task) => Answer): Run {
 }
 const choose = (run: Run, id: string, flag: string): Run => ({ ...run, answers: { ...run.answers, [id]: { picks: [setsOf(find(id))[0].findIndex((o) => o.flag === flag)] } } });
 
-describe("the six steps", () => {
-  it("has six steps, each day with something to do and three things learned", () => {
-    expect(STEPS.map((s) => s.days.length)).toEqual([3, 3, 4, 3, 10, 3]);
+describe("the steps", () => {
+  it("has four questions and six seats, each day with something to do and three things learned", () => {
+    expect(STEPS.map((s) => s.days.length)).toEqual([4, 3, 3, 4, 3, 10, 3]);
     for (const d of DAYS) {
       expect(d.tasks.length, d.title).toBeGreaterThanOrEqual(2);
       expect(d.learned).toHaveLength(3);
@@ -66,17 +69,17 @@ describe("the six steps", () => {
   });
   it("runs on weekdays, in order, on dates that exist", () => {
     let last = 0;
-    for (const d of DAYS) {
+    for (const d of STEPS.filter((s) => !s.asks).flatMap((s) => s.days)) {
       const at = Date.parse(`${d.date.split(" ").slice(1).join(" ")} ${/January|February/.test(d.date) ? 2027 : 2026} 12:00 UTC`);
       expect(new Date(at).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" }), d.date).toBe(d.date.split(" ")[0]);
       expect(at).toBeGreaterThan(last);
       last = at;
     }
   });
-  it("opens every step at once, and the days in a step one at a time", () => {
+  it("opens every step at once, the questions in any order, and the days in a job one at a time", () => {
     for (const s of STEPS) {
       expect(isOpen(NEW_RUN, s, 0)).toBe(true);
-      expect(isOpen(NEW_RUN, s, 1)).toBe(false);
+      expect(isOpen(NEW_RUN, s, 1)).toBe(!!s.asks);
       expect(isOpen({ ...NEW_RUN, done: [s.days[0].id] }, s, 1)).toBe(true);
     }
   });
@@ -172,6 +175,57 @@ describe("the gas plant", () => {
   });
 });
 
+describe("sharing out the bill", () => {
+  const t = all.find((x) => x.kind === "split")!;
+  if (t.kind !== "split") throw new Error("not a split");
+  it("adds up to £100", () => expect(t.parts.reduce((n, p) => n + p.share, 0)).toBe(100));
+  it("takes a mark for each £10 in the wrong place", () => {
+    const [first, second, ...rest] = t.parts.map((p) => p.share);
+    expect([0, 10, 11, 19, 25].map((n) => mark(t, { picks: [first - n, second + n, ...rest] }).got.numbers)).toEqual([4, 4, 3, 3, 2]);
+    expect(mark(t, { picks: [0, 0, 0, 0, 100, 0] }).got.numbers).toBe(0);
+  });
+});
+
+describe("balancing the grid", () => {
+  const tasks = all.flatMap((t) => (t.kind === "balance" ? [t] : []));
+  it("can always be finished, whatever’s been used already", () => {
+    const stuck = (t: (typeof tasks)[number], so: number[]): boolean => !plans(t.moments, so).length || (so.length < t.moments.length && plans(t.moments, so).some((p) => p.length > so.length + 1 && stuck(t, p.slice(0, so.length + 1))));
+    for (const t of tasks) expect(stuck(t, []), t.id).toBe(false);
+    // Even after taking the battery and the water in the first hour
+    const [evening] = tasks.filter((t) => t.moments.length > 1);
+    expect(plans(evening.moments.slice(0, 1)).every(([first]) => plans(evening.moments, [first]).length > 0)).toBe(true);
+  });
+  it("leaves every place level, and never uses the same water twice", () => {
+    for (const t of tasks) {
+      const { best: cheap } = range(t.moments);
+      t.moments.forEach((m, i) => m.need.forEach((n) => expect(gapAt(m, cheap[i], n.where)).toBe(0)));
+      const stored = t.moments.flatMap((m, i) => m.offers.filter((o, j) => o.once && takes(cheap[i], j)).map((o) => o.name));
+      expect(new Set(stored).size).toBe(stored.length);
+    }
+  });
+  it("has one cheapest way through, and it isn’t to use the water as soon as it’s the cheapest", () => {
+    for (const t of tasks) {
+      const costs = plans(t.moments).map((p) => total(t.moments, p)).sort((a, b) => a - b);
+      expect(costs[1], t.id).toBeGreaterThan(costs[0]);
+    }
+    const [evening] = tasks.filter((t) => t.moments.length > 1);
+    const cheap = range(evening.moments).best;
+    expect(usedUp(evening.moments, cheap.slice(0, 1)).size).toBe(0);
+    expect(usedUp(evening.moments, cheap)).toContain("Pumped hydro");
+    expect(mark(evening, { picks: range(evening.moments).worst }).got.numbers).toBe(0);
+  });
+  it("spends most of what a full wire costs on the far side", () => {
+    const [wire] = tasks.filter((t) => t.map);
+    const [m] = wire.moments;
+    const [cheap] = range(wire.moments).best;
+    const spent = (where: string) => m.offers.reduce((n, o, i) => n + (takes(cheap, i) && o.where === where ? Math.abs(o.mw) * o.cost : 0), 0);
+    const [top, bottom] = [spent(wire.map!.top.name), spent(wire.map!.bottom.name)];
+    expect(bottom / (top + bottom)).toBeGreaterThan(0.7);
+    expect(bottom / (top + bottom)).toBeLessThan(0.85);
+    expect(wire.map!.top.makes - wire.map!.top.uses).toBe(wire.map!.bottom.uses - wire.map!.bottom.makes);
+  });
+});
+
 describe("sorting and tickets", () => {
   it("keep links to the glossary out of anything that's shown as plain text", () => {
     const plain = STEPS.flatMap((s) => [s.title, s.tag, ...s.verdicts, ...s.days.flatMap((d) => [d.title, d.aim, ...d.learned, ...d.tasks.flatMap((t) => [t.title, ...setsOf(t).flat().map((o) => o.text), ...(t.kind === "sort" ? t.items.map((i) => i.text) : []), ...(t.kind === "ticket" ? t.chat.map((c) => c.says) : [])])])]);
@@ -210,14 +264,14 @@ describe("the company", () => {
     expect(ending(company(run)).title).toMatch(/lights/);
   });
   it("remembers Halden", () => {
-    const [, tuesday] = STEPS[5].days;
+    const [, tuesday] = STEPS.find((s) => s.key === "board")!.days;
     const first = (flag: string) => tasksOn(choose(NEW_RUN, "o3-late", flag), tuesday)[0].id;
     expect(first("halden-told")).toBe("b2-told");
     expect(first("halden-quiet")).toBe("b2-quiet");
     expect(tasksOn(NEW_RUN, tuesday)[0].id).toBe("b2-quiet");
   });
   it("has no more margin calls once the hedges are gone", () => {
-    const [, , wednesday] = STEPS[5].days;
+    const [, , wednesday] = STEPS.find((s) => s.key === "board")!.days;
     expect(tasksOn(choose(NEW_RUN, "b1-cash", "closed"), wednesday).map((t) => t.id)).not.toContain("b3-call");
     expect(tasksOn(NEW_RUN, wednesday).map((t) => t.id)).toContain("b3-call");
   });

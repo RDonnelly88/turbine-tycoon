@@ -1,6 +1,8 @@
+import type { Moment } from "@/lib/balance";
 import type { ScenarioKey } from "@/lib/floor";
 import type { Help } from "@/lib/handy";
 import type { Person } from "@/lib/people";
+import type { Source } from "@/lib/today";
 
 /** What the work tests: getting the figures right, making the right call, and keeping people willing to talk to you. */
 export const SKILLS = {
@@ -54,6 +56,10 @@ export type Plant = { name: string; gw: number; cost: number };
 /** Six blocks of four hours, from 23:00, and a gas plant that has to earn back what it costs to start. */
 export type Schedule = { prices: number[]; cost: number; start: number; mw: number };
 
+/** Two places and the wire between them, in GW. */
+export type WireMap = { top: Place; bottom: Place; wire: number };
+type Place = { name: string; makes: number; uses: number };
+
 type Item = { id: string; text: string; answer: string; why: string };
 type Field = { name: string; options: string[]; answer: string; why: string };
 
@@ -67,6 +73,8 @@ type Base = {
   when?: (flags: readonly string[]) => boolean;
   /** What it does to the company, whatever the player says */
   effect?: Effect;
+  /** Where the real figures come from. Shown once it's answered */
+  sources?: Source[];
 };
 export type Task = Base &
   (
@@ -78,6 +86,8 @@ export type Task = Base &
     | { kind: "stack"; plants: Plant[]; demand: number; so: string }
     | { kind: "sort"; buckets: string[]; items: Item[]; so: string }
     | ({ kind: "dispatch"; so: string } & Schedule)
+    | { kind: "split"; parts: { name: string; share: number; what: string }[]; so: string }
+    | { kind: "balance"; moments: Moment[]; map?: WireMap; so: string }
     | { kind: "ticket"; chat: { who: string; says: string }[]; fields: Field[]; so: string }
     | { kind: "game"; scenario: ScenarioKey }
     | { kind: "note"; to: string; slots: { ask: string; options: Option[] }[] }
@@ -101,7 +111,7 @@ export type Day = {
 /** A day that hasn't been given its place yet. */
 export type DayPlan = Omit<Day, "id">;
 
-/** One seat in the company, for a few days. */
+/** One seat in the company for a few days, or a few questions worth answering. */
 export type Step = {
   key: string;
   title: string;
@@ -111,6 +121,8 @@ export type Step = {
   /** Who they work for, and who says how it went */
   boss: Person;
   days: Day[];
+  /** Set when it answers questions, rather than following someone's days */
+  asks?: boolean;
   /** What the boss says at the end: well, all right, or not */
   verdicts: [string, string, string];
 };

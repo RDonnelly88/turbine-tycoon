@@ -153,6 +153,7 @@ const OWN: Record<string, Job> = {
 /** In the order each desk brings them up. */
 export const JOBS: Job[] = [
   OWN.day,
+  written("w2-paid", "isla", "Paid to do nothing?", { also: (s) => year(s.seed).slice(0, s.day + 1).some((d) => d.full) }),
   written("m1-windy", "isla", "Who sets the price?"),
   written("m1-fuel", "isla", "What’s the gas cost?"),
   written("m2-carbon", "isla", "And the carbon?"),

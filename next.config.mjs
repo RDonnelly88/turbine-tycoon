@@ -9,8 +9,6 @@ const nextConfig = {
     {
       source: "/:path*",
       headers: [
-        // Kept out of search results: people come by the link
-        { key: "X-Robots-Tag", value: "noindex, nofollow" },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       ],

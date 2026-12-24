@@ -302,6 +302,9 @@ const HEADLINES: Record<number, string> = {
   [THAW]: "The wind’s back, and power prices are tumbling.",
 };
 
+/** They're paid about what they'd have made, so it's the same day's money either way. */
+const FULL = "A gale, and the wires south are full. The grid’s paying your turbines to stop.";
+
 const START_COST = 0.04;
 /** One day's trading, and everything that happens overnight. */
 export function tick(was: Kelpie): Kelpie {
@@ -351,6 +354,7 @@ export function tick(was: Kelpie): Kelpie {
     s = tell(book(s, "other", -lost), `A deal was booked the wrong way round, and it cost £${lost.toFixed(1)}m to put right. A middle office would have caught it.`);
   }
   if (has(s, "risk") && s.day % 14 === 0 && s.day < FREEZE && varNow(s) > VAR_LIMIT) s = tell({ ...s, trust: trusted(s.trust - 1) }, `Morag has reported you over your VaR limit: £${varNow(s).toFixed(1)}m against £${VAR_LIMIT}m.`);
+  if (y[s.day].full) s = tell(s, FULL);
   if (HEADLINES[s.day]) s = tell(s, HEADLINES[s.day]);
 
   if (s.cash < 0 && has(s, "facility") && !s.loan) s = draw(s);

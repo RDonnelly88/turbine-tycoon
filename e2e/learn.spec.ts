@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { ROUTES, SITE } from "../lib/site";
 import { TERMS } from "../lib/terms";
+import { next, openDay, openStep, step } from "./play";
 
 test("a round of words is ten questions, and remembers what’s known", async ({ page }) => {
   await page.goto("/drills");
@@ -70,4 +72,48 @@ test("long and short are explained, with something to try", async ({ page }) => 
   await expect(sheet.getByText("You’re long 50 MWh")).toBeVisible();
   await sheet.getByRole("button", { name: "Close" }).click();
   await expect(sheet).toBeHidden();
+});
+
+test("every page can be found, and has a picture for when it’s shared", async ({ request }) => {
+  const map = await (await request.get("/sitemap.xml")).text();
+  expect(await (await request.get("/robots.txt")).text()).toContain("Allow: /");
+  for (const path of ROUTES) {
+    const answer = await request.get(path);
+    expect(answer.headers()["x-robots-tag"], path).toBeUndefined();
+    const html = await answer.text();
+    expect(html, path).not.toContain("noindex");
+    expect(map).toContain(`<loc>${SITE}${path === "/" ? "" : path}</loc>`);
+    for (const tag of ["og:title", "og:description"]) expect(html, `${path} ${tag}`).toContain(`property="${tag}"`);
+    const picture = /property="og:image" content="([^"]+)"/.exec(html)?.[1] ?? "";
+    expect(picture, path).toContain(SITE);
+    const got = await request.get(picture.replace(SITE, ""));
+    expect(got.headers()["content-type"], path).toBe("image/png");
+  }
+});
+
+test("the short answers lead to their puzzles", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Why’s power so expensive/ }).click();
+  await expect(page.getByRole("heading", { name: "Why’s power so expensive?", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Ofgem/ })).toHaveAttribute("href", /ofgem\.gov\.uk/);
+  await page.getByRole("link", { name: "Clear the wires" }).click();
+  await expect(page.getByRole("heading", { name: "Why pay wind farms to stop?", level: 1 })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Why pay wind farms to stop?", level: 1 })).toBeVisible();
+});
+
+test("the grid can’t be left out of balance, or use the same water twice", async ({ page }) => {
+  await openStep(page, "why");
+  await openDay(page, step("why").days[2]);
+  await next(page);
+  const send = page.getByRole("button", { name: "Send the orders" });
+  await expect(send).toBeDisabled();
+  await page.getByRole("button", { name: /^Peakers/ }).click();
+  await expect(page.getByText("300 MW short")).toBeVisible();
+  await expect(send).toBeDisabled();
+  await page.getByRole("button", { name: /^Peakers/ }).click();
+  await page.getByRole("button", { name: /^Pumped hydro/ }).click();
+  await send.click();
+  await expect(page.getByRole("heading", { name: "18:00" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Pumped hydro/ })).toBeDisabled();
 });

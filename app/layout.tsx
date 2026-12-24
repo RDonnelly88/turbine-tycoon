@@ -4,14 +4,16 @@ import { Glossary } from "@/components/rich";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { PREPAINT } from "@/lib/preferences";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const display = Jost({ subsets: ["latin"], weight: "700", variable: "--font-display-face" });
 const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-sans-face" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  applicationName: "Spark Spread",
   title: { default: "Spark Spread", template: "%s · Spark Spread" },
-  description: "A trading game set in the energy markets. Start with one wind farm, build a power company, and see if it gets through the winter.",
 };
 
 export const viewport: Viewport = { themeColor: "#093c43" };

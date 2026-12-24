@@ -4,7 +4,7 @@ import { mark, tally, type Answer } from "@/lib/marking";
 import { STEPS } from "@/lib/steps";
 import type { Day, Step, Task } from "@/lib/tasks";
 
-/** A run through the six steps. Marks are worked out from the answers each time; nothing's kept as a running tally. */
+/** A run through the steps. Marks are worked out from the answers each time; nothing's kept as a running tally. */
 export type Run = { done: string[]; answers: Record<string, Answer>; read: string[] };
 export const NEW_RUN: Run = { done: [], answers: {}, read: [] };
 
@@ -42,8 +42,8 @@ export function tasksOn(run: Run, day: Day): Task[] {
 
 export const isDone = (run: Run, task: Task) => (task.kind === "scene" ? run.read.includes(task.id) : task.id in run.answers);
 export const isStarted = (run: Run, day: Day) => day.tasks.some((t) => isDone(run, t));
-/** Any step can be played at any time, but its days go in order. */
-export const isOpen = (run: Run, step: Step, at: number) => at === 0 || run.done.includes(step.days[at - 1].id);
+/** Any step can be played at any time, but the days in a job go in order. */
+export const isOpen = (run: Run, step: Step, at: number) => at === 0 || !!step.asks || run.done.includes(step.days[at - 1].id);
 export const daysDone = (run: Run, step: Step) => step.days.filter((d) => run.done.includes(d.id)).length;
 
 const marksOn = (run: Run, day: Day) => tasksOn(run, day).filter((t) => t.id in run.answers).map((t) => mark(t, run.answers[t.id]));

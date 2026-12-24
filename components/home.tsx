@@ -13,11 +13,12 @@ import { KELPIE } from "@/lib/stores";
 import { TERMS } from "@/lib/terms";
 
 const PARTS = [
-  { href: "/practice", title: "Practice", text: "Any job in the building, one at a time, from the plant to the boardroom. Start wherever you like, and nobody’s money is lost." },
+  { href: "/why", title: "Why’s power so expensive?", text: "What’s in your bill, why wind farms get paid to stop, and what might fix it. Four puzzles, with today’s figures." },
+  { href: "/practice", title: "Practice", text: "Try any job at a power company, from the market to the gas plant to the boardroom. Start wherever you like." },
   { href: "/floor", title: "The trading floor", text: "Hedge a wind farm, lock in a gas plant’s margin or run your own book. The market’s different every time." },
   { href: "/drills", title: "Drills", text: "Ten quick questions: words, sums, and who’s long or short. New numbers each round, with the working." },
   { href: "/terms", title: "Glossary", text: `${TERMS.length} words, each with what it means and why it matters.` },
-  { href: "/about", title: "How it works", text: "Who does what in a power company, and which parts of this are real." },
+  { href: "/about", title: "How it works", text: "A year at a power company, and which parts of this are real." },
 ];
 
 const EVERYTHING = { farms: 3, plant: true, plantOn: true, battery: true, homes: 4, seats: SEAT_KEYS, day: 100 };

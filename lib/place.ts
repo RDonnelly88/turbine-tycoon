@@ -6,6 +6,11 @@
 const listeners = new Set<() => void>();
 const saved = () => ((window.history.state as { place?: string } | null)?.place ?? "");
 let here: string | null = null;
+let wanted: string | null = null;
+/** For a link on another page: where Practice should open. */
+export const openAt = (next: string) => {
+  wanted = next;
+};
 
 const back = () => {
   here = saved();
@@ -14,6 +19,13 @@ const back = () => {
 
 export function watchPlace(onChange: () => void) {
   if (!listeners.size) window.addEventListener("popstate", back);
+  // Someone who came by a link is still there after a reload
+  if (wanted !== null) {
+    try {
+      window.history.replaceState({ ...window.history.state, place: wanted }, "");
+    } catch {}
+    wanted = null;
+  }
   listeners.add(onChange);
   return () => {
     listeners.delete(onChange);
@@ -24,7 +36,7 @@ export function watchPlace(onChange: () => void) {
   };
 }
 
-export const place = () => (here ??= saved());
+export const place = () => (here ??= wanted ?? saved());
 
 export function goTo(next: string) {
   if (place() !== next)

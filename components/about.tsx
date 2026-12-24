@@ -6,19 +6,22 @@ const SEATS = [
   { name: "The plant", does: "Turns gas into power when the price is worth it, and looks after the machine." },
   { name: "The trading desk", does: "Sells what the company will make before it’s made, and takes a few risks of its own. The [[frontoffice|front office]]." },
   { name: "The middle office", does: "Books each deal, checks it against the other side’s record and gets it paid. Never deals." },
-  { name: "The risk team", does: "Works out what could go wrong and by how much, sets the limits, and says so when they’re broken. Part of the [[threelines|three lines]]." },
-  { name: "The boardroom", does: "Decides how much risk to take, and answers for it." },
+  { name: "The risk team", does: "Works out what could go wrong and by how much, and speaks up when it’s getting close." },
+  { name: "The boardroom", does: "Decides what to build, what to spend and what to risk, and answers for all of it." },
 ];
 
 const RHYTHM = [
-  { when: "Every morning", what: "Load last night’s prices. Rebuild the positions from deal data, compare them with the desk’s, and chase the [[break|breaks]]. Check the [[limit|limits]]. Send the daily report." },
-  { when: "Every week", what: "A short note to the CFO. Go through exposures and coming trades with Trading, cash and [[variationmargin|margin]] with Treasury, and anything odd with Middle Office." },
-  { when: "Every month", what: "The pack for the executive risk committee: hedge ratios against the [[glidepath|glide path]], [[par|Profit at Risk]], [[stress|stress tests]], breaches. Bridge the figures to Finance’s month-end." },
-  { when: "Every quarter", what: "The paper for the board’s committee. [[backtest|Backtesting]], reviews of models and limits, and evidence for the auditors that the [[keycontrol|controls]] were done." },
-  { when: "When it happens", what: "A breach, a cold snap, a plant trip, a counterparty in trouble. The plan for the day goes out of the window." },
+  { when: "Every morning", what: "The market team says why prices moved overnight. The gas plant gets its plan for tomorrow. The desk sells the wind and buys for the homes in the [[dayahead|day-ahead]] auction." },
+  { when: "Every half hour", what: "What was made is measured against what was sold, and any difference is paid for. That’s [[imbalance]]. On a windy day the grid might ring to say stop: the [[constraint|wires are full]]." },
+  { when: "Every month", what: "Bills go out to homes. Every deal’s checked, invoiced and paid. The month’s profit is held up against the plan, and somebody explains the gap." },
+  { when: "Every three months", what: "Ofgem sets a new [[pricecap|price cap]], so what homes pay changes. The board looks at how much of next winter’s been sold, and what could still go wrong." },
+  { when: "Summer", what: "Quiet for prices and busy for people. Plants are mended, [[gasstorage|gas stores]] are filled, and a lot of the winter’s sold before anyone’s wearing a coat." },
+  { when: "Winter", what: "What was sold ahead is delivered, a half hour at a time. One cold, still week can matter as much as the other twenty-five." },
+  { when: "Once in a while", what: "A plant trips, a supplier goes bust, or a war shuts a pipeline. The plan for the day goes out of the window." },
 ];
 
 const REAL = [
+  "The figures in “Why’s power so expensive?” Each one says who published it and when.",
   "The words, the units and the sums. A therm, a clean spark spread and VaR work here as they do on a real desk.",
   "The way the work’s split up, so that whoever does a deal is never the one who checks it or pays for it. Most big firms are set up like this.",
   "Merit order pricing, start costs, imbalance, margin calls and the supplier of last resort. They’re simplified, and they all happen.",
@@ -29,7 +32,7 @@ const REAL = [
 export function About() {
   return (
     <main className={MAIN}>
-      <PageHead title="How it works" help="Who does what in a power company, and which parts of this game are real." />
+      <PageHead title="How it works" help="Who does what at a power company, what a year there’s like, and which parts of this game are real." />
       <div className="flex flex-col gap-4">
         <Card>
           <h2 className="display text-2xl">Who does what</h2>
@@ -45,7 +48,7 @@ export function About() {
           </ol>
         </Card>
         <Card>
-          <h2 className="display text-2xl">A year on the risk team</h2>
+          <h2 className="display text-2xl">A year at a power company</h2>
           <dl className="mt-2">
             {RHYTHM.map((r) => (
               <div key={r.when} className="border-t border-edge py-3 first:border-0 sm:grid sm:grid-cols-[150px_1fr] sm:gap-4">
@@ -75,6 +78,7 @@ export function About() {
             <li>One price a day, and one wind speed for all of Britain. Real power’s traded every half hour, and it’s always windy somewhere.</li>
             <li>Know-how. Nobody’s found a way to put it in the bank.</li>
             <li>The week in February. Prices like those have happened, though not all of it to one company at once.</li>
+            <li>The offers when you&rsquo;re running the grid, and the few gales a year that stop your wind farms. The real grid has thousands of offers to choose from, and full wires far more often.</li>
             <li>Britain&rsquo;s plants in the market step. The order&rsquo;s right, and the sizes and costs are rounded.</li>
             <li>The prices. They start near where the GB market was in late December 2026, then follow the story.</li>
             <li>

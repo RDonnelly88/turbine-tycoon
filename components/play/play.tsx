@@ -282,7 +282,7 @@ export function Play() {
   // Bubbles and pluses would only get in the way until they're explained
   const pins = !s.over && (at === null || at === LESSONS.length - 1);
   const now = today(s);
-  const wind = now.wind < 0.16 ? 0 : now.wind < 0.45 ? 1 : 2;
+  const wind = now.full || now.wind < 0.16 ? 0 : now.wind < 0.45 ? 1 : 2;
   const [kind, which] = (notice ?? "").split(":");
   const sheet = { s, set, onClose: close };
   const place = TOOLS.find((t) => t.is === GOALS[s.goal]?.where);

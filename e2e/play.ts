@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { NEW_RUN, tasksOn, type Run } from "../lib/practice";
+import { range, takes } from "../lib/balance";
 import { BLOCKS, best as bestPlan } from "../lib/dispatch";
 import { SCENARIOS, cover, readGame, type Game } from "../lib/floor";
 import { marginal } from "../lib/marking";
@@ -15,10 +16,17 @@ export async function openStep(page: Page, key: string) {
   // From another page, as loading the steps again keeps your place in it
   await page.goto("/about");
   await page.getByRole("navigation").getByRole("link", { name: "Practice" }).first().click();
-  await page.getByRole("button", { name: new RegExp(step(key).title) }).click();
+  await page.getByRole("button", { name: new RegExp(step(key).title.replace("?", "\\?")) }).click();
   await expect(page.getByRole("heading", { name: step(key).title, level: 1 })).toBeVisible();
 }
 export const openDay = (page: Page, d: Day) => page.getByRole("button", { name: new RegExp(d.title.replace(/[?]/g, "\\?")) }).click();
+
+/** The nearest guess the sliders can make that comes to £100. */
+function guessed(task: TaskOf<"split">) {
+  const guess = task.parts.map((p) => 5 * Math.round(p.share / 5));
+  guess[0] += 100 - guess.reduce((a, b) => a + b, 0);
+  return guess;
+}
 
 /** Plays a trading game to its end, a bit at a time and inside its limits. */
 async function playGame(page: Page, task: TaskOf<"game">) {
@@ -78,6 +86,20 @@ export async function doTask(page: Page, task: Task) {
     await page.getByRole("button", { name: /^(Run it like this|Leave it off all day)$/ }).click();
     await expect(page.getByText("The best there was")).toBeVisible();
   }
+  if (task.kind === "split") {
+    for (const p of task.parts) await page.getByRole("slider", { name: p.name }).fill(String(guessed(task)[task.parts.indexOf(p)]));
+    await page.getByRole("button", { name: "Show me the bill" }).click();
+    await expect(page.getByText("Very close")).toBeVisible();
+  }
+  if (task.kind === "balance") {
+    for (const [at, picked] of range(task.moments).best.entries()) {
+      const m = task.moments[at];
+      if (task.moments.length > 1) await expect(main.getByRole("heading", { name: m.when })).toBeVisible();
+      for (const [i, o] of m.offers.entries()) if (takes(picked, i)) await main.getByRole("group", { name: `Offers in ${o.where}`, exact: true }).getByRole("button", { name: new RegExp(`^${o.name}`) }).click();
+      await page.getByRole("button", { name: "Send the orders" }).click();
+    }
+    await expect(page.getByText("The cheapest there was")).toBeVisible();
+  }
   if (task.kind === "game") await playGame(page, task);
   if (task.kind === "choice") {
     await main.getByRole("button", { name: best(task.options).text, exact: true }).click();
@@ -90,7 +112,7 @@ export async function doTask(page: Page, task: Task) {
   }
 }
 
-export const next = (page: Page) => page.getByRole("button", { name: /^(Next|Finish the day)$/ }).click();
+export const next = (page: Page) => page.getByRole("button", { name: /^(Next|Finish the (day|question))$/ }).click();
 
 /** The tasks a player who gets everything right is given, having played these steps and no others. */
 export function perfectTasks(day: Day, played = STEPS) {
@@ -113,7 +135,7 @@ export async function playStep(page: Page, key: string) {
       await doTask(page, t);
       await next(page);
     }
-    await expect(page.getByRole("heading", { name: "Day done" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^(Day done|Question answered)$/ })).toBeVisible();
     await page.getByRole("button", { name: /^(On to|See how it went)/ }).click();
   }
   await expect(page.getByRole("heading", { name: s.verdicts[0] })).toBeVisible();

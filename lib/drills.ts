@@ -17,6 +17,18 @@ const HOURS = SEASON_HOURS;
 
 /** One of each kind of sum the game runs on, with new numbers each time. */
 const SUMS: Record<string, (next: Next) => Omit<SumQuestion, "kind" | "key">> = {
+  bill: (n) => {
+    const kwh = between(n, 1500, 4500, 100);
+    const p = between(n, 22, 38);
+    return { title: "A home’s electricity", ask: `A home uses ${num(kwh)} kWh in a year, and pays ${p}p for each one. What’s that in pounds, before the standing charge?`, answer: (kwh * p) / 100, unit: "£", dp: 0, help: ["pounds"], steps: [`${num(kwh)} × ${p}p = ${num(kwh * p)}p`, `${num(kwh * p)}p ÷ 100 = £${num((kwh * p) / 100)}`] };
+  },
+  wire: (n) => {
+    const mw = between(n, 200, 1500, 100);
+    const hours = between(n, 2, 9);
+    const stop = between(n, 20, 80, 5);
+    const start = between(n, 110, 170, 5);
+    return { title: "A full wire", ask: `The wires are full by ${num(mw)} MW for ${hours} hours. The grid pays wind farms £${stop} a MWh to stop, and a gas plant £${start} a MWh to start. What does it cost, in £ thousands?`, answer: (mw * hours * (stop + start)) / 1000, unit: "£k", dp: 0, help: ["thousand"], steps: [`£${stop} + £${start} = £${stop + start} a MWh`, `${num(mw)} × ${hours} = ${num(mw * hours)} MWh`, `${num(mw * hours)} × £${stop + start} = £${num(mw * hours * (stop + start))}`, `÷ 1,000 = £${num((mw * hours * (stop + start)) / 1000)}k`] };
+  },
   therms: (n) => {
     const p = between(n, 70, 260);
     return { title: "Pence a therm to £/MWh", ask: `Gas is ${p}p a therm. What’s that in £/MWh?`, answer: gasMwh(p), unit: "£/MWh", dp: 2, help: ["pounds", "therm"], steps: [`${p} ÷ 100 ÷ ${MWH_PER_THERM} = ${price(gasMwh(p))}`] };

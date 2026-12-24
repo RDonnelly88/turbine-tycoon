@@ -1,3 +1,4 @@
+import { plans, range, total } from "@/lib/balance";
 import { best as bestPlan, profit } from "@/lib/dispatch";
 import { breaches, locked, path, type Game } from "@/lib/floor";
 import { SKILL_KEYS, type Cause, type Deal, type LimitLine, type Marks, type Option, type Skill, type Status, type Task, type TaskOf } from "@/lib/tasks";
@@ -60,6 +61,21 @@ const markPlan = (task: TaskOf<"dispatch">, on: boolean[]): Mark => ({
   of: { numbers: 4 },
 });
 
+/** Four for a guess with no more than £10 in the wrong place, and one less for each £10 after that. */
+export const misplaced = (task: TaskOf<"split">, guess: readonly number[]) => task.parts.reduce((sum, p, i) => sum + Math.abs(p.share - (guess[i] ?? 0)), 0) / 2;
+const markSplit = (task: TaskOf<"split">, guess: readonly number[]): Mark => ({
+  got: { numbers: Math.max(0, 4 - Math.max(0, Math.ceil(misplaced(task, guess) / 10) - 1)) },
+  of: { numbers: 4 },
+});
+
+/** Four for the cheapest way through, and less the closer it came to the dearest. */
+function markBalance({ moments }: TaskOf<"balance">, picks: readonly number[]): Mark {
+  const { best: low, worst: high } = range(moments);
+  const [least, most] = [total(moments, low), total(moments, high)];
+  const through = plans(moments).some((p) => p.every((n, i) => n === picks[i]));
+  return { got: { numbers: through ? Math.round((4 * (most - total(moments, picks))) / (most - least)) : 0 }, of: { numbers: 4 } };
+}
+
 /** For how it was traded and never for how it came out, since that's partly luck. */
 function markGame(game: Game | undefined): Mark {
   const of = { judgement: 4 };
@@ -92,6 +108,10 @@ export function mark(task: Task, answer: Answer): Mark {
       return { got: { numbers: task.fields.filter((f) => answer.said?.[f.name] === f.answer).length }, of: { numbers: task.fields.length } };
     case "dispatch":
       return markPlan(task, answer.on ?? []);
+    case "split":
+      return markSplit(task, answer.picks ?? []);
+    case "balance":
+      return markBalance(task, answer.picks ?? []);
     case "game":
       return markGame(answer.game);
     case "choice":

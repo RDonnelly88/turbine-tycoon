@@ -1,8 +1,10 @@
+import { BalanceTask } from "@/components/tasks/balance-task";
 import { ChoiceTask, NoteTask } from "@/components/tasks/choice-task";
 import { DispatchTask } from "@/components/tasks/dispatch-task";
 import { LimitsTask } from "@/components/tasks/limits-task";
 import { ReconTask } from "@/components/tasks/recon-task";
 import { SortTask } from "@/components/tasks/sort-task";
+import { SplitTask } from "@/components/tasks/split-task";
 import { StackTask } from "@/components/tasks/stack-task";
 import { SumTask } from "@/components/tasks/sum-task";
 import { TicketTask } from "@/components/tasks/ticket-task";
@@ -31,6 +33,10 @@ export function TaskBody({ task, answer, onAnswer }: { task: Task; answer?: Answ
       return <TicketTask task={task} {...props} />;
     case "dispatch":
       return <DispatchTask task={task} {...props} />;
+    case "split":
+      return <SplitTask task={task} {...props} />;
+    case "balance":
+      return <BalanceTask task={task} {...props} />;
     default:
       return null;
   }

@@ -18,7 +18,8 @@
     "check": "npm run typecheck && npm run lint && npm run knip && npm run test",
     "e2e": "playwright test --grep-invert \"light|dark\"",
     "e2e:shots": "playwright test screenshots",
-    "artifact": "tsx scripts/artifact.ts"
+    "artifact": "tsx scripts/artifact.ts",
+    "pictures": "tsx scripts/pictures.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",
