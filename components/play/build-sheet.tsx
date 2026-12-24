@@ -9,7 +9,7 @@ import { reach } from "@/lib/kingsley/goals";
 import { term } from "@/lib/terms";
 
 const THINGS: { key: Buy; name: string; why: string; count?: (s: Kingsley) => string }[] = [
-  { key: "farm", name: "Wind farm", why: "Makes about 50 MW on average, enough for 150,000 homes, and never has to buy any fuel. This is your share of the cost. A lender pays the rest, and you pay them back every day.", count: (s) => `${s.farms} of ${MAX_FARMS}` },
+  { key: "farm", name: "Wind farm", why: "Makes about 50 MW on average, enough for 150,000 homes, and never has to buy any fuel. This is your share of the cost. A lender pays the rest, and you pay them back every day. The last one needs the boardroom.", count: (s) => `${s.farms} of ${MAX_FARMS}` },
   { key: "homes", name: "50,000 homes", why: `You promise them a fixed **£${TARIFF}** a MWh, then find whatever power they use. You make money when it costs less than that, and lose it when it costs more.`, count: (s) => `${s.homes} of ${MAX_HOMES}` },
   ...SEAT_KEYS.map((k) => ({ key: k, name: SEATS[k].name, why: SEATS[k].why })),
   { key: "plant", name: "Firehill gas plant", why: "400 MW that runs whenever power’s worth more than its gas and carbon. Handy cover for a still day, and dear to look after." },

@@ -1,4 +1,4 @@
-import { MAX_FARMS, addFarm, costOf, tell, today, type Kingsley } from "@/lib/kingsley/company";
+import { MAX_FARMS, addFarm, costOf, needsBoard, tell, today, type Kingsley } from "@/lib/kingsley/company";
 import type { Moment } from "@/lib/kingsley/crisis";
 import { RIVAL_IN_FULL } from "@/lib/kingsley/rival";
 import { dateOf } from "@/lib/kingsley/year";
@@ -17,8 +17,8 @@ const SHARE = 3;
 const TOO_LOW = 45;
 
 const room = (s: Kingsley) => s.farms < MAX_FARMS;
-const canEnter = (s: Kingsley) => room(s) && !s.ruth && s.cash >= SHARE + 1;
-const passed = (s: Kingsley) => (room(s) ? tell(s, "The CfD round’s closed. You hadn’t the money to go in for it.") : s);
+const canEnter = (s: Kingsley) => room(s) && !needsBoard(s) && !s.ruth && s.cash >= SHARE + 1;
+const passed = (s: Kingsley) => (room(s) ? tell(s, `The CfD round’s closed. You ${needsBoard(s) ? "couldn’t go in for it without a board" : "hadn’t the money to go in for it"}.`) : s);
 
 export const ROUND: Moment[] = [
   {
@@ -29,15 +29,15 @@ export const ROUND: Moment[] = [
     rush: 10,
     quiet: true,
     also: room,
-    facts: (s) => [costOf(s, "farm")],
-    task: ([own]) => ({
+    facts: (s) => [costOf(s, "farm"), needsBoard(s) ? 1 : 0],
+    task: ([own, board]) => ({
       id: "c-soon",
       kind: "scene",
       title: "A CfD round’s opening",
       from: "isla",
       body: [
         "The government’s about to hold a round of [[cfd|CfDs]], and we’ve got a hill we could put in for it. A CfD fixes what a **new** wind farm earns for each MWh, for **20 years**. If power’s cheaper than that, it’s topped up. If it’s dearer, it **pays the extra back**.",
-        `Lenders love a fixed price, so they’d put up nearly all the money. Our share would be **£${SHARE}m**, instead of **£${own}m**. Bids go in on **${dateOf(DAY)}**, so have **£${SHARE + 1}m** in the bank by then.`,
+        `Lenders love a fixed price, so they’d put up nearly all the money. Our share would be **£${SHARE}m**, instead of **£${own}m**. Bids go in on **${dateOf(DAY)}**, so have **£${SHARE + 1}m** in the bank by then.${board ? " It’d be our last farm, so we’ll need **the boardroom** open too." : ""}`,
       ],
     }),
   },

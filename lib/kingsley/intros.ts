@@ -1,5 +1,6 @@
 import type { Person } from "@/lib/people";
 import { FACILITY, IDEAS, PLANT_UPKEEP, TARIFF, has, type Buy, type Idea, type Kingsley } from "@/lib/kingsley/company";
+import { WINTER } from "@/lib/kingsley/year";
 
 /** Something to buy that comes with somebody. Morag has a sheet of her own, as she's got VaR to explain. */
 export type Met = Exclude<Buy, Idea | "risk">;
@@ -16,7 +17,7 @@ export const INTROS: Record<Met, Intro> = {
   desk: {
     who: "kris",
     title: "Meet Kris",
-    says: () => ["“Kris Wilson. That’s my team, and yes, we do need all those screens.”", "“You make the power, and we sell the winter’s before it’s blown. You say how much, and when. We’ll tell you it’s a great idea either way.”"],
+    says: (s) => ["“Kris Wilson. That’s my team, and yes, we do need all those screens.”", "“You make the power, and we sell the winter’s before it’s blown. You say how much, and when. We’ll tell you it’s a great idea either way.”", ...(s.day < WINTER ? ["“**Why only the winter?** It’s windier, everyone’s cold, and the price jumps about, so that’s where most of the money is. Summer’s power just gets sold day by day. Bigger desks sell summers too, and years ahead. We’ve one winter and one kettle, so let’s start there.”"] : [])],
     next: (s) => (s.farms ? { text: "Try selling **20 MW** of the winter. No cash comes in on the day, but you’ll know what price you’re getting.", open: "trade" } : { text: "Buy some of the winter for your homes, so you know what it’ll cost.", open: "trade" }),
   },
   office: {

@@ -1,5 +1,5 @@
 import type { Job } from "@/lib/kingsley/jobs";
-import { borrow, FACILITY, PLANT_MW, covered, deal, draw, has, homesMw, marginFor, soldGain, tell, today, windMw, type Kingsley } from "@/lib/kingsley/company";
+import { apply, borrow, FACILITY, PLANT_MW, covered, deal, draw, has, homesMw, marginFor, soldGain, tell, today, windMw, type Kingsley } from "@/lib/kingsley/company";
 import { FREEZE, hoursLeft, year } from "@/lib/kingsley/year";
 import { STEPS } from "@/lib/steps";
 import { money, num, price } from "@/lib/units";
@@ -62,6 +62,12 @@ export const CRISIS: Moment[] = [
       const owed = Math.round(homesMw(s, next.need) + Math.max(0, s.sold));
       const made = Math.round(windMw(s, next.wind)) + (s.plant && s.day >= s.plantBack ? PLANT_MW : 0);
       return [owed, made, Math.round(next.power)];
+    },
+    // Nobody said to buy it, so nobody did
+    otherwise: (s) => {
+      const [owed, made, at] = s.facts["z-cover"] ?? [0, 0, 0];
+      const lost = Math.round((Math.max(0, owed - made) * 24 * (SYSTEM - at)) / 1e5) / 10;
+      return lost > 0 ? tell(apply(s, { profit: -lost, trust: -6 }), `Nobody told Kris to buy tomorrow’s power, so he didn’t. The grid found the rest and sent a bill for £${lost.toFixed(1)}m.`) : s;
     },
     task: ([owed, made, at]) => {
       const short = owed - made;

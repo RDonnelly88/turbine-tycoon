@@ -45,7 +45,7 @@ export const STARTS = {
     ],
     day: JANUARY,
     best: 88,
-    rival: [4, 24],
+    rival: [12, 21],
     set: { cash: 24, farms: 2, homes: 2, seats: ["desk", "office", "risk"], ideas: ["bands"], sold: 30, know: 9, trust: 62 },
   },
   breezy: {
@@ -59,8 +59,8 @@ export const STARTS = {
       ["Sell some of the winter ahead.", "With this much wind, a fall in the price hurts more than anything."],
     ],
     day: 0,
-    best: 140,
-    rival: [52, 98],
+    best: 148,
+    rival: [66, 114],
     set: { cash: 22, farms: 3, loan: 30, trust: 52 },
   },
   green: {
@@ -74,13 +74,13 @@ export const STARTS = {
       ["People need convincing.", "Get your jobs right and they’ll start to trust you."],
     ],
     day: 0,
-    best: 130,
-    rival: [48, 94],
-    set: { cash: 11, plant: true, trust: 40 },
+    best: 140,
+    rival: [60, 98],
+    set: { cash: 13, plant: true, trust: 40 },
   },
   homes: {
     name: "Homes, and no power",
-    text: "150,000 homes to supply, and not a single turbine. The hardest one.",
+    text: "150,000 homes to supply, and not a single turbine. Not one for your first go.",
     news: "Your first day at Kingsley Power. There are 150,000 homes to supply, and nothing to supply them with.",
     hello: ["“We’ve got 150,000 homes on a fixed price, and we buy every bit of their power on the day. It’s been fine. The last few winters were easy.”", "“If this one isn’t, we’re in trouble. I’d like some wind farms, please.”"],
     points: [
@@ -89,8 +89,8 @@ export const STARTS = {
       ["Or make your own.", "Every wind farm you build is power you don’t have to buy."],
     ],
     day: 0,
-    best: 140,
-    rival: [48, 98],
+    best: 146,
+    rival: [64, 114],
     set: { cash: 22, farms: 0, homes: 3, seats: ["desk"], trust: 55 },
   },
 } as const satisfies Record<string, Start>;

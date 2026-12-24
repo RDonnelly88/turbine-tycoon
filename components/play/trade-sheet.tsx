@@ -204,6 +204,12 @@ export function TradeSheet({ s, set, onClose, onBuild, tip }: Props) {
           </>
         )}
       </p>
+      {before && (
+        <details className="mt-2">
+          <summary className="cursor-pointer py-1 font-semibold">Why only the winter?</summary>
+          <p className="mt-1 max-w-[66ch]">It’s windier, homes use more, and the price moves about most, so it’s when most is won or lost. Summer’s power is sold day by day, at whatever the price is. Real companies sell summers ahead too, often years before. Here, one price is plenty to keep an eye on.</p>
+        </details>
+      )}
       {has(s, "desk") ? (
         <>
           <div className="mt-4">

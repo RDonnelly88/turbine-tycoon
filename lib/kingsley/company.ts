@@ -12,8 +12,8 @@ import { DAYS, FREEZE, THAW, WINTER, hoursLeft, isFirst, monthOf, year } from "@
 export const SEATS = {
   desk: { name: "Trading desk", who: "Kris and his traders", cost: 1, wage: 0.01, why: "Sells next winter’s wind before it’s blown, at a price you know, so a fall can’t sink you.", term: "hedge" },
   office: { name: "Middle office", who: "Priya", cost: 1, wage: 0.008, why: "Checks every deal against the other side’s record. Without it, mistakes cost you money.", term: "middleoffice" },
-  risk: { name: "Risk team", who: "Morag and Dev", cost: 1.5, wage: 0.01, why: "Shows how much you could lose, and whether you’ve sold too much or too little.", term: "var" },
-  board: { name: "Boardroom", who: "Ruth, Catriona, Euan and Alasdair", cost: 2, wage: 0.012, why: "Banks and big investors start to take you seriously. Needed for a loan.", term: "facility" },
+  risk: { name: "Risk team", who: "Morag and Dev", cost: 1.5, wage: 0.01, why: "Shows how much you could lose, and whether you’ve sold too much or too little. Lenders like that, so a well-covered winter saves you half as much again.", term: "var" },
+  board: { name: "Boardroom", who: "Ruth, Catriona, Euan and Alasdair", cost: 2, wage: 0.012, why: "Banks start to take you seriously, so you can set up a loan. Your last wind farm needs the board’s say-so, too.", term: "facility" },
 } as const;
 export type Seat = keyof typeof SEATS;
 export const SEAT_KEYS = Object.keys(SEATS) as Seat[];
@@ -30,9 +30,9 @@ export const IDEAS = {
   stress: { name: "Stress tests", know: 7, needs: "risk", does: "Shows what a very bad week would do to your cash, before you have one.", term: "stress" },
   facility: { name: "A bank facility", know: 9, needs: "board", does: "£40m you can draw when you need it. The banks want a £1m fee now.", term: "facility", fee: 1 },
   // For later on, when there’s know-how to spare
-  smart: { name: "Smart charging", know: 24, needs: "homes", does: "Your homes charge their cars when it’s windy, and use 8% less of the power you have to find.", term: "flexibility" },
+  smart: { name: "Smart charging", know: 24, needs: "homes", does: "Your homes charge their cars when it’s windy, and use 12% less of the power you have to find.", term: "flexibility" },
   village: { name: "A fund for the villages", know: 26, needs: null, fee: 1, does: "Some of what the turbines earn goes to the people who live near them. Trust goes up by 10. It costs £1m.", term: "community" },
-  bigger: { name: "A bigger battery", know: 30, needs: "battery", fee: 2, does: "Twice the cells, so it makes half as much again. It costs £2m.", term: "battery" },
+  bigger: { name: "A bigger battery", know: 30, needs: "battery", fee: 1, does: "Twice the cells, so it makes half as much again. It costs £1m.", term: "battery" },
   repower: { name: "Repowering", know: 36, needs: null, fee: 3, does: "Swap the turbines on your oldest farm for new ones. It makes 30% more. It costs £3m.", term: "repowering" },
 } as const satisfies Record<string, { name: string; know: number; needs: Seat | "plant" | "battery" | "homes" | null; does: string; term: string | null; fee?: number }>;
 export type Idea = keyof typeof IDEAS;
@@ -229,7 +229,7 @@ const reach = (s: Kingsley) => FARM_MW * (has(s, "hub") ? 1.02 : 1);
 /** What the wind farms make in a given wind, in MW. New turbines on the oldest one make 30% more. */
 export const windMw = (s: Kingsley, wind: number) => (s.farms + (has(s, "repower") && s.farms ? 0.3 : 0)) * reach(s) * wind;
 /** What the homes use on a given day, in MW. */
-export const homesMw = (s: Kingsley, need: number) => s.homes * HOMES_MW * need * (has(s, "smart") ? 0.92 : 1);
+export const homesMw = (s: Kingsley, need: number) => s.homes * HOMES_MW * need * (has(s, "smart") ? 0.88 : 1);
 /** What the wind farms should average over the winter, in MW. */
 export const windAhead = (s: Kingsley) => windMw(s, 0.43);
 /** The part of it that a CfD has fixed the price of, in MW. */
@@ -264,7 +264,7 @@ export const soldGain = (s: Kingsley) => ((s.soldAt - today(s).winter) * s.sold 
 
 /* The rules, and when they're checked */
 
-export const SACKED = 8;
+export const SACKED = 15;
 /** The least of the winter that Ruth wants covered: nothing in April, 60% by October. She never wants more than all of it. */
 export const least = (day: number) => 0.6 * Math.min(1, day / WINTER);
 export const wellCovered = (s: Kingsley, day: number) => covered(s) >= least(day) && covered(s) <= 1;
@@ -315,12 +315,19 @@ export type Buy = Seat | Idea | "farm" | "plant" | "battery" | "homes";
 export const costOf = (s: Kingsley, what: Buy): number =>
   what === "farm" ? (FARM_COSTS[s.farms] ?? 0) : what === "plant" ? PLANT_COST : what === "battery" ? BATTERY_COST : what === "homes" ? HOMES_COST : what in SEATS ? SEATS[what as Seat].cost : what in IDEAS && "fee" in IDEAS[what as Idea] ? (IDEAS[what as Idea] as { fee: number }).fee : 0;
 
+/** The last farm's the dearest, and the board has to agree to it however it's come by. */
+export const needsBoard = (s: Kingsley) => s.farms === MAX_FARMS - 1 && !has(s, "board");
+/** Nothing that's bought in the last fortnight would have time to do any good */
+const LAST_ORDERS = DAYS - 14;
+
 /** Why it can't be bought, or null if it can. */
 export function blocked(s: Kingsley, what: Buy): string | null {
   if (what === "farm" && s.farms >= MAX_FARMS) return "All built";
   if ((what === "plant" && s.plant) || (what === "battery" && s.battery) || (what in SEATS && has(s, what as Seat)) || (what in IDEAS && has(s, what as Idea))) return "Done";
   if (what === "homes" && s.homes >= MAX_HOMES) return "That’s as many as you can look after";
   if (what === "homes" && s.trust < homesTrust(s.homes)) return `Needs trust of ${homesTrust(s.homes)}`;
+  if (s.day >= LAST_ORDERS && (what === "farm" || what === "plant" || what === "battery" || what === "homes")) return "Too late for this winter";
+  if (what === "farm" && needsBoard(s)) return "Needs the boardroom";
   if (what in IDEAS) {
     const { needs, know } = IDEAS[what as Idea];
     if (needs === "homes" && !s.homes) return "Needs some homes";
@@ -328,6 +335,7 @@ export function blocked(s: Kingsley, what: Buy): string | null {
     if (needs && !has(s, needs)) return `Needs the ${needs in SEATS ? SEATS[needs as Seat].name.toLowerCase() : needs === "plant" ? "gas plant" : needs}`;
     if (s.know < know) return `Needs ${know} know-how`;
   }
+  if (what === "village" && s.trust >= 95) return "They like you plenty already";
   if (what === "bands" && ruthLooks(s.day) === null) return "Ruth’s done checking";
   if (what === "facility" && s.loan > 0) return "You owe a bank already";
   if (s.ruth && what !== "facility" && costOf(s, what) > 0) return "Pay Ruth back first";
@@ -517,7 +525,7 @@ export function tick(was: Kingsley): Kingsley {
     const cover = covered(s);
     const looks = ruthLooks(s.day);
     if (s.flags.includes("told:cover") && ruthLooks(s.day - 1) === s.day && !wellCovered(s, s.day)) s = tell({ ...s, trust: trusted(s.trust - 3) }, `${cover < least(s.day) ? `Only ${pct(cover)} of the winter’s covered, and Ruth wanted ${pct(least(s.day))}.` : cover >= NOTHING ? "Ruth’s asking where the homes’ winter power is coming from. You haven’t bought any, and you don’t make any." : `Ruth’s asking why you’ve promised ${pct(cover)} of the power you’ve got coming.`} That’s cost you 3 trust.`);
-    else if (s.farms && ruthLooks(s.day - 1) === s.day && wellCovered(s, s.day)) s = tell(book(s, "costs", LENDERS * s.farms), `${pct(cover)} of the winter’s covered, so the lenders have taken £${(LENDERS * s.farms).toFixed(1)}m off this month’s payments.`);
+    else if (s.farms && ruthLooks(s.day - 1) === s.day && wellCovered(s, s.day)) s = tell(book(s, "costs", lenders(s) * s.farms), `${pct(cover)} of the winter’s covered, so the lenders have taken £${(lenders(s) * s.farms).toFixed(1)}m off this month’s payments.`);
     if (looks && looks - s.day <= FAIR_WARNING) s = explain(s, "cover");
     if (looks && looks - s.day === 7 && has(s, "bands") && !wellCovered(s, looks) && !s.notices.includes("cover")) s = { ...s, notices: [...s.notices, "warned"] };
   }
@@ -526,8 +534,8 @@ export function tick(was: Kingsley): Kingsley {
   return s;
 }
 
-/** What the lenders take off the month's payments on each wind farm if the winter's well covered, in £m. */
-export const LENDERS = 0.6;
+/** What the lenders take off the month's payments on each wind farm if the winter's well covered, in £m. It's more if somebody's watching the risk. */
+export const lenders = (s: Kingsley) => (has(s, "risk") ? 0.9 : 0.6);
 const LENT = 10;
 /** The first time there's no money left, Ruth finds some. She only does it once. */
 function rescued(s: Kingsley): Kingsley {
@@ -547,8 +555,9 @@ export const good = (s: Kingsley) => ({ homes: ((s.blown ?? 0) * 1000) / CAP.kwh
 
 /* How it ends */
 
-/** What Kingsley would fetch, in £m. */
-export const value = (s: Kingsley) => Math.max(0, s.cash - s.loan - (s.ruth ?? 0)) + s.farms * 12 + (s.plant ? 12 : 0) + (s.battery ? 6 : 0) + s.homes * 2 + s.trust * 0.4;
+const built = (s: Kingsley) => s.farms * 12 + (has(s, "repower") ? 3 : 0) + (s.plant ? 12 : 0) + (s.battery ? 6 : 0) + (has(s, "bigger") ? 2 : 0) + s.homes * 2;
+/** What Kingsley would fetch, in £m. Whatever it owes comes off all of it, so nobody can borrow, build and forget the loan. */
+export const value = (s: Kingsley) => Math.max(0, s.cash - s.loan - (s.ruth ?? 0) + built(s) + s.trust * 0.4);
 
 export function endingOf(s: Kingsley): { title: string; text: string } {
   if (s.over === "sold") {

@@ -1,4 +1,4 @@
-import { MAX_FARMS, addFarm, costOf, has, newKingsley, tell, value, type Kingsley } from "@/lib/kingsley/company";
+import { MAX_FARMS, addFarm, costOf, has, needsBoard, newKingsley, tell, value, type Kingsley } from "@/lib/kingsley/company";
 import type { Moment } from "@/lib/kingsley/crisis";
 import { startOf } from "@/lib/kingsley/starts";
 import { DAYS, FREEZE, THAW, dateOf, year } from "@/lib/kingsley/year";
@@ -52,7 +52,7 @@ const m = (n: number) => `£${n.toFixed(1)}m`;
 
 const CARD = 1;
 const NOTICE = 21;
-const canBid = (s: Kingsley) => s.farms < MAX_FARMS && !s.ruth && s.cash >= costOf(s, "farm") + CARD;
+const canBid = (s: Kingsley) => s.farms < MAX_FARMS && !needsBoard(s) && !s.ruth && s.cash >= costOf(s, "farm") + CARD;
 /** Word that a hill's coming up, in time to have the money ready. */
 const warning = (id: string, day: number, name: string): Moment => ({
   id: `${id}-soon`,
@@ -62,22 +62,22 @@ const warning = (id: string, day: number, name: string): Moment => ({
   rush: 18,
   quiet: true,
   also: (s) => s.farms < MAX_FARMS,
-  facts: (s) => [Math.ceil(costOf(s, "farm") + CARD)],
-  task: ([ready]) => ({
+  facts: (s) => [Math.ceil(costOf(s, "farm") + CARD), needsBoard(s) ? 1 : 0],
+  task: ([ready, board]) => ({
     id: `${id}-soon`,
     kind: "scene",
     title: "A hill’s coming up",
     from: "isla",
     body: [
       `**${name}** comes up for sale on **${dateOf(day)}**. It’s one of the windiest spots I’ve seen, and it should go for less than it costs to start from nothing.`,
-      `They’ll want to see that we’ve got the money. If we have about **£${ready}m** in the bank that morning, we can bid for it. **${RIVAL_IN_FULL}** want it too, so it’s us or them.`,
+      `They’ll want to see that we’ve got the money. If we have about **£${ready}m** in the bank that morning, we can bid for it. **${RIVAL_IN_FULL}** want it too, so it’s us or them.${board ? " It’d be our last one, so we’ll need **the boardroom** open by then as well." : ""}`,
     ],
   }),
 });
 
 /** A hill that both of them want. The figures are kept with the job, as the price of a farm goes up with each one. */
 function hill(id: string, day: number, label: string, name: string, rising: boolean): Moment {
-  const lost = (s: Kingsley) => tell(gains(s, "farms"), `${name} went to ${RIVAL}.${s.farms < MAX_FARMS && !canBid(s) ? " You hadn’t the money to bid." : ""}`);
+  const lost = (s: Kingsley) => tell(gains(s, "farms"), `${name} went to ${RIVAL}.${s.farms < MAX_FARMS && !canBid(s) ? (needsBoard(s) ? " You couldn’t bid without a board." : " You hadn’t the money to bid.") : ""}`);
   return {
     id,
     day,

@@ -14,10 +14,10 @@ const G = {
   idea: { text: "Put an idea to work", why: "Know-how buys better ways of doing things. Look under Ideas.", where: "ideas", met: (s) => s.ideas.length > 0 },
   office: { text: "Hire a middle office", why: "Nobody’s checking the deals.", where: "build", met: (s) => has(s, "office") },
   homes: { text: "Supply 100,000 homes", why: "When power’s cheap your wind earns less and the homes earn you more. When it’s dear, it’s the other way round. So they even each other out.", where: "build", met: (s) => s.homes >= 2 },
-  risk: { text: "Hire a risk team", why: "You can’t see how much you could lose.", where: "build", met: (s) => has(s, "risk") },
+  risk: { text: "Hire a risk team", why: "You can’t see how much you could lose. The lenders would like someone to be looking, too.", where: "build", met: (s) => has(s, "risk") },
   still: { text: "Get ready for a still day", why: "A battery saves up cheap power for when it’s dear. The gas plant runs when the wind drops. Either will do.", where: "build", met: (s) => s.battery || s.plant },
   half: { text: "Get half the winter’s wind sold", why: "Sold ahead or promised to homes, it all counts. More than 100% is too much, as you’d have to buy the rest.", where: "trade", met: (s) => covered(s) >= 0.5 && covered(s) <= 1 },
-  board: { text: "Open the boardroom", why: "You’ll want a bank on your side before the cold comes.", where: "build", met: (s) => has(s, "board") },
+  board: { text: "Open the boardroom", why: "You’ll want a bank on your side before the cold comes, and you can’t build your last wind farm without it.", where: "build", met: (s) => has(s, "board") },
   facility: { text: "Agree a bank facility", why: "Hedges can ask for cash at the worst moment. Set this up before you need it.", where: "ideas", met: (s) => has(s, "facility") || s.loan > 0 },
   end: { text: "Get through February", why: "Cash first, then trust, then profit.", met: (s) => s.over === "done" },
   cover: { text: "Find power for half your homes", why: "They’ll need it whatever it costs. Build a wind farm, or buy some of the winter ahead.", where: "trade", met: (s) => coming(s) >= homesAhead(s) / 2 },
@@ -32,7 +32,7 @@ const G = {
 const GOALS: Record<StartKey, Goal[]> = {
   wind: [G.help, G.second, G.desk, G.sell, G.idea, G.office, G.homes, G.risk, G.still, G.half, G.board, G.facility, G.end],
   winter: [G.help, G.spend, G.board, G.facility, G.end],
-  breezy: [G.help, G.desk, G.sell, G.idea, G.office, G.homes, G.risk, G.battery, G.half, G.all, G.board, G.end],
+  breezy: [G.help, G.desk, G.sell, G.idea, G.office, G.homes, G.risk, G.battery, G.half, G.board, G.all, G.end],
   green: [G.help, G.second, G.desk, G.sell, G.windy, G.idea, G.office, G.homes, G.risk, G.half, G.board, G.facility, G.end],
   homes: [G.help, G.cover, G.first, G.idea, G.office, G.second, G.whole, G.risk, G.board, G.facility, G.end],
 };

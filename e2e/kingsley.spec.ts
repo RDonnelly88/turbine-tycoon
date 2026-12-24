@@ -440,3 +440,20 @@ test("running out of cash once gets a loan from Ruth, and says what to do about 
   await page.getByRole("button", { name: "Build", exact: true }).click();
   await expect(page.getByText("Pay Ruth back first").first()).toBeVisible();
 });
+
+test("Kris says why it’s only the winter, and Trade does too until it comes", async ({ page }) => {
+  await openAt(page, { ...newKingsley(1), day: 20, notices: [], live: [], lesson: null, flags: ["met:farm"] });
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "Build", exact: true }).click();
+  await page.getByRole("button", { name: "Trading desk, £1m" }).click();
+  const kris = page.getByRole("dialog", { name: "Meet Kris" });
+  await expect(kris).toContainText("Why only the winter?");
+  await kris.getByRole("button", { name: "Open Trade" }).click();
+  const trade = page.getByRole("dialog", { name: "Trade", exact: true });
+  await trade.getByText("Why only the winter?").click();
+  await expect(trade.getByText("Real companies sell summers ahead too")).toBeVisible();
+  await openAt(page, grown(290));
+  await page.getByRole("button", { name: "Trade", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Trade", exact: true })).toBeVisible();
+  await expect(page.getByText("Why only the winter?")).toHaveCount(0);
+});
