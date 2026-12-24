@@ -13,6 +13,10 @@ export const FRAME = { x: -290, y: -330, w: 580, h: 1010 };
 /** Just above someone's head, in the drawing. */
 export type Spot = [left: number, top: number];
 const above = (x: number, y: number): Spot => [sx(x, y), sy(x, y, 2.1)];
+/** Where you sit: by the way in, where everybody can find you */
+export const YOURS = { x: 11.9, y: 9.75 };
+/** Skye, out by the turbines */
+export const SKYE = onMap(-196, -64);
 const HEADS: Record<Person, [number, number]> = {
   isla: above(3.1, 2.65),
   kris: above(8.3, 5.15),
@@ -25,10 +29,11 @@ const HEADS: Record<Person, [number, number]> = {
   fiona: above(12, 1),
   alasdair: above(10.4, 3.15),
   mark: [-18, 528],
+  skye: above(SKYE.x, SKYE.y),
 };
 const SITS: Partial<Record<Person, Seat>> = { kris: "desk", priya: "office", morag: "risk", dev: "risk", ruth: "board", euan: "board", catriona: "board", fiona: "board", alasdair: "board" };
-/** By the door, for anyone who hasn't got a desk yet */
-const DOOR: [number, number] = [0, 180];
+/** Anyone who hasn't got a desk yet comes to yours */
+const DOOR = above(YOURS.x, YOURS.y);
 export const headOf = (who: Person, seats: readonly Seat[]) => (SITS[who] && !seats.includes(SITS[who]) ? DOOR : HEADS[who]);
 
 /** The middle of someone, from the place above their head or from where they're drawn. */
@@ -52,7 +57,7 @@ export const NEAR_SHEEP = [
 
 /** Where each thing would go, for the plus sign on its plot. */
 export const PLOTS: Record<Seat | "plant" | "battery" | "homes", [number, number]> = {
-  desk: [sx(10.3, 6.6), sy(10.3, 6.6)],
+  desk: [sx(10.7, 6), sy(10.7, 6)],
   office: [sx(2.9, 7.2), sy(2.9, 7.2)],
   risk: [sx(4.1, 11.7), sy(4.1, 11.7)],
   board: [sx(10.6, 2), sy(10.6, 2)],

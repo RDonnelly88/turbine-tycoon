@@ -74,6 +74,7 @@ export function VarSheet({ s, onClose, onTrade }: { s: Kingsley; onClose: () => 
     <Sheet title="How much could you lose?" onClose={onClose}>
       <Speaker who="morag" />
       <div className="mt-3 flex max-w-[66ch] flex-col gap-3 text-[17px]">
+        <p>“Morag Hardie, risk. Dev does the sums and I do the worrying. We tell you what you could lose, before you lose it.”</p>
         <Said>{`“You’ve **${mw} MW** of the winter ${left < 0 ? "promised that you haven’t got" : "with no price on it yet"}. On a bad day the price ${way} about **${price(badDay(s))}**. So here’s what one bad day would cost you.”`}</Said>
         <dl className="rounded-xl bg-soft px-4 py-3 tabular-nums">
           {[

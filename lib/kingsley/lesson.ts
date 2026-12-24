@@ -10,7 +10,7 @@ type Lesson = {
   /** Shown over the page, with the winter to try out */
   demo?: boolean;
   /** Something to do, instead of a button to press: what to say once they've opened the sheet, and once it's done */
-  task?: { inside: string; after: string };
+  task?: { inside: string; after?: string };
   /** Left out if it's been done already, or can't be */
   skip?: (s: Kingsley) => boolean;
 };
@@ -33,7 +33,7 @@ export const LESSONS: Lesson[] = [
     title: "Hire some traders",
     text: () => "You can’t sell the winter without them. Tap **Build** and hire the trading desk.",
     spot: "build",
-    task: { inside: "Hire the **trading desk**. It’s £1m.", after: "They’ve moved in. Close this, then tap **Trade**." },
+    task: { inside: "Hire the **trading desk**. It’s £1m." },
     skip: (s) => has(s, "desk") || blocked(s, "desk") !== null,
   },
   {

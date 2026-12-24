@@ -33,7 +33,7 @@ test("a new company: help someone, build, sell some winter, and come back to it 
   await page.clock.install();
   await page.goto("/");
   await page.getByRole("link", { name: "Play", exact: true }).last().click();
-  await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toContainText("from today you run it");
   // Nothing moves until they're ready
   await page.clock.runFor(5000);
   expect((await saved(page)).day).toBe(0);
@@ -55,9 +55,12 @@ test("a new company: help someone, build, sell some winter, and come back to it 
 
   await page.getByRole("button", { name: "Build a wind farm" }).click();
   await page.getByRole("button", { name: "Wind farm, £9m" }).click();
+  // Whoever looks after it says hello, and can take you on to the next thing
+  const skye = page.getByRole("dialog", { name: "Meet Skye" });
+  await expect(skye).toContainText("you’ll need a trading desk");
+  await skye.getByRole("button", { name: "Open Build" }).click();
   await page.getByRole("button", { name: /^Trading desk, / }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
-  await page.getByRole("button", { name: "Trade", exact: true }).click();
+  await page.getByRole("dialog", { name: "Meet Kris" }).getByRole("button", { name: "Open Trade" }).click();
   await page.getByRole("button", { name: "Sell 20 MW", exact: true }).click();
   await expect(page.getByText(/^Sold 20 MW at £/)).toBeVisible();
   await page.keyboard.press("Escape");
@@ -92,8 +95,7 @@ test("the tutorial leads to a first sale, with the clock stopped", async ({ page
   await expect(coach).toContainText("Hire some traders");
   await page.getByRole("button", { name: "Build", exact: true }).click();
   await page.getByRole("button", { name: /^Trading desk, / }).click();
-  await expect(page.getByRole("dialog")).toContainText("Close this, then tap Trade");
-  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await page.getByRole("dialog", { name: "Meet Kris" }).getByRole("button", { name: "Back to work" }).click();
   await expect(coach).toContainText("Make your first sale");
   await page.getByRole("button", { name: "Trade", exact: true }).click();
   const change = page.getByLabel("What a change in the price would do");
@@ -371,4 +373,19 @@ test("the rules are explained when they start to matter, and are always in the m
   await rules.getByRole("button", { name: "Back to work" }).click();
   await page.getByRole("button", { name: "Accounts", exact: true }).click();
   await expect(page.getByText(/You’re inside the limit\. Morag next checks/)).toBeVisible();
+});
+
+test("everyone says hello once, and you’ve a desk of your own", async ({ page }) => {
+  await openAt(page, { ...newKingsley(1), cash: 80, notices: [] });
+  await page.getByRole("button", { name: "Pause" }).click();
+  for (const [what, title] of [["Middle office", "Meet Priya"], ["Boardroom", "Meet the board"], ["Firehill gas plant", "Meet Mark"], ["Battery", "The battery’s in"], ["Risk team", "How much could you lose?"]]) {
+    await page.getByRole("button", { name: "Build", exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(`^${what}, £`) }).click();
+    await page.getByRole("dialog", { name: title }).getByRole("button", { name: "Back to work" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: "Skye", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(/^Skye/);
+  await page.getByRole("button", { name: "You", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(/^You/);
 });

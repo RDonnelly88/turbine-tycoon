@@ -50,6 +50,12 @@ function Row({ s, what, name, why, price, count, onBuy }: { s: Kingsley; what: B
 type Props = { s: Kingsley; set: (next: Kingsley) => void; onClose: () => void; tip?: string };
 
 export function BuildSheet({ s, set, onClose, tip }: Props) {
+  const get = (what: Buy) => {
+    const next = reach(buy(s, what));
+    set(next);
+    // Somebody's come to say hello
+    if (next.notices.length > s.notices.length) onClose();
+  };
   return (
     <Sheet title="Build and hire" onClose={onClose}>
       {tip && <Tip>{tip}</Tip>}
@@ -58,7 +64,7 @@ export function BuildSheet({ s, set, onClose, tip }: Props) {
       </p>
       <ul>
         {THINGS.map((t) => (
-          <Row key={t.key} s={s} what={t.key} name={t.name} why={t.why} price={cash(costOf(s, t.key))} count={t.count?.(s)} onBuy={() => set(reach(buy(s, t.key)))} />
+          <Row key={t.key} s={s} what={t.key} name={t.name} why={t.why} price={cash(costOf(s, t.key))} count={t.count?.(s)} onBuy={() => get(t.key)} />
         ))}
       </ul>
     </Sheet>

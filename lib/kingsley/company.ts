@@ -308,6 +308,13 @@ export function blocked(s: Kingsley, what: Buy): string | null {
   return canBuy(s, costOf(s, what)) ? null : "Not enough cash";
 }
 
+/** Whoever looks after it says hello, the first time. Morag goes straight on to the VaR. */
+function greeted(s: Kingsley, what: Buy): Kingsley {
+  if (what === "risk") return explain(s, "var");
+  if (what in IDEAS || s.flags.includes(`met:${what}`) || (what === "homes" && s.homes > 0)) return s;
+  return { ...s, flags: [...s.flags, `met:${what}`], notices: [...s.notices, `meet:${what}`] };
+}
+
 const OPENED: Record<Exclude<Buy, Idea>, string> = {
   farm: "A new wind farm’s turning.",
   plant: "Firehill is yours. Mark Doolan comes with it, and will tell you what it costs to run.",
@@ -321,7 +328,7 @@ const OPENED: Record<Exclude<Buy, Idea>, string> = {
 
 export function buy(s: Kingsley, what: Buy): Kingsley {
   if (blocked(s, what)) return s;
-  const paid = spend(s, costOf(s, what));
+  const paid = greeted(spend(s, costOf(s, what)), what);
   if (what in IDEAS) {
     const idea = what as Idea;
     const trust = idea === "calls" ? 6 : idea === "matching" ? 3 : 0;

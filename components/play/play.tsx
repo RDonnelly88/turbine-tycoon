@@ -10,6 +10,7 @@ import { Coach } from "@/components/play/coach";
 import { JobSheet } from "@/components/play/job-sheet";
 import { Hello, NewCompany, Sent } from "@/components/play/new-company";
 import { CoverSheet, RulesSheet, VarSheet } from "@/components/play/rules";
+import { MeetSheet } from "@/components/play/meet-sheet";
 import { SellAhead } from "@/components/play/sell-ahead";
 import { Thoughts } from "@/components/play/thoughts";
 import { TradeSheet } from "@/components/play/trade-sheet";
@@ -23,6 +24,7 @@ import { cn } from "@/lib/cn";
 import { FARM_MW, IDEA_KEYS, SEAT_KEYS, blocked, cushion, dealsCash, monthName, newKingsley, runningOf, today, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
 import { readChallenge, weekSeed, type Challenge } from "@/lib/kingsley/challenge";
 import { GOAL_KNOW, goalsOf, reach, seasonOf } from "@/lib/kingsley/goals";
+import { isMet } from "@/lib/kingsley/intros";
 import { job } from "@/lib/kingsley/jobs";
 import { LESSONS, lessonAt, tipFor, type Spot } from "@/lib/kingsley/lesson";
 import { FARM_PLOTS, PLOTS, headOf, pin } from "@/lib/kingsley/map";
@@ -313,10 +315,11 @@ export function Play() {
     const latest = load(KINGSLEY);
     if (latest) set({ ...latest, notices: latest.notices.slice(1) });
   };
-  const toTrade = () => {
+  const to = (is: "trade" | "build" | "ideas") => {
     seen();
-    setOpen({ is: "trade" });
+    setOpen({ is });
   };
+  const toTrade = () => to("trade");
   const pat = (which: "cat" | "sheep") => {
     const latest = load(KINGSLEY);
     if (latest) set({ ...latest, pats: (latest.pats ?? 0) + 1 });
@@ -393,6 +396,7 @@ export function Play() {
       {kind === "hello" && <Hello s={s} onClose={seen} onShow={() => { seen(); teach(0); }} />}
       {kind === "cash" && <CashSheet s={s} onClose={seen} />}
       {(kind === "cover" || kind === "warned") && <CoverSheet s={s} again={kind === "warned"} onClose={seen} onTrade={toTrade} />}
+      {kind === "meet" && isMet(which) && <MeetSheet key={which} s={s} what={which} onClose={seen} onOpen={to} />}
       {kind === "var" && <VarSheet s={s} onClose={seen} onTrade={toTrade} />}
       {kind === "month" && <MonthSheet key={which} s={s} n={Number(which)} onClose={seen} />}
       {kind === "job" && <JobSheet key={which} s={s} id={which} set={(next) => set(reach(next))} onClose={seen} />}

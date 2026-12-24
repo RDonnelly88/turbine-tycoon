@@ -2,7 +2,7 @@ import { VAR_LIMIT, covered, dealsCash, has, open, today, value, varNow, type Ki
 import { RIVAL, RIVAL_IN_FULL, rivalWorth } from "@/lib/kingsley/rival";
 import { startOf } from "@/lib/kingsley/starts";
 import { FREEZE, THAW, WINTER } from "@/lib/kingsley/year";
-import { NEAR_SHEEP, headOf, onFoot, type Spot } from "@/lib/kingsley/map";
+import { NEAR_SHEEP, YOURS, headOf, onFoot, type Spot } from "@/lib/kingsley/map";
 import { PEOPLE, type Person } from "@/lib/people";
 import { hash, random, shuffle } from "@/lib/random";
 
@@ -119,6 +119,17 @@ export const THOUGHTS: Record<Talker, Line[]> = {
     "Forty years I’ve been told to turn it down. I’ve got used to it.",
     "I’m next to a boiler all day and my feet are still cold.",
   ],
+  skye: [
+    [windy, "Look at them go! I never get tired of this."],
+    [still, "Come on, wind. Just a wee puff."],
+    [frozen, "It’s so cold my flask’s got a flask."],
+    [wintry, "Winter’s when they earn the most. I’ve bought better gloves."],
+    [losing, `I’ve seen ${RIVAL}’s turbines. Ours are taller. I’ve checked.`],
+    "People ask what happens when it’s not windy. I have a sandwich.",
+    "I said good morning to all of them. It takes until lunch.",
+    "One of them needs oiling. I’ll know which when it squeaks again.",
+    "The sheep like the shade. We’ve an understanding.",
+  ],
   trader: [
     [dear, "It’s going up! Is that good? Which way round are we?"],
     [cheap, "It’s going down! Everyone look busy."],
@@ -174,7 +185,7 @@ export const THOUGHTS: Record<Talker, Line[]> = {
 /** Someone or something on the map that can be tapped, and what to call it. */
 export type Folk = { key: string; who: Talker; name: string; at: Spot; /** Only in the drawing on a wide screen */ far?: boolean };
 
-const SITTING = Object.keys(THOUGHTS).filter((k): k is Person & Talker => k in PEOPLE && k !== "mark");
+const SITTING = Object.keys(THOUGHTS).filter((k): k is Person & Talker => k in PEOPLE && k !== "mark" && k !== "skye");
 const first = (who: Person) => PEOPLE[who].name.split(" ")[0];
 
 /** Everyone who's there today. */
@@ -182,8 +193,9 @@ export function folk(s: Kingsley): Folk[] {
   const out: Folk[] = [];
   const add = (key: string, who: Talker, name: string, at: Spot, far?: boolean) => out.push({ key, who, name, at, far });
   for (const who of SITTING) if (who === "isla" || headOf(who, s.seats) !== headOf(who, [])) add(who, who, first(who), onFoot(headOf(who, s.seats)));
+  if (s.farms) add("skye", "skye", first("skye"), onFoot(headOf("skye", s.seats)));
   if (s.plant) add("mark", "mark", first("mark"), onFoot(headOf("mark", s.seats)));
-  add("you", "you", "You", has(s, "risk") ? onFoot.at(4.4, 13.2) : onFoot.at(10.2, 10.9));
+  add("you", "you", "You", onFoot.at(YOURS.x, YOURS.y));
   if (has(s, "desk")) for (const [i, [x, y]] of [[10.05, 5.15], [11.8, 5.15], [8.4, 8.05], [11.9, 8.05]].entries()) add(`trader${i}`, "trader", "A trader", onFoot.at(x, y));
   if (s.homes) add("home", "home", "Someone at home", [-212, 402]);
   add("cat", "cat", "Ron the cat", onFoot.at(11.75, 13.25));
@@ -207,7 +219,7 @@ export const TANNOY: Line[] = [
   "The lift’s out of order. We’re in a one-storey building, so please report whoever put in a lift.",
   "Staff are reminded that “it was windy” isn’t a reason to be late. We of all people.",
   "There’s cake in the kitchen. There was cake in the kitchen.",
-  "Would the owner of a small red tractor please move it. It’s in the chief executive’s space.",
+  "Would the owner of a small red tractor please move it. It’s in Ruth’s space.",
   [(s) => has(s, "desk"), "Traders are reminded that the stationery cupboard isn’t for sale. Again."],
   [(s) => has(s, "desk"), "A phone’s been found on the trading floor. It says it’s up 4%."],
   [(s) => has(s, "office"), "Would whoever booked a deal for “a wheen of megawatts” please see Priya."],

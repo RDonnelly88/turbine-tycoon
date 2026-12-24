@@ -5,6 +5,7 @@ import { AWARDS, awardsOf } from "@/lib/kingsley/awards";
 import { linkTo, readChallenge, weekSeed } from "@/lib/kingsley/challenge";
 import { TANNOY, THOUGHTS, folk, thoughtOf } from "@/lib/kingsley/chatter";
 import { goalsOf } from "@/lib/kingsley/goals";
+import { INTROS, isMet } from "@/lib/kingsley/intros";
 import { DATED, JOBS, job, scoreOf, settle, taskFor } from "@/lib/kingsley/jobs";
 import { LESSONS, lessonAt, tipFor } from "@/lib/kingsley/lesson";
 import { headOf } from "@/lib/kingsley/map";
@@ -227,7 +228,7 @@ describe("the tutorial", () => {
       else if (spot === "build") {
         expect(tipFor(s, "build")).toContain("trading desk");
         s = buy(s, "desk");
-        expect(tipFor(s, "build")).toContain("Trade");
+        expect(tipFor(s, "build")).toBeUndefined();
       } else {
         expect(tipFor(s, "trade")).toContain("20 MW");
         s = deal(s, 20);
@@ -313,6 +314,27 @@ describe("the rules", () => {
     const warned = (ideas: Kingsley["ideas"]) => wait(farm(95, { ideas }), 60).filter((h) => h.what === "warned").map((h) => h.day);
     expect(warned([])).toEqual([]);
     expect(warned(["bands"])).toEqual([115, 146]);
+  });
+});
+
+describe("the introductions", () => {
+  const rich = (): Kingsley => ({ ...newKingsley(1), cash: 500, trust: 90, notices: [] });
+  it("come once each, from somebody, with everything that can be built", () => {
+    for (const what of ["farm", "desk", "office", "board", "plant", "battery", "homes"] as const) {
+      expect(isMet(what)).toBe(true);
+      const s = buy(rich(), what);
+      expect(s.notices, what).toEqual([`meet:${what}`]);
+      expect(buy({ ...s, notices: [] }, what).notices, what).toEqual([]);
+      for (const at of [s, { ...s, farms: 0 }, { ...s, loan: 30 }, { ...s, seats: ["desk" as const] }]) {
+        const lines = [...INTROS[what].says(at), INTROS[what].next(at).text];
+        for (const line of lines) expect(line, what).not.toMatch(/['"—]/);
+      }
+    }
+  });
+  it("go straight on to VaR with the risk team, and aren’t made for homes you started with", () => {
+    expect(buy(rich(), "risk").notices).toEqual(["var"]);
+    expect(buy({ ...rich(), homes: 3 }, "homes").notices).toEqual([]);
+    expect(buy({ ...rich(), know: 50 }, "forecast").notices).toEqual([]);
   });
 });
 

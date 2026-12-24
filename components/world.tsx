@@ -4,7 +4,7 @@ import type { Person as Name } from "@/lib/people";
 import { cn } from "@/lib/cn";
 import { random } from "@/lib/random";
 import type { Season } from "@/lib/kingsley/goals";
-import { FRAME, NEAR_SHEEP, onMap, sx, sy, type At } from "@/lib/kingsley/map";
+import { FRAME, NEAR_SHEEP, onMap, sx, sy, type At, SKYE, YOURS } from "@/lib/kingsley/map";
 
 /* Things are drawn from the back to the front, a tile at a time. */
 const pts = (...ps: [number, number, number?][]) => ps.map(([x, y, z]) => `${sx(x, y).toFixed(1)},${sy(x, y, z).toFixed(1)}`).join(" ");
@@ -139,6 +139,7 @@ const L: Record<string, Look> = {
   catriona: { shirt: "#c98a12", skin: SKIN.d, hair: "#6b2f1c", long: true },
   euan: { shirt: "#7fa650", skin: SKIN.a, hair: "#4a3323" },
   fiona: { shirt: "#d4527e", skin: SKIN.d, hair: "#231a17", long: true },
+  skye: { shirt: "#2f8f63", skin: SKIN.c, hair: "#7a3b1e" },
   mark: { shirt: "#ff7a36", skin: SKIN.a, hair: "#8a8178" },
   t1: { shirt: "#7ccf9b", skin: SKIN.b, hair: "#1d1614" },
   t2: { shirt: "#f4f1e4", skin: SKIN.d, hair: "#8a5a2c", long: true },
@@ -186,8 +187,17 @@ function floor(seats: readonly Seat[]): { key: number; id: string; art: ReactNod
   if (has("risk")) risk(put);
   if (has("board")) boardroom(put);
 
-  // You, until there's a risk team to sit with
-  if (!has("risk")) put("you", 18.1, <Person x={10.2} y={10.9} look={L.you} stand delay={-0.5} />);
+  // You, with a mug in the right colours
+  put("you", 21.2, <Person {...YOURS} look={L.you} delay={-0.5} />);
+  put("you-d", 22.1, (
+    <g>
+      <Desk x={10.8} y={10.2} w={2.3} />
+      <Screen x={11.85} y={10.55} z={1.02} />
+      <Paper x={11.2} y={10.45} h={0.08} />
+      <Box x={10.95} y={10.85} z={1.02} w={0.24} d={0.24} h={0.13} fill="#e3202c" />
+      <Box x={10.95} y={10.85} z={1.15} w={0.24} d={0.24} h={0.13} fill="#ffcb2e" />
+    </g>
+  ));
 
   // The way in, the water cooler and a spare plant
   put("cool", 21.5, (
@@ -250,7 +260,7 @@ function office(put: Put) {
 }
 
 function risk(put: Put) {
-  // A pair of desks, and yours
+  // A pair of desks
   put("rk-p1", 13.6, <Person x={3.1} y={10.35} look={L.morag} delay={-0.2} />);
   put("rk-p2", 15.1, <Person x={5.1} y={10.35} look={L.dev} delay={-1.1} />);
   put("rk-d", 16.2, (
@@ -264,7 +274,6 @@ function risk(put: Put) {
       <Mug x={5.6} y={12.2} />
     </g>
   ));
-  put("rk-you", 18.1, <Person x={4.4} y={13.2} look={L.you} back delay={-0.5} />);
 }
 
 function boardroom(put: Put) {
@@ -357,6 +366,7 @@ function Office({ seats }: { seats: readonly Seat[] }) {
       <Room x={7} y={4.4} w={6.6} d={4.5} fill="#f5a988" used={seats.includes("desk")} />
       <Room x={1.2} y={9.6} w={5.8} d={4.2} fill="#c4a6dc" used={seats.includes("risk")} />
       <Room x={0.6} y={5.3} w={4.6} d={3.9} fill="#a9cbea" used={seats.includes("office")} />
+      <Flat x={10.4} y={9.15} w={3.1} d={2.4} fill="#ffcb2e" opacity={0.55} />
       <Walls />
       {floor(seats).map((f) => (
         <g key={f.id}>{f.art}</g>
@@ -500,6 +510,7 @@ export const World = memo(function World({ farms, plant, plantOn, battery, homes
         .map((t, i) => (
           <Turbine key={t.x} {...t} s={0.86 + (i % 3) * 0.07} delay={-i * 1.3} spin={spin} />
         ))}
+      {farms > 0 && !bare && <Person {...SKYE} look={L.skye} stand hat="#e3202c" delay={-0.8} />}
       {!snow && THISTLES.slice(0, 7).map((t) => <Thistle key={t.x} {...t} />)}
       <Office seats={rooms} />
       {flock && FLOCK.map((t) => <Sheep key={t.x} {...t} />)}
@@ -525,6 +536,6 @@ export const World = memo(function World({ farms, plant, plantOn, battery, homes
 /** Someone's face, for beside what they're saying. */
 export const Portrait = ({ who, className }: { who: Name; className?: string }) => (
   <svg viewBox="-13 -44 26 26" aria-hidden className={cn("shrink-0 rounded-full bg-soft", className)}>
-    <Person x={0} y={0} look={L[who]} stand={who === "mark"} hat={who === "mark" ? "#ffcb2e" : undefined} />
+    <Person x={0} y={0} look={L[who]} stand={who === "mark" || who === "skye"} hat={who === "mark" ? "#ffcb2e" : who === "skye" ? "#e3202c" : undefined} />
   </svg>
 );

@@ -81,6 +81,7 @@ export function Hello({ s, onClose, onShow }: { s: Kingsley; onClose: () => void
       )}
       <Speaker who="ruth" className="mb-4" />
       <div className="flex flex-col gap-3 text-[17px]">
+        <p>“I’m Ruth. I own the place, and from today you run it. Everyone here works for you, apart from Ron the cat, who works for nobody.”</p>
         {hello.map((h) => (
           <p key={h}>{h}</p>
         ))}

@@ -463,7 +463,7 @@ export const WHY: Step = {
               options: [
                 { text: "Mostly gas. Energy is over half of a home’s bill, and gas still sets the price of power a lot of the time.", marks: { judgement: 2 }, reply: "True, short, and she can back it up. “A lot of the time” is as far as the evidence goes." },
                 { text: "Green levies. Take those off the bill and most of the problem would go away.", marks: { judgement: 0 }, reply: "They’re about £4 in every £100, and they were cut by more than half in April 2026." },
-                { text: "Suppliers’ profits. They’ve been cashing in ever since prices first went up.", marks: { judgement: 0 }, reply: "About £2.50 in every £100, and it’s capped. She runs a power company, so she’d better have this one right." },
+                { text: "Suppliers’ profits. They’ve been cashing in ever since prices first went up.", marks: { judgement: 0 }, reply: "About £2.50 in every £100, and it’s capped. She owns a power company, so she’d better have this one right." },
               ],
             },
             {
