@@ -7,6 +7,7 @@ import type { Option, Task } from "@/lib/tasks";
 import { money, num, price } from "@/lib/units";
 import { CRISIS } from "@/lib/kingsley/crisis";
 import { RIVALRY, rivalNews } from "@/lib/kingsley/rival";
+import { SILLY } from "@/lib/kingsley/silly";
 import { FARM_MW, HOMES_MW, TARIFF, apply, has, homesAhead, remember, tell, today, windAhead, type Kingsley, type Seat } from "@/lib/kingsley/company";
 import { startOf } from "@/lib/kingsley/starts";
 import { FREEZE, hoursLeft, year } from "@/lib/kingsley/year";
@@ -219,7 +220,7 @@ export const JOBS: Job[] = [
 ];
 
 /** The ones that come up on their own day, whatever else is going on. */
-export const DATED = [...CRISIS, ...RIVALRY];
+export const DATED = [...CRISIS, ...RIVALRY, ...SILLY];
 const ALL = new Map([...JOBS, ...DATED].map((j) => [j.id, j]));
 export const job = (id: string) => ALL.get(id);
 export const taskFor = (s: Kingsley, id: string) => job(id)?.task(s.facts[id] ?? []);

@@ -3,8 +3,10 @@
 import { Rich, Sheet } from "@/components/rich";
 import { Skills, Speaker, inMillions } from "@/components/parts";
 import { Share } from "@/components/share";
+import { Trophy } from "lucide-react";
 import { Bar, Go, Quiet } from "@/components/ui";
 import { useStored } from "@/hooks/use-stored";
+import { awardsOf } from "@/lib/kingsley/awards";
 import { FACILITY, LINES, LINE_KEYS, VAR_LIMIT, covered, draw, endingOf, good, has, isLast, marginFor, monthName, open, profitOf, value, varNow, type Kingsley, type Month } from "@/lib/kingsley/company";
 import { linkTo } from "@/lib/kingsley/challenge";
 import { record } from "@/lib/kingsley/jobs";
@@ -182,9 +184,10 @@ function Rivals({ s }: { s: Kingsley }) {
 
 /** What to tell people about it. */
 function boast(s: Kingsley) {
-  if (s.over !== "done") return `I ran a made-up power company in Spark Spread and ${s.over === "sold" ? "it went bust" : "got sacked"} on ${dateOf(s.day)}. Same weather, same prices: can you get it through the winter?`;
+  const [award] = awardsOf(s);
+  if (s.over !== "done") return `I ran a made-up power company in Spark Spread and ${s.over === "sold" ? "it went bust" : "got sacked"} on ${dateOf(s.day)}. They gave me an award for it: “${award.name}”. Same weather, same prices: can you get it through the winter?`;
   const { homes } = good(s);
-  return `My made-up power company in Spark Spread is worth £${Math.round(value(s))}m${homes >= 1000 ? `, and its wind farms could power ${thousands(homes)} homes` : ""}. Same weather, same prices: can you beat that?`;
+  return `My made-up power company in Spark Spread is worth £${Math.round(value(s))}m${homes >= 1000 ? `, and its wind farms could power ${thousands(homes)} homes` : ""}. I also won “${award.name}”. Same weather, same prices: can you beat that?`;
 }
 
 /** How it compares with the score they were sent, or else with the company down the road. */
@@ -219,6 +222,22 @@ export function EndSheet({ s, kept, onAgain, onBack, onNote, onClose }: { s: Kin
           </div>
         ))}
       </dl>
+      <section className="mt-5">
+        <h3 className="display text-xl">The office awards</h3>
+        <ul className="mt-2 flex flex-col gap-2">
+          {awardsOf(s).map((a) => (
+            <li key={a.name} className="flex gap-3 rounded-xl bg-soft px-4 py-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sun text-ink">
+                <Trophy className="size-5" aria-hidden />
+              </span>
+              <p>
+                <strong className="display block text-lg">{a.name}</strong>
+                {a.why}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
       <Good s={s} />
       {count > 0 && (
         <div className="mt-5">

@@ -12,7 +12,8 @@ function heard(was: Kingsley, now: Kingsley): Noise | null {
   if (things(now) > things(was)) return "built";
   if (now.sold !== was.sold) return "deal";
   if (now.goal > was.goal || now.months.length > was.months.length) return "chime";
-  return now.live.some((l) => !was.live.some((w) => w.id === l.id)) ? "job" : null;
+  if (now.live.some((l) => !was.live.some((w) => w.id === l.id))) return "job";
+  return now.said && now.said.day !== was.said?.day ? "tannoy" : null;
 }
 
 /** Makes the noises that go with the game, if they're wanted. `clock` is whether the days are going by. */

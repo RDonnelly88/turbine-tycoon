@@ -49,6 +49,7 @@ export function About() {
             <p>I’ve always loved games like Theme Hospital and RollerCoaster Tycoon, so I wanted to see if I could make a little one about the energy business.</p>
             <p>It’s a hobby project, made for myself with Claude Code. It started small and I kept adding to it, which is why there’s a glossary, a trading floor and a cat.</p>
             <p>Have a go, and let me know what you think.{CAN_SEND && " There’s a button for that at the bottom of the page."}</p>
+            <p className="display text-xl">Ross</p>
           </div>
           <h3 className="mt-6 text-lg font-bold">My other daft apps</h3>
           <ul className="mt-2 grid gap-2 sm:grid-cols-2">

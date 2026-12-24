@@ -11,7 +11,8 @@ export const onMap = (left: number, top: number): At => ({ x: (left / 20 + top /
 export const FRAME = { x: -290, y: -330, w: 580, h: 1010 };
 
 /** Just above someone's head, in the drawing. */
-const above = (x: number, y: number): [number, number] => [sx(x, y), sy(x, y, 2.1)];
+export type Spot = [left: number, top: number];
+const above = (x: number, y: number): Spot => [sx(x, y), sy(x, y, 2.1)];
 const HEADS: Record<Person, [number, number]> = {
   isla: above(3.1, 2.65),
   kris: above(8.3, 5.15),
@@ -29,6 +30,25 @@ const SITS: Partial<Record<Person, Seat>> = { kris: "desk", priya: "office", mor
 /** By the door, for anyone who hasn't got a desk yet */
 const DOOR: [number, number] = [0, 180];
 export const headOf = (who: Person, seats: readonly Seat[]) => (SITS[who] && !seats.includes(SITS[who]) ? DOOR : HEADS[who]);
+
+/** The middle of someone, from the place above their head or from where they're drawn. */
+export const onFoot = Object.assign(([left, top]: Spot): Spot => [left, top + 24], { at: (x: number, y: number): Spot => onFoot(above(x, y)) });
+
+/** Sheep that can be tapped. The far ones are off the side of a phone. */
+export const NEAR_SHEEP = [
+  { left: -122, top: -58 },
+  { left: -98, top: -70 },
+  { left: 152, top: -46 },
+  { left: -196, top: 505 },
+  { left: -520, top: 120, far: true },
+  { left: -486, top: 140, far: true },
+  { left: -545, top: 150, far: true },
+  { left: 470, top: 250, far: true },
+  { left: 505, top: 236, far: true },
+  { left: 640, top: 60, far: true },
+  { left: -760, top: 300, far: true },
+  { left: -730, top: 316, far: true },
+];
 
 /** Where each thing would go, for the plus sign on its plot. */
 export const PLOTS: Record<Seat | "plant" | "battery" | "homes", [number, number]> = {

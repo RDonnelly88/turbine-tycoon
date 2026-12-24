@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { best as bestPlan } from "@/lib/dispatch";
 import { IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, good, has, newKingsley, profitOf, readKingsley, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
+import { AWARDS, awardsOf } from "@/lib/kingsley/awards";
 import { linkTo, readChallenge, weekSeed } from "@/lib/kingsley/challenge";
+import { TANNOY, THOUGHTS, folk, thoughtOf } from "@/lib/kingsley/chatter";
 import { goalsOf } from "@/lib/kingsley/goals";
 import { DATED, JOBS, job, scoreOf, settle, taskFor } from "@/lib/kingsley/jobs";
 import { LESSONS, lessonAt, tipFor } from "@/lib/kingsley/lesson";
 import { headOf } from "@/lib/kingsley/map";
 import { rivalWorth } from "@/lib/kingsley/rival";
 import { nextDay } from "@/lib/kingsley/run";
+import { SILLY, sillyOnes } from "@/lib/kingsley/silly";
 import { STARTS, START_KEYS, startOf, type StartKey } from "@/lib/kingsley/starts";
 import { DAYS, FREEZE, year } from "@/lib/kingsley/year";
 import { marginal, type Answer } from "@/lib/marking";
@@ -240,6 +243,71 @@ describe("the tutorial", () => {
     expect(stuck(deal(buy(newKingsley(1), "desk"), 20))).toBe(0);
     // Games from before there was one
     expect(lessonAt({ ...newKingsley(1), lesson: undefined })).toBeNull();
+  });
+});
+
+describe("the people, the tannoy and the awards", () => {
+  const full: Kingsley = { ...newKingsley(1), farms: 4, plant: true, battery: true, homes: 5, seats: ["desk", "office", "risk", "board"] };
+  it("has something to say for everyone who’s there, and changes it when asked again", () => {
+    expect(folk(newKingsley(1)).map((f) => f.key)).not.toContain("kris");
+    const all = folk(full);
+    expect(new Set(all.map((f) => f.key)).size).toBe(all.length);
+    for (const who of Object.keys(THOUGHTS)) expect(all.map((f) => f.who), who).toContain(who);
+    for (const f of all) {
+      const said = [0, 1, 2, 3].map((n) => thoughtOf(full, f, n));
+      expect(new Set(said).size, f.key).toBeGreaterThanOrEqual(3);
+      expect(thoughtOf(full, f, 0)).toBe(said[0]);
+    }
+  });
+  it("puts what’s going on first", () => {
+    const windy = year(1).findIndex((d) => d.wind > 0.6);
+    const mark = folk(full).find((f) => f.who === "mark")!;
+    expect(thoughtOf({ ...full, day: windy, plantOn: false }, mark, 0)).toMatch(/kettle|spanner/);
+  });
+  it("is written to fit, with proper quotes", () => {
+    const lines = [...Object.values(THOUGHTS).flat(), ...TANNOY].map((l) => (typeof l === "string" ? l : l[1]));
+    expect(new Set(lines).size).toBe(lines.length);
+    for (const line of lines) {
+      expect(line).not.toMatch(/['"]/);
+      expect(line.length, line).toBeLessThanOrEqual(120);
+    }
+  });
+  it("uses the tannoy through the year, never twice for the same thing, and not in the freeze", () => {
+    const heard = new Map<number, string>();
+    const s = play(1, well, (now) => now.said && heard.set(now.said.day, now.said.text));
+    expect([...heard.values()][0]).toContain("Tap on anybody");
+    expect(heard.size).toBeGreaterThan(8);
+    expect(new Set(heard.values()).size).toBe(heard.size);
+    for (const day of heard.keys()) expect(day < FREEZE - 8 || day > FREEZE + 12).toBe(true);
+    expect(s.said?.had).toHaveLength(heard.size);
+  });
+  it("gives everyone an award, and every award to somebody", () => {
+    const base = play(1, well);
+    const some: Kingsley[] = [
+      base,
+      ...START_KEYS.map((start) => play(2, { ...well, start, buys: PLANS[start] })),
+      play(1, { buys: [] }),
+      { ...base, over: "sold" },
+      { ...base, over: "sacked" },
+      { ...base, ideas: [...IDEA_KEYS], trust: 95, traded: 30, pats: 12, missed: ["a", "b", "c", "d"], homes: 5, farms: 4 },
+      { ...base, trust: 30, cash: 0, farms: 0, rival: { farms: 9, homes: 9 } },
+    ];
+    for (const a of AWARDS) expect(some.some((s) => a.won(s)), a.name).toBe(true);
+    for (const s of some) {
+      const won = awardsOf(s);
+      expect(won.length).toBeGreaterThan(0);
+      expect(won.length).toBeLessThanOrEqual(3);
+      expect(JSON.stringify(won)).not.toMatch(/NaN|undefined|'/);
+    }
+    expect(awardsOf(play(1, { buys: [] })).map((a) => a.name)).toContain("Winged It");
+  });
+  it("gives each company the sheep and a few of the other odd days", () => {
+    for (const seed of SEEDS) {
+      const ones = sillyOnes(newKingsley(seed));
+      expect(ones).toContain("s-sheep");
+      expect(ones.length).toBeLessThan(SILLY.length);
+      expect(sillyOnes(newKingsley(seed))).toEqual(ones);
+    }
   });
 });
 

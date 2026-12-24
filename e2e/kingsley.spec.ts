@@ -269,3 +269,37 @@ test("a note can be sent, and isn’t lost if it doesn’t get there", async ({ 
   await expect(page.getByText("Sent. Thank you!")).toBeVisible();
   expect(notes).toEqual([{ text: "More sheep, please", page: "/about" }, { text: "More sheep, please", page: "/about" }]);
 });
+
+test("everyone can be tapped, the cat keeps count, and a sheep can be in the way", async ({ page }) => {
+  const s = grown(23);
+  await openAt(page, { ...s, live: [{ id: "s-sheep", due: null }] });
+  await page.getByRole("button", { name: "Pause" }).click();
+  const thought = page.getByRole("status");
+  await page.getByRole("button", { name: "Isla", exact: true }).click();
+  await expect(thought).toContainText("Isla");
+  const said = await thought.innerText();
+  await page.getByRole("button", { name: "Isla", exact: true }).click();
+  await expect(thought).not.toHaveText(said);
+  // On the screen, all of it
+  for (const name of ["Mark", "Wragg the cat"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(thought).toContainText(name);
+    const box = (await thought.locator("p").boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+  expect((await saved(page)).pats).toBe(1);
+  await page.clock.runFor(5000);
+  await expect(thought).toBeEmpty();
+  await page.getByRole("button", { name: "Sheep in the road" }).click();
+  await doTask(page, taskFor(s, "s-sheep")!);
+});
+
+test("the tannoy has its say, and the year ends with awards", async ({ page }) => {
+  await openAt(page, { ...grown(40), news: [{ day: 30, text: "Old news" }], said: { day: 38, text: "There’s cake in the kitchen.", had: [4] } });
+  await expect(page.getByText("There’s cake in the kitchen.")).toBeVisible();
+  await expect(page.getByText("Old news")).toBeHidden();
+  await openAt(page, { ...grown(320), over: "done", notices: ["end"], pats: 12 });
+  await expect(page.getByRole("heading", { name: "The office awards" })).toBeVisible();
+  await expect(page.getByText("Friend to All Animals")).toBeVisible();
+});

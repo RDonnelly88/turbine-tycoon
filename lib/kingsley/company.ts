@@ -111,6 +111,10 @@ export type Kingsley = {
   beat?: number;
   /** Everything the wind farms have made, in MWh */
   blown?: number;
+  /** The last thing said over the tannoy, and which ones have been */
+  said?: { day: number; text: string; had: number[] };
+  /** How many times the cat and the sheep have been patted */
+  pats?: number;
   /** What the other company's been allowed to have */
   rival?: { farms: number; homes: number };
 };

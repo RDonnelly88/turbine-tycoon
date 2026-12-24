@@ -43,6 +43,10 @@ export const NOISES = {
   chime: () => play([659, 880].map((from, i) => ({ at: i * 0.12, from, seconds: 0.35 }))),
   /** The freeze */
   cold: () => play([{ from: 330, to: 165, seconds: 1.4, type: "sine", peak: 0.12 }]),
+  /** The tannoy: bing, bong */
+  tannoy: () => play([{ from: 784, seconds: 0.45, type: "sine" }, { at: 0.35, from: 622, seconds: 0.7, type: "sine" }]),
+  baa: () => play([0, 0.09, 0.18, 0.27].map((at, i) => ({ at, from: 340 - i * 14, to: 300 - i * 14, seconds: 0.11, type: "sawtooth", peak: 0.035 }))),
+  miaow: () => play([{ from: 520, to: 840, seconds: 0.16, type: "sine" }, { at: 0.15, from: 840, to: 470, seconds: 0.34, type: "sine" }]),
   won: () => play([...[523, 659, 784].map((from, i) => ({ at: i * 0.1, from, seconds: 0.16 })), ...[1047, 1319, 1568].map((from) => ({ at: 0.32, from, seconds: 0.8, peak: 0.05 }))]),
   lost: () => play([392, 330, 262].map((from, i) => ({ at: i * 0.18, from, seconds: 0.35 }))),
 } as const;

@@ -4,7 +4,7 @@ import type { Person as Name } from "@/lib/people";
 import { cn } from "@/lib/cn";
 import { random } from "@/lib/random";
 import type { Season } from "@/lib/kingsley/goals";
-import { FRAME, onMap, sx, sy, type At } from "@/lib/kingsley/map";
+import { FRAME, NEAR_SHEEP, onMap, sx, sy, type At } from "@/lib/kingsley/map";
 
 /* Things are drawn from the back to the front, a tile at a time. */
 const pts = (...ps: [number, number, number?][]) => ps.map(([x, y, z]) => `${sx(x, y).toFixed(1)},${sy(x, y, z).toFixed(1)}`).join(" ");
@@ -150,6 +150,17 @@ const W = 14;
 const D = 14;
 const WALL = 3.1;
 
+/** The office cat, on the sofa, with one eye open. */
+const Wragg = ({ x, y, z = 0 }: At) => (
+  <g transform={`translate(${sx(x, y)} ${sy(x, y, z)})`}>
+    <path d="M9 -2Q17 -2 15 -9" stroke="#2f3a40" strokeWidth="3" fill="none" strokeLinecap="round" />
+    <ellipse cx="2" cy="-5" rx="10" ry="6" fill="#3d4a51" />
+    <path d="M-13 -9L-12.500 -17L-8.500 -13.500H-5.500L-1.500 -17L-1 -9Q-1 -4 -7 -4Q-13 -4 -13 -9Z" fill="#3d4a51" />
+    <path d="M-9 -4.500Q-7 -7.500 -5 -4.500Z" fill="#ffffff" />
+    <path d="M-10 -10v1.600M-5.200 -9.300h2" stroke="#ffcb2e" strokeWidth="1.800" strokeLinecap="round" />
+  </g>
+);
+
 /** Everything on the office floor, with how far forward it stands. */
 function floor(seats: readonly Seat[]): { key: number; id: string; art: ReactNode }[] {
   const out: { key: number; id: string; art: ReactNode }[] = [];
@@ -188,6 +199,7 @@ function floor(seats: readonly Seat[]): { key: number; id: string; art: ReactNod
     <g>
       <Box x={10.6} y={12.4} w={2} d={0.35} h={1} fill="#ff7a52" />
       <Box x={10.6} y={12.75} w={2} d={0.8} h={0.5} fill="#ff8f6b" />
+      <Wragg x={11.65} y={13.15} z={0.5} />
     </g>
   ));
   return out.sort((a, b) => a.key - b.key);
@@ -420,7 +432,9 @@ const TREES = [onMap(-278, -60), onMap(-262, -40), onMap(-70, -190), onMap(102, 
 /** Out past the edges of the frame, for wide screens. */
 const scatter = random(11);
 const FAR = Array.from({ length: 52 }, (_, i) => ({ ...onMap((i % 2 ? 1 : -1) * (350 + scatter() * 1150), -170 + scatter() * 830), s: 0.7 + (i % 4) * 0.12 })).sort((a, b) => a.x + a.y - b.x - b.y);
-const SHEEP = [onMap(-520, 120), onMap(-486, 140), onMap(-545, 150), onMap(470, 250), onMap(505, 236), onMap(640, 60), onMap(-760, 300), onMap(-730, 316)];
+const SHEEP = NEAR_SHEEP.map((n) => onMap(n.left, n.top));
+/** Forty of them, more or less, in the way */
+const FLOCK = [[17, 9.7], [17.9, 10.4], [18.5, 9.6], [19.3, 10.2], [20.2, 9.7], [20.8, 10.5], [21.7, 9.9]].map(([x, y]) => ({ x, y }));
 const Sheep = ({ x, y }: At) => (
   <g transform={`translate(${sx(x, y)} ${sy(x, y)})`}>
     <path d="M-5 -3V3M5 -3V3" stroke="#2b2b2b" strokeWidth="2" />
@@ -450,7 +464,7 @@ const FLAKES = Array.from({ length: 40 }, (_, i) => ({ x: ((i * 397) % 620) - 31
 export type Built = { farms: number; plant: boolean; plantOn: boolean; battery: boolean; homes: number; seats: readonly Seat[] };
 
 /** Kingsley from above: what's been built, who works there, and what the weather's up to. `wind` is still, light or strong. */
-export const World = memo(function World({ farms, plant, plantOn, battery, homes, seats, season, wind, bare, className }: Omit<Built, "seats"> & { seats: string; season: Season; wind: 0 | 1 | 2; /** Leaves the land to the left empty, for words to go on */ bare?: boolean; className?: string }) {
+export const World = memo(function World({ farms, plant, plantOn, battery, homes, seats, season, wind, flock, bare, className }: Omit<Built, "seats"> & { seats: string; season: Season; wind: 0 | 1 | 2; /** Sheep in the road */ flock?: boolean; /** Leaves the land to the left empty, for words to go on */ bare?: boolean; className?: string }) {
   const land = LAND[season];
   const snow = season === "freeze";
   const spin = ["26s", "8s", "3.6s"][wind];
@@ -480,6 +494,7 @@ export const World = memo(function World({ farms, plant, plantOn, battery, homes
         ))}
       {!snow && THISTLES.slice(0, 7).map((t) => <Thistle key={t.x} {...t} />)}
       <Office seats={rooms} />
+      {flock && FLOCK.map((t) => <Sheep key={t.x} {...t} />)}
       {VILLAGE.slice(0, homes).map((v, i) => (
         <g key={v.x}>
           <House x={v.x - 1.9} y={v.y} wall={i % 2 ? "#ffe9c9" : "#ffffff"} roof={["#e0623f", "#3f7f9a", "#c98a12"][i % 3]} />

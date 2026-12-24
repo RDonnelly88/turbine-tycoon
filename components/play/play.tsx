@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeftRight, ChartNoAxesColumn, FastForward, Hammer, Lightbulb, Menu, Pause, Play as PlayIcon, Plus, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeftRight, ChartNoAxesColumn, FastForward, Hammer, Lightbulb, Megaphone, Menu, Pause, Play as PlayIcon, Plus, Volume2, VolumeX } from "lucide-react";
 import { AccountsSheet, EndSheet, MonthSheet } from "@/components/play/accounts";
 import { BuildSheet, IdeasSheet } from "@/components/play/build-sheet";
 import { Coach } from "@/components/play/coach";
 import { JobSheet } from "@/components/play/job-sheet";
 import { Hello, NewCompany, Sent } from "@/components/play/new-company";
 import { SellAhead } from "@/components/play/sell-ahead";
+import { Thoughts } from "@/components/play/thoughts";
 import { TradeSheet } from "@/components/play/trade-sheet";
 import { CAN_SEND, Feedback } from "@/components/feedback";
 import { Sheet } from "@/components/rich";
@@ -26,6 +27,7 @@ import { FARM_PLOTS, PLOTS, headOf, pin } from "@/lib/kingsley/map";
 import { nextDay } from "@/lib/kingsley/run";
 import { startOf } from "@/lib/kingsley/starts";
 import { WINTER, dateOf, isFirst } from "@/lib/kingsley/year";
+import { NOISES } from "@/lib/sound";
 import { load, save } from "@/lib/store";
 import { BEST, KINGSLEY, KEPT, SENT, SOUND } from "@/lib/stores";
 import { money, pct } from "@/lib/units";
@@ -117,7 +119,7 @@ function Pins({ s, open }: { s: Kingsley; open: (o: Open) => void }) {
       {spots
         .filter((p) => blocked(s, p.what) === null && !(p.what === "homes" && s.homes > 0))
         .map((p) => (
-          <button key={p.what} type="button" aria-label={`Build ${p.name}`} onClick={() => open({ is: "build" })} style={pin(p.at)} className="absolute grid size-11 -translate-1/2 place-items-center">
+          <button key={p.what} type="button" aria-label={`Build ${p.name}`} onClick={() => open({ is: "build" })} style={pin(p.at)} className="absolute z-1 grid size-11 -translate-1/2 place-items-center">
             <span className="grid size-8 place-items-center rounded-full border-2 border-ink bg-white text-ink">
               <Plus className="size-5" strokeWidth={3} aria-hidden />
             </span>
@@ -147,6 +149,7 @@ function Pins({ s, open }: { s: Kingsley; open: (o: Open) => void }) {
 /** What the wind's making and earning today, and beside it the price of the winter. */
 function Ticker({ s, spot }: { s: Kingsley; spot?: Spot }) {
   const now = today(s);
+  const said = s.said && s.said.day > (s.news[0]?.day ?? 0) ? s.said.text : null;
   const cell = (name: string, is: string) => (
     <div key={name}>
       <dt className="text-[12px] leading-tight whitespace-nowrap text-white/80">{name}</dt>
@@ -166,7 +169,14 @@ function Ticker({ s, spot }: { s: Kingsley; spot?: Spot }) {
         </dl>
       </div>
       <p aria-live="polite" className="mt-1 px-1.5">
-        {s.news[0]?.text}
+        {said ? (
+          <>
+            <Megaphone className="mr-1.5 inline size-4.5 text-sun" role="img" aria-label="Over the tannoy:" />
+            {said}
+          </>
+        ) : (
+          s.news[0]?.text
+        )}
       </p>
     </div>
   );
@@ -276,6 +286,11 @@ export function Play() {
     const latest = load(KINGSLEY);
     if (latest) set({ ...latest, notices: latest.notices.slice(1) });
   };
+  const pat = (which: "cat" | "sheep") => {
+    const latest = load(KINGSLEY);
+    if (latest) set({ ...latest, pats: (latest.pats ?? 0) + 1 });
+    if (sound) NOISES[which === "cat" ? "miaow" : "baa"]();
+  };
   const teach = (step: number | null) => {
     const latest = load(KINGSLEY);
     if (latest) set({ ...latest, lesson: step });
@@ -295,10 +310,6 @@ export function Play() {
   const ideas = IDEA_KEYS.filter((k) => blocked(s, k) === null).length;
   return (
     <main className="relative flex h-dvh flex-col overflow-hidden bg-[#6db795]">
-      <div className="absolute inset-0 top-28 bottom-24" style={{ containerType: "size" }}>
-        <World farms={s.farms} plant={s.plant} plantOn={s.plantOn} battery={s.battery} homes={s.homes} seats={s.seats.join(" ")} season={seasonOf(s.day)} wind={wind} className="absolute inset-0 size-full overflow-visible" />
-        {pins && <Pins s={s} open={setOpen} />}
-      </div>
       <Top s={s} speed={lesson ? 0 : speed} setSpeed={setSpeed} open={setOpen} spot={spot} />
       <div className="z-10 mx-auto mt-auto w-full max-w-[760px] px-2 pb-2">
         {lesson && !lesson.demo && !notice && at !== null && <Coach s={s} at={at} onNext={onNext} onSkip={() => teach(null)} />}
@@ -312,6 +323,12 @@ export function Play() {
             </button>
           ))}
         </nav>
+      </div>
+      {/* It's behind everything else, but it comes last for anyone on a keyboard */}
+      <div className="absolute inset-0 top-28 bottom-24" style={{ containerType: "size" }}>
+        <World farms={s.farms} plant={s.plant} plantOn={s.plantOn} battery={s.battery} homes={s.homes} seats={s.seats.join(" ")} season={seasonOf(s.day)} wind={wind} flock={s.live.some((l) => l.id === "s-sheep")} className="absolute inset-0 size-full overflow-visible" />
+        {pins && <Pins s={s} open={setOpen} />}
+        {pins && <Thoughts s={s} onPat={pat} />}
       </div>
 
       {open?.is === "job" && <JobSheet key={open.id} id={open.id} {...sheet} />}
