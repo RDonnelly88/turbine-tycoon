@@ -55,6 +55,13 @@ test("the glossary finds a word by name first", async ({ page }) => {
   await expect(page.locator("dt").filter({ hasText: /^Value at Risk$/ })).toHaveCount(0);
 });
 
+test("About says why it was made, and has the other apps", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("Why I made this");
+  for (const [name, host] of [["Stramash", "playstramash"], ["Partick Quizzle", "partickquizzle"], ["Golf Weather Watcher", "golf-weather-watcher"], ["The Dugout", "the-dugout-fives"]])
+    await expect(page.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute("href", `https://${host}.vercel.app`);
+});
+
 for (const path of ["/", "/play", "/practice", "/floor", "/drills", "/terms", "/about", "/nowhere"])
   test(`${path} never scrolls sideways`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });

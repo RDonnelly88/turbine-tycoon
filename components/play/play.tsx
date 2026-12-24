@@ -177,7 +177,7 @@ function MenuSheet({ onShow, onNew, onNote, onClose }: { onShow?: () => void; on
   const links = [
     { href: "/practice", name: "Practise one job at a time" },
     { href: "/terms", name: "Glossary" },
-    { href: "/about", name: "How it works, and what’s real" },
+    { href: "/about", name: "About, and what’s real" },
     { href: "/", name: "Front page" },
   ];
   return (

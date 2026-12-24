@@ -19,7 +19,7 @@ ahead of Morton down the road.
 - **Drills.** Ten questions at a time, words and sums. The words you know least come first.
 - **Glossary.** What each word means, and why it matters.
 
-`/about` says which parts are real. There's no account: progress stays in the player's browser.
+`/about` says why it was made and which parts are real. There's no account: progress stays in the player's browser.
 
 On Vercel, visits are counted with Web Analytics, which uses no cookies. "Tell me what you think"
 posts to `app/api/feedback`, which keeps each note as a text file in a private Blob store. It needs

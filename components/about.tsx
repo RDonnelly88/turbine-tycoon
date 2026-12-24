@@ -1,5 +1,13 @@
+import { CAN_SEND } from "@/components/feedback";
 import { Rich } from "@/components/rich";
 import { Card, MAIN, PageHead } from "@/components/ui";
+
+const OTHERS = [
+  { name: "Stramash", href: "https://playstramash.vercel.app", what: "Five Scottish football games a day." },
+  { name: "Partick Quizzle", href: "https://partickquizzle.vercel.app", what: "A daily quiz about Partick Thistle." },
+  { name: "Golf Weather Watcher", href: "https://golf-weather-watcher.vercel.app", what: "Pick a course and a tee time, and it scores the weather out of a hundred." },
+  { name: "The Dugout", href: "https://the-dugout-fives.vercel.app", what: "Fair teams, results and a league table for your five-a-sides." },
+];
 
 const SEATS = [
   { name: "The market", does: "Watches prices and news, and tells everyone else why they moved." },
@@ -32,8 +40,27 @@ const REAL = [
 export function About() {
   return (
     <main className={MAIN}>
-      <PageHead title="How it works" help="Who does what at a power company, what a year there’s like, and which parts of this game are real." />
+      <PageHead title="About" help="Why I made this, who does what at a power company, and which parts of the game are real." />
       <div className="flex flex-col gap-4">
+        <Card>
+          <h2 className="display text-2xl">Why I made this</h2>
+          <div className="mt-2 flex max-w-[66ch] flex-col gap-3">
+            <p>I’ve always loved little tycoon games, so I wanted to see if I could make one about the energy business.</p>
+            <p>It’s a hobby project, made for myself with Claude Code. It started small and I kept adding to it, which is why there’s a glossary, a trading floor and a cat.</p>
+            <p>Have a go, and let me know what you think.{CAN_SEND && " There’s a button for that at the bottom of the page."}</p>
+          </div>
+          <h3 className="mt-6 text-lg font-bold">My other daft apps</h3>
+          <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+            {OTHERS.map((o) => (
+              <li key={o.href}>
+                <a href={o.href} target="_blank" rel="noopener" className="block h-full rounded-xl bg-soft px-4 py-3">
+                  <span className="font-bold underline underline-offset-2">{o.name}</span>
+                  <span className="mt-0.5 block">{o.what}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Card>
         <Card>
           <h2 className="display text-2xl">Who does what</h2>
           <ol className="mt-3 grid gap-2">

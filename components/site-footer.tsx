@@ -15,7 +15,7 @@ export function SiteFooter() {
       <p>Kingsley Power, its people and its prices are made up.</p>
       <p className="flex flex-wrap gap-x-5">
         <Link href="/about" className={LINK}>
-          What&rsquo;s real and what isn&rsquo;t
+          About, and my other apps
         </Link>
         {CAN_SEND && (
           <button type="button" onClick={() => setOpen(true)} className={LINK}>

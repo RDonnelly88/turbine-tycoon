@@ -20,7 +20,7 @@ const PARTS = [
   { href: "/floor", title: "The trading floor", text: "Hedge a wind farm, lock in a gas plant’s margin or run your own book. The market’s different every time." },
   { href: "/drills", title: "Drills", text: "Ten quick questions: words, sums, and who’s long or short. New numbers each round, with the working." },
   { href: "/terms", title: "Glossary", text: `${TERMS.length} words, each with what it means and why it matters.` },
-  { href: "/about", title: "How it works", text: "A year at a power company, and which parts of this are real." },
+  { href: "/about", title: "About", text: "Why I made this, my other daft apps, and which parts of the game are real." },
 ];
 
 const EVERYTHING = { farms: 3, plant: true, plantOn: true, battery: true, homes: 4, seats: SEAT_KEYS, day: 100 };
