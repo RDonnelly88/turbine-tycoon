@@ -9,7 +9,7 @@ export const PEOPLE = {
   euan: { name: "Euan Baxter", role: "Group Treasury" },
   fiona: { name: "Fiona McQuade", role: "Group Finance" },
   catriona: { name: "Catriona Muir", role: "Chief Financial Officer. Chairs the executive risk committee" },
-  alasdair: { name: "Alasdair Rough", role: "Non-executive director. Chairs the board’s risk committee" },
+  alasdair: { name: "Alasdair Erskine", role: "Non-executive director. Chairs the board’s risk committee" },
   ruth: { name: "Ruth Lambie", role: "Chief executive" },
 } as const;
 export type Person = keyof typeof PEOPLE;
