@@ -1,4 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export const MAIN = "mx-auto w-full max-w-[760px] px-4 pt-6 pb-14";
@@ -18,9 +20,17 @@ export function Card({ children, className }: { children: ReactNode; className?:
   return <div className={cn("rounded-2xl bg-card p-4 text-text sm:p-6", className)}>{children}</div>;
 }
 
-export function PageHead({ title, help }: { title: string; help: ReactNode }) {
+export const UP = "-ml-1 inline-flex min-h-11 items-center gap-0.5 font-semibold underline underline-offset-3";
+
+export function PageHead({ title, help, inLearn }: { title: string; help: ReactNode; /** It's one of the pages found through Learn */ inLearn?: boolean }) {
   return (
-    <header className="mb-5">
+    <header className={cn("mb-5", inLearn && "-mt-3")}>
+      {inLearn && (
+        <Link href="/learn" className={UP}>
+          <ChevronLeft className="size-5" aria-hidden />
+          Learn the ropes
+        </Link>
+      )}
       <h1 className="display text-4xl text-balance sm:text-5xl">{title}</h1>
       <p className="mt-2 max-w-[60ch] text-[17px]">{help}</p>
     </header>

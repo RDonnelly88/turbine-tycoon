@@ -50,7 +50,8 @@ test("the menu leads back to the map, and it can all be started again", async ({
   await openStep(page, "market");
   await openDay(page, step("market").days[0]);
   await next(page);
-  await page.getByRole("navigation").getByRole("link", { name: "Practice" }).first().click();
+  await page.getByRole("navigation").getByRole("link", { name: "Learn" }).click();
+  await page.getByRole("link", { name: /^Practice/ }).click();
   await expect(page.getByRole("heading", { name: "Practice", level: 1 })).toBeVisible();
   await expect(page.getByText("0 of 3 days done")).toBeVisible();
   await page.getByRole("button", { name: "Start practice again" }).click();

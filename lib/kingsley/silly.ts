@@ -44,7 +44,7 @@ const WRITTEN: Silly[] = [
     who: "ruth",
     label: "There’s a van outside",
     title: "There’s a van outside",
-    body: [`“**${RIVAL_IN_FULL}** have parked a van across the road. It’s got **SWITCH TO GREEN-POWER MORTON** on the side in letters a yard high, and it’s facing my window.`, "I’d like it dealt with. I’d also like not to be in the paper.”"],
+    body: [`“**${RIVAL_IN_FULL}** have parked a van across the road. It’s got **SWITCH TO GREENWATT MORTON** on the side in letters a yard high, and it’s facing my window.`, "I’d like it dealt with. I’d also like not to be in the paper.”"],
     options: [
       { text: "“Let its tyres down. I’ll keep a lookout.”", marks: { judgement: 0, people: 0 }, effect: { trust: -5 }, reply: "It had a camera on it. You’re in the paper. You’re quite recognisable." },
       { text: "“Park two of ours in front of it.”", marks: { judgement: 1, people: 1 }, effect: { profit: -0.1 }, reply: `${RIVAL} brought a third. By Friday there were nine vans, and nobody in the street could get out.` },

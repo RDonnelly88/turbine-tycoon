@@ -46,7 +46,7 @@ export function Terms() {
   const sections = words || cat !== ALL ? [{ key: "found", name: null, list: shown }] : CATEGORY_KEYS.map((key) => ({ key, name: CATEGORIES[key], list: shown.filter((t) => t.cat === key) }));
   return (
     <main className={MAIN}>
-      <PageHead title="Glossary" help={`${TERMS.length} words about power, from a turbine to your bill. What each one means, and why it matters.`} />
+      <PageHead inLearn title="Glossary" help={`${TERMS.length} words about power, from a turbine to your bill. What each one means, and why it matters.`} />
       <Card>
         <label htmlFor="find" className="sr-only">
           Find a word

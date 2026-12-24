@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Check, ChevronLeft, Lock, RotateCcw, ScrollText } from "lucide-react";
 import { Landscape } from "@/components/landscape";
@@ -10,7 +9,7 @@ import { Text } from "@/components/rich";
 import { Sources } from "@/components/sources";
 import { GameTask } from "@/components/tasks/game-task";
 import { TaskBody } from "@/components/tasks/task-body";
-import { Card, Go, MAIN, PageHead, Quiet } from "@/components/ui";
+import { Card, Go, MAIN, PageHead, UP, Quiet } from "@/components/ui";
 import { Portrait } from "@/components/world";
 import { useStored } from "@/hooks/use-stored";
 import { cn } from "@/lib/cn";
@@ -147,7 +146,7 @@ function Steps({ run, onReset }: { run: Run; onReset: () => void }) {
   const begun = run.done.length > 0 || run.read.length > 0 || Object.keys(run.answers).length > 0;
   return (
     <main className={MAIN}>
-      <PageHead title="Practice" help="Start with the question everyone’s asking. Then sit in six seats at one company, from the market to the boardroom, in any order you like. What you decide in one has a way of turning up in another." />
+      <PageHead inLearn title="Practice" help="Start with the question everyone’s asking. Then sit in six seats at one company, from the market to the boardroom, in any order you like. What you decide in one has a way of turning up in another." />
       <div className="flex flex-col gap-4">
         {!next && (
           <Card>
@@ -177,13 +176,6 @@ function Steps({ run, onReset }: { run: Run; onReset: () => void }) {
             );
           })}
         </ol>
-        <Link href="/floor" className={cn(ROW, "bg-card px-4 py-3.5 text-text hover:brightness-95 dark:hover:brightness-110")}>
-          <span className="flex-1">
-            <span className="display block text-2xl">The trading floor</span>
-            <span className="block text-[15px] text-muted">Three trading games, with a new market every time.</span>
-          </span>
-          <ArrowRight className="size-5" aria-hidden />
-        </Link>
         {begun && <Reset onReset={onReset} />}
       </div>
     </main>
@@ -191,7 +183,7 @@ function Steps({ run, onReset }: { run: Run; onReset: () => void }) {
 }
 
 const Up = ({ to, children }: { to: string; children: string }) => (
-  <button type="button" onClick={() => goTo(to)} className="-ml-1 inline-flex min-h-11 items-center gap-0.5 font-semibold underline underline-offset-3">
+  <button type="button" onClick={() => goTo(to)} className={UP}>
     <ChevronLeft className="size-5" aria-hidden />
     {children}
   </button>

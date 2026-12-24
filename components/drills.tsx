@@ -120,7 +120,7 @@ export function Drills() {
   if (!q)
     return (
       <main className={MAIN}>
-        <PageHead title="Drills" help="Ten questions at a time. New numbers every round, and the words you know least come up first." />
+        <PageHead inLearn title="Drills" help="Ten questions at a time. New numbers every round, and the words you know least come up first." />
         <Card className="flex flex-col gap-5">
           {questions.length > 0 && (
             <p className="display text-3xl">

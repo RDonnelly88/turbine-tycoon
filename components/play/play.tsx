@@ -185,10 +185,9 @@ function Ticker({ s, spot }: { s: Kingsley; spot?: Spot }) {
 function MenuSheet({ onShow, onNew, onNote, onClose }: { onShow?: () => void; onNew: () => void; onNote?: () => void; onClose: () => void }) {
   const { value: sound, set: setSound } = useStored(SOUND);
   const links = [
-    { href: "/practice", name: "Practise one job at a time" },
-    { href: "/terms", name: "Glossary" },
-    { href: "/about", name: "About, and what’s real" },
-    { href: "/", name: "Front page" },
+    { href: "/learn", name: "Learn the ropes" },
+    { href: "/about", name: "About" },
+    { href: "/", name: "Home" },
   ];
   return (
     <Sheet title="Menu" onClose={onClose}>

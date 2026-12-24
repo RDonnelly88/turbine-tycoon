@@ -14,8 +14,8 @@ export const step = (key: string) => STEPS.find((s) => s.key === key)!;
 /** Opens a step from the map, and one of its days. */
 export async function openStep(page: Page, key: string) {
   // From another page, as loading the steps again keeps your place in it
-  await page.goto("/about");
-  await page.getByRole("navigation").getByRole("link", { name: "Practice" }).first().click();
+  await page.goto("/learn");
+  await page.getByRole("link", { name: /^Practice/ }).click();
   await page.getByRole("button", { name: new RegExp(step(key).title.replace("?", "\\?")) }).click();
   await expect(page.getByRole("heading", { name: step(key).title, level: 1 })).toBeVisible();
 }

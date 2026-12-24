@@ -65,7 +65,7 @@ const SHORT: { figure: string; of: string; answer: string[]; sources: Source[]; 
 export function Why() {
   return (
     <main className={MAIN}>
-      <PageHead title={WHY.title} help="Five short answers, and where the figures come from. Or work them out for yourself: there’s a puzzle behind each one." />
+      <PageHead inLearn title={WHY.title} help="Five short answers, and where the figures come from. Or work them out for yourself: there’s a puzzle behind each one." />
       <div className="flex flex-col gap-4">
         {SHORT.map((s, i) => (
           <Card key={s.figure}>

@@ -55,6 +55,28 @@ test("the glossary finds a word by name first", async ({ page }) => {
   await expect(page.locator("dt").filter({ hasText: /^Value at Risk$/ })).toHaveCount(0);
 });
 
+test("everything to learn from is one tap from Learn, with a way back", async ({ page }) => {
+  await page.goto("/");
+  const menu = page.getByRole("navigation", { name: "Pages" });
+  await expect(menu.getByRole("link")).toHaveText(["Play", "Learn", "About"]);
+  await page.getByRole("main").getByRole("link", { name: /^Learn the ropes/ }).click();
+  for (const name of ["Why’s power so expensive?", "Practice", "Drills", "The trading floor", "Glossary"]) {
+    await expect(page.getByRole("heading", { name: "Learn the ropes", level: 1 })).toBeVisible();
+    await page.getByRole("main").getByRole("link", { name: new RegExp(`^${name.replace("?", "\\?")}`) }).click();
+    await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Learn" })).toHaveAttribute("aria-current", "true");
+    await page.getByRole("link", { name: "Learn the ropes" }).click();
+  }
+});
+
+test("the menu’s on one line on a small phone, and the colours can be changed", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  expect((await page.getByRole("banner").boundingBox())!.height).toBeLessThanOrEqual(60);
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+  await expect(page.getByRole("button", { name: "Switch to light mode" })).toBeVisible();
+});
+
 test("About says why it was made, and has the other apps", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("Why I made this");
@@ -62,7 +84,7 @@ test("About says why it was made, and has the other apps", async ({ page }) => {
     await expect(page.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute("href", `https://${host}.vercel.app`);
 });
 
-for (const path of ["/", "/play", "/practice", "/floor", "/drills", "/terms", "/about", "/nowhere"])
+for (const path of ["/", "/play", "/learn", "/why", "/practice", "/floor", "/drills", "/terms", "/about", "/nowhere"])
   test(`${path} never scrolls sideways`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(path);

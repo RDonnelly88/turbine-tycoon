@@ -12,7 +12,7 @@ for (const theme of ["light", "dark"] as const)
     }
 
     test("pages", async ({ page }, { project }) => {
-      for (const path of ["", "play", "practice", "floor", "drills", "terms", "about"]) {
+      for (const path of ["", "play", "learn", "why", "practice", "floor", "drills", "terms", "about"]) {
         await page.goto(`/${path}`);
         await snap(page, path || "home", project.name);
       }

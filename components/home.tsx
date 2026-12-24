@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { GO } from "@/components/ui";
-import { World } from "@/components/world";
+import { Landscape } from "@/components/landscape";
+import { Portrait, World } from "@/components/world";
 import { useStored } from "@/hooks/use-stored";
 import { SEAT_KEYS } from "@/lib/kingsley/company";
 import { seasonOf } from "@/lib/kingsley/goals";
@@ -12,16 +13,11 @@ import { startOf } from "@/lib/kingsley/starts";
 import { dateOf } from "@/lib/kingsley/year";
 import { save } from "@/lib/store";
 import { KINGSLEY, SENT } from "@/lib/stores";
-import { TERMS } from "@/lib/terms";
 
-const PARTS = [
-  { href: "/why", title: "Why’s power so expensive?", text: "What’s in your bill, how much wind takes off it, and why some of that wind goes to waste. Five puzzles, with today’s figures." },
-  { href: "/practice", title: "Practice", text: "Try any job at a power company, from the market to the gas plant to the boardroom. Start wherever you like." },
-  { href: "/floor", title: "The trading floor", text: "Hedge a wind farm, lock in a gas plant’s margin or run your own book. The market’s different every time." },
-  { href: "/drills", title: "Drills", text: "Ten quick questions: words, sums, and who’s long or short. New numbers each round, with the working." },
-  { href: "/terms", title: "Glossary", text: `${TERMS.length} words, each with what it means and why it matters.` },
-  { href: "/about", title: "About", text: "Why I made this, my other daft apps, and which parts of the game are real." },
-];
+const CARD = "group block overflow-hidden rounded-2xl bg-card text-text";
+const TITLE = "display flex items-center gap-2 text-2xl";
+const ARROW = "size-5 shrink-0 transition-transform group-hover:translate-x-1";
+const FACES = ["isla", "mark", "kris", "morag"] as const;
 
 const EVERYTHING = { farms: 3, plant: true, plantOn: true, battery: true, homes: 4, seats: SEAT_KEYS, day: 100 };
 
@@ -42,22 +38,48 @@ export function Home() {
             <Link href="/play" className={GO}>
               {on ? `Carry on from ${dateOf(mine.day)}` : "Play"} <ArrowRight className="size-5" aria-hidden />
             </Link>
-            <Link href="/play" onClick={() => save(SENT, { seed: weekSeed(), start: "winter" })} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-3">
-              Only got five minutes?
-            </Link>
+            {!on && (
+              <Link href="/play" onClick={() => save(SENT, { seed: weekSeed(), start: "winter" })} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-3">
+                Only got five minutes?
+              </Link>
+            )}
           </p>
         </div>
       </section>
-      <section aria-label="More to do" className="mx-auto grid max-w-[1080px] gap-x-10 px-4 pt-3 pb-10 sm:grid-cols-2">
-        {PARTS.map((p) => (
-          <Link key={p.href} href={p.href} className="group border-t border-white/25 py-5 first:border-0 sm:nth-2:border-0">
-            <h2 className="display flex items-center gap-2 text-2xl">
-              {p.title} <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden />
-            </h2>
-            <p className="mt-1 max-w-[52ch]">{p.text}</p>
+      <div className="mx-auto max-w-[1080px] px-4 pt-6 pb-10 sm:pt-10">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
+          <Link href="/why" className={CARD}>
+            <Landscape weather="windy" className="h-28 w-full sm:h-36" />
+            <span className="block p-4 sm:p-6">
+              <span className={TITLE}>
+                Why’s power so expensive? <ArrowRight className={ARROW} aria-hidden />
+              </span>
+              <span className="mt-1 block text-[17px]">What’s in your bill, and how much the wind takes off it. Five short answers.</span>
+            </span>
           </Link>
-        ))}
-      </section>
+          <Link href="/learn" className={CARD}>
+            <span className="flex h-28 items-end justify-center gap-2 overflow-hidden bg-[#86d2dc] sm:h-36 sm:gap-4">
+              {FACES.map((who) => (
+                <Portrait key={who} who={who} className="size-20 translate-y-3 rounded-none bg-transparent sm:size-26 sm:translate-y-4" />
+              ))}
+            </span>
+            <span className="block p-4 sm:p-6">
+              <span className={TITLE}>
+                Learn the ropes <ArrowRight className={ARROW} aria-hidden />
+              </span>
+              <span className="mt-1 block text-[17px]">Try the jobs, trade a bit, take a quick quiz, or look up a word.</span>
+            </span>
+          </Link>
+        </div>
+        <section className="mt-10 max-w-[62ch] sm:mt-14">
+          <h2 className="display text-2xl">Why I made this</h2>
+          <p className="mt-2 text-[17px]">I’ve always loved games like Theme Hospital and RollerCoaster Tycoon, so I wanted to see if I could make a little one about the energy business. Have a go, and let me know what you think.</p>
+          <p className="display mt-2 text-xl">Ross</p>
+          <Link href="/about" className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-3">
+            More about it, and my other apps
+          </Link>
+        </section>
+      </div>
     </main>
   );
 }

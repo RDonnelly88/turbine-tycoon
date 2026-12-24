@@ -5,6 +5,7 @@ import { About } from "@/components/about";
 import { Drills } from "@/components/drills";
 import { Floor } from "@/components/floor";
 import { Home } from "@/components/home";
+import { Learn } from "@/components/learn";
 import { Play } from "@/components/play/play";
 import { Practice } from "@/components/practice";
 import { Glossary } from "@/components/rich";
@@ -13,7 +14,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Terms } from "@/components/terms";
 import { Why } from "@/components/why";
 
-const PAGES: Record<string, ComponentType> = { "/": Home, "/play": Play, "/why": Why, "/practice": Practice, "/floor": Floor, "/drills": Drills, "/terms": Terms, "/about": About };
+const PAGES: Record<string, ComponentType> = { "/": Home, "/play": Play, "/learn": Learn, "/why": Why, "/practice": Practice, "/floor": Floor, "/drills": Drills, "/terms": Terms, "/about": About };
 
 function App() {
   const path = usePathname();

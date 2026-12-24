@@ -6,13 +6,13 @@ import { hash, random } from "@/lib/random";
 import { num } from "@/lib/units";
 
 /*
- * Green-Power Morton: the same size as Kingsley on the first day, and after the same
+ * Greenwatt Morton: the same size as Kingsley on the first day, and after the same
  * hills and the same homes. How it does is settled by the seed, plus whatever
  * the player lets it have.
  */
 export const RIVAL = "Morton";
 /** In full, for signs, vans and first mentions */
-export const RIVAL_IN_FULL = "Green-Power Morton";
+export const RIVAL_IN_FULL = "Greenwatt Morton";
 
 /** What the seed says about it: how fast it grows, and what the freeze costs it, in £m. */
 function luck(s: Kingsley) {

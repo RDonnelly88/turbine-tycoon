@@ -42,7 +42,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 function Choose({ onStart }: { onStart: (key: ScenarioKey) => void }) {
   return (
     <main className={MAIN}>
-      <PageHead title="The trading floor" help="Three trading games, to play as often as you like. The market’s different every time." />
+      <PageHead inLearn title="The trading floor" help="Three trading games, to play as often as you like. The market’s different every time." />
       <div className="flex flex-col gap-4">
         {Object.values(SCENARIOS).map((s) => (
           <section key={s.key} aria-label={s.title} className="overflow-hidden rounded-2xl bg-card text-text">

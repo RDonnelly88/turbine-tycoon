@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const SITE = "https://playsparkspread.vercel.app";
 export const ABOUT = "A little tycoon game about the energy business. Start with one wind farm, build a power company, and get it through the winter.";
 
-export const ROUTES = ["/", "/why", "/play", "/practice", "/floor", "/drills", "/terms", "/about"] as const;
+export const ROUTES = ["/", "/play", "/learn", "/why", "/practice", "/floor", "/drills", "/terms", "/about"] as const;
 type Route = (typeof ROUTES)[number];
 
 /* Next forgets the picture on any page that sets a title of its own for sharing, so each one's told which to use. */

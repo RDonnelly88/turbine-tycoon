@@ -1,6 +1,6 @@
+/** The top menu. `has` is every page that's found through that one. */
 export const PAGES = [
-  { href: "/play", short: "Play" },
-  { href: "/practice", short: "Practice" },
-  { href: "/drills", short: "Drills" },
-  { href: "/terms", short: "Glossary" },
-] as const;
+  { href: "/play", name: "Play", has: [] },
+  { href: "/learn", name: "Learn", has: ["/why", "/practice", "/drills", "/floor", "/terms"] },
+  { href: "/about", name: "About", has: [] },
+] as const satisfies { href: string; name: string; has: string[] }[];

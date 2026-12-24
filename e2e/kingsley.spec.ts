@@ -185,8 +185,8 @@ test("everything in the menus opens, and says what’s missing", async ({ page }
   await expect(page.getByRole("dialog", { name: "Build and hire" })).toContainText("Not enough cash");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("link", { name: /^Practise/ }).click();
-  await expect(page.getByRole("heading", { name: "Practice", level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Learn the ropes" }).click();
+  await expect(page.getByRole("heading", { name: "Learn the ropes", level: 1 })).toBeVisible();
 });
 
 test("a link gives everyone the same year, and asks before taking the place of one", async ({ page }) => {

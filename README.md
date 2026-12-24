@@ -2,7 +2,7 @@
 
 A little tycoon game about the energy business. You're given a small, made-up power company
 in April, with one wind farm and one analyst, and you try to get it through February,
-ahead of Green-Power Morton down the road.
+ahead of Greenwatt Morton down the road.
 
 - **Play.** The clock runs, prices move, and work turns up on people's desks. Spend the
   money on wind farms, a gas plant, homes to supply and people to run it all. Sell the
@@ -10,6 +10,7 @@ ahead of Green-Power Morton down the road.
   takes about five minutes.
 - **Challenges.** Everyone who starts in the same week gets the same weather and prices. A link carries
   the year, the start and the score to beat, so there's nothing to keep on a server.
+- **Learn the ropes.** The rest of these are found through `/learn`. The top menu's only Play, Learn and About.
 - **Why's power so expensive?** Short answers with sources at `/why`, and five puzzles in
   Practice: share out a bill, take the wind away, clear a full wire, run the grid for an evening, weigh up the fixes.
 - **Practice.** The jobs at a power company one at a time, in six more steps: the market, the gas plant, the
