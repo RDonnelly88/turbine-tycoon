@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { best as bestPlan } from "@/lib/dispatch";
-import { MAX_FARMS, VAR_LIMIT, fixedAhead, windAhead, windToday, moragLooks, open, putRight, ruthLooks, varNow, wellCovered, changeOf, cushion, dealsCash, swing, tick, IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, good, has, newKingsley, profitOf, readKingsley, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
+import { LENDERS, MAX_FARMS, VAR_LIMIT, homesMw, windMw, fixedAhead, windAhead, windToday, moragLooks, open, putRight, ruthLooks, varNow, wellCovered, changeOf, cushion, dealsCash, swing, tick, IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, good, has, newKingsley, profitOf, readKingsley, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
 import { AWARDS, awardsOf } from "@/lib/kingsley/awards";
 import { linkTo, readChallenge, weekSeed } from "@/lib/kingsley/challenge";
 import { TANNOY, THOUGHTS, folk, thoughtOf } from "@/lib/kingsley/chatter";
@@ -46,7 +46,7 @@ function perfect(t: Task): Answer {
 }
 const awful = (t: Task): Answer => (setsOf(t).length ? pick(t, (a, b) => a < b) : { tries: 2, given: 0, said: {}, causes: {}, statuses: {}, picks: [99], on: [false, false, false, false, false, false] });
 
-type Robot = { buys: Buy[]; cover?: number; answer?: (t: Task) => Answer; start?: StartKey };
+type Robot = { buys: Buy[]; cover?: number; /** Sells this much of the winter from the first day, and keeps what the game says to in the bank */ early?: number; answer?: (t: Task) => Answer; start?: StartKey };
 const PLAN: Buy[] = ["farm", "desk", "office", "homes", "farm", "homes", "risk", "plant", "battery", "board", "homes", "farm", "homes", "homes"];
 
 /** What a sensible player would build from each start. */
@@ -61,7 +61,7 @@ const PLANS: Record<StartKey, Buy[]> = {
 const saving = (s: Kingsley) => ["r-hill", "r-hill-two"].some((id) => `${id}-soon` in s.answers && !(id in s.answers) && s.day <= DATED.find((d) => d.id === id)!.day);
 
 /** Plays a whole year the same way every day. */
-function play(seed: number, { buys, cover = 0, answer, start }: Robot, each?: (s: Kingsley) => void): Kingsley {
+function play(seed: number, { buys, cover = 0, early = 0, answer, start }: Robot, each?: (s: Kingsley) => void): Kingsley {
   let s = newKingsley(seed, start);
   const queue = [...buys];
   while (!s.over) {
@@ -69,9 +69,11 @@ function play(seed: number, { buys, cover = 0, answer, start }: Robot, each?: (s
     if (answer) for (const l of s.live) s = settle(s, l.id, answer(taskFor(s, l.id)!));
     // There may be no hill left, if they’ve been winning them
     if (queue[0] === "farm" && s.farms >= MAX_FARMS) queue.shift();
-    if (queue.length && !saving(s) && !blocked(s, queue[0]) && s.cash - costOf(s, queue[0]) >= 2) s = buy(s, queue.shift()!);
-    if (answer) for (const i of IDEA_KEYS) if (!blocked(s, i)) s = buy(s, i);
+    if (queue.length && !saving(s) && !blocked(s, queue[0]) && s.cash - costOf(s, queue[0]) >= (early ? Math.max(2, cushion(s)) : 2)) s = buy(s, queue.shift()!);
+    if (answer) for (const i of IDEA_KEYS) if (!blocked(s, i) && s.cash - costOf(s, i) >= 2) s = buy(s, i);
     if (cover && has(s, "desk") && s.day % 14 === 0 && s.day < FREEZE - 10 && covered(s) < cover * Math.min(1, s.day / 183) - 0.05) s = deal(s, 20);
+    if (early && has(s, "desk") && s.day % 7 === 0 && s.day < FREEZE - 10 && covered(s) < early) s = deal(s, 20);
+    if (early && s.day < FREEZE - 4) while (covered(s) > 1 && s.sold > 0) s = deal(s, -10);
     each?.(s);
     s = nextDay(s);
   }
@@ -98,7 +100,7 @@ describe("a year at Kingsley", () => {
     for (const seed of SEEDS) {
       const s = play(seed, well);
       expect(s.over, `seed ${seed}`).toBe("done");
-      expect(value(s)).toBeGreaterThan(150);
+      expect(value(s)).toBeGreaterThan(startOf(s).best);
       expect(s.trust).toBeGreaterThan(75);
       expect(s.goal).toBe(goalsOf(s).length);
       expect(endingOf(s).title).toContain("people noticed");
@@ -129,6 +131,97 @@ describe("a year at Kingsley", () => {
     expect(readKingsley(JSON.parse(JSON.stringify(s)))).toEqual(s);
     expect(readKingsley({ day: "soon" })).toBeNull();
     expect(readKingsley(null)).toBeNull();
+  });
+});
+
+describe("the balance", () => {
+  const MANY = Array.from({ length: 24 }, (_, i) => i + 40);
+  const middle = (all: number[]) => all.sort((a, b) => a - b)[Math.floor(all.length / 2)];
+  const noGas = PLAN.filter((b) => b !== "plant");
+  const ends = (how: Robot) => MANY.map((seed) => play(seed, how));
+  const worthOf = (how: Robot) => middle(ends(how).map((s) => (s.over === "done" ? value(s) : 0)));
+  it("doesn’t make anyone buy the gas plant to do well", () => {
+    const without = ends({ ...well, buys: noGas });
+    expect(without.filter((s) => value(s) >= startOf(s).best).length).toBeGreaterThan(MANY.length * 0.75);
+    expect(without.filter((s) => value(s) > rivalWorth(s)).length).toBeGreaterThan(MANY.length * 0.6);
+    expect(worthOf({ ...well, buys: noGas })).toBeGreaterThan(worthOf(well) * 0.85);
+  });
+  it("lets someone sell the whole winter early, if they keep back what they’re told to", () => {
+    for (const s of ends({ buys: PLAN, early: 1, answer: perfect })) expect(s.over).toBe("done");
+  });
+  it("makes it worth covering the winter, most of all when the price falls", () => {
+    const wind: Buy[] = ["farm", "farm", "farm", "desk", "office", "risk", "board"];
+    const gained = MANY.map((seed) => {
+      const y = year(seed);
+      const [yes, no] = [0.75, 0].map((cover) => value(play(seed, { buys: wind, cover, answer: perfect })));
+      return { by: yes - no, fell: y[230].winter < y[60].winter - 15 };
+    });
+    const fell = gained.filter((g) => g.fell).map((g) => g.by);
+    expect(fell.length).toBeGreaterThan(4);
+    expect(middle(gained.map((g) => g.by))).toBeGreaterThan(0);
+    expect(middle(fell)).toBeGreaterThan(5);
+  });
+  it("puts the best ending within reach of every start, and not of someone who’s careless", () => {
+    for (const start of START_KEYS) {
+      const good = MANY.map((seed) => play(seed, { ...well, start, buys: PLANS[start] }));
+      expect(good.filter((s) => endingOf(s).title.includes("noticed")).length, start).toBeGreaterThan(MANY.length / 2);
+      const idle = MANY.map((seed) => play(seed, { start, buys: [] }));
+      expect(idle.filter((s) => endingOf(s).title.includes("noticed")), start).toEqual([]);
+    }
+  });
+});
+
+describe("running short of cash", () => {
+  const broke = (more: Partial<Kingsley> = {}): Kingsley => ({ ...newKingsley(1), day: 40, cash: -0.5, notices: [], ...more });
+  it("gets one loan from Ruth, and only one", () => {
+    const s = tick(broke());
+    expect(s.over).toBeNull();
+    expect(s.cash).toBeGreaterThan(5);
+    expect(s.notices).toContain("rescued");
+    expect(value(s)).toBeCloseTo(value({ ...s, cash: s.cash - s.ruth!, ruth: undefined }));
+    expect(blocked({ ...s, cash: 30 }, "farm")).toBe("Pay Ruth back first");
+    expect(tick({ ...s, cash: -3 }).over).toBe("sold");
+    // It goes back by itself, and isn't counted as a cost
+    const paid = tick({ ...s, cash: 40 });
+    expect(paid.ruth).toBeUndefined();
+    expect(paid.profit - s.profit).toBeCloseTo(profitOf(paid.month) - profitOf(s.month));
+    expect(paid.cash).toBeLessThan(40 - s.ruth! + 1);
+  });
+  it("draws on the bank before it asks Ruth", () => {
+    const s = tick(broke({ seats: ["board"], ideas: ["facility"] }));
+    expect(s.loan).toBeGreaterThan(0);
+    expect(s.ruth).toBeUndefined();
+  });
+  it("is warned about first, and not every day", () => {
+    let s: Kingsley = { ...newKingsley(1), day: 40, cash: 0.5, notices: [] };
+    let warned = 0;
+    for (let i = 0; i < 20; i++) {
+      s = tick({ ...s, cash: 0.5, notices: [] });
+      if (s.notices.includes("low")) warned++;
+    }
+    expect(warned).toBe(1);
+  });
+});
+
+describe("what the ideas and the lenders do", () => {
+  it("is what they say", () => {
+    const s: Kingsley = { ...newKingsley(1), farms: 2, homes: 2, battery: true };
+    const withIt = (i: Kingsley["ideas"][number]): Kingsley => ({ ...s, ideas: [i] });
+    expect(windMw(withIt("hub"), 1) / windMw(s, 1)).toBeCloseTo(1.02);
+    expect(windMw(withIt("repower"), 1) - windMw(s, 1)).toBeCloseTo(36);
+    expect(homesMw(withIt("smart"), 1) / homesMw(s, 1)).toBeCloseTo(0.92);
+    expect(tick(withIt("bigger")).month.battery / tick(s).month.battery).toBeCloseTo(1.5);
+    const rich: Kingsley = { ...s, know: 99, cash: 50 };
+    expect(buy(rich, "village").trust).toBeGreaterThan(s.trust + 5);
+    expect(buy(rich, "village").cash).toBe(49);
+    expect(blocked({ ...rich, battery: false }, "bigger")).toBe("Needs the battery");
+    expect(blocked({ ...rich, homes: 0 }, "smart")).toBe("Needs some homes");
+  });
+  it("takes something off the payments when Ruth finds the winter well covered", () => {
+    const day = ruthLooks(120)! - 1;
+    const s: Kingsley = { ...newKingsley(1), day, farms: 2, seats: ["desk"], flags: ["told:cover"], notices: [], mark: year(1)[day].winter, soldAt: year(1)[day].winter };
+    const costs = (sold: number) => [...tick({ ...s, sold }).months, tick({ ...s, sold }).month].reduce((n, m) => n + m.costs, 0);
+    expect(costs(60) - costs(0)).toBeCloseTo(LENDERS * 2);
   });
 });
 
@@ -515,6 +608,7 @@ describe("the people, the tannoy and the awards", () => {
     for (const seed of SEEDS) {
       const ones = sillyOnes(newKingsley(seed));
       expect(ones).toContain("s-sheep");
+      expect(ones.length).toBeGreaterThan(5);
       expect(ones.length).toBeLessThan(SILLY.length);
       expect(sillyOnes(newKingsley(seed))).toEqual(ones);
     }

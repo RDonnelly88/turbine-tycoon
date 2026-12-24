@@ -13,6 +13,8 @@ type Start = {
   points?: [string, string][];
   /** The first day: 0 is 1 April */
   day: number;
+  /** What Kingsley has to be worth at the end for the best ending, in £m */
+  best: number;
   /** How much the other company grows by before the end, in £m, at the least and the most */
   rival: [number, number];
   set: Partial<Kingsley>;
@@ -27,7 +29,8 @@ export const STARTS = {
     news: "Your first day at Kingsley Power. One wind farm, one analyst and £20m.",
     hello: ["“I’ve got one wind farm, one very good analyst and £20m. I’d like you to turn it into a proper power company.”", "“You’ve got until the end of February. The last few winters have been easy. I don’t think this one will be.”"],
     day: 0,
-    rival: [62, 116],
+    best: 140,
+    rival: [58, 108],
     set: {},
   },
   winter: {
@@ -41,7 +44,8 @@ export const STARTS = {
       ["Keep some cash back.", "Whatever’s coming, it’ll cost money before it makes any."],
     ],
     day: JANUARY,
-    rival: [0, 22],
+    best: 88,
+    rival: [4, 24],
     set: { cash: 24, farms: 2, homes: 2, seats: ["desk", "office", "risk"], ideas: ["bands"], sold: 30, know: 9, trust: 62 },
   },
   breezy: {
@@ -55,7 +59,8 @@ export const STARTS = {
       ["Sell some of the winter ahead.", "With this much wind, a fall in the price hurts more than anything."],
     ],
     day: 0,
-    rival: [55, 115],
+    best: 140,
+    rival: [52, 98],
     set: { cash: 22, farms: 3, loan: 30, trust: 52 },
   },
   green: {
@@ -69,8 +74,9 @@ export const STARTS = {
       ["People need convincing.", "Get your jobs right and they’ll start to trust you."],
     ],
     day: 0,
-    rival: [62, 124],
-    set: { cash: 7, plant: true, trust: 40 },
+    best: 130,
+    rival: [48, 94],
+    set: { cash: 11, plant: true, trust: 40 },
   },
   homes: {
     name: "Homes, and no power",
@@ -83,7 +89,8 @@ export const STARTS = {
       ["Or make your own.", "Every wind farm you build is power you don’t have to buy."],
     ],
     day: 0,
-    rival: [40, 95],
+    best: 140,
+    rival: [48, 98],
     set: { cash: 22, farms: 0, homes: 3, seats: ["desk"], trust: 55 },
   },
 } as const satisfies Record<string, Start>;

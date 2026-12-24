@@ -10,7 +10,7 @@ import { CRISIS } from "@/lib/kingsley/crisis";
 import { CALLS } from "@/lib/kingsley/grid";
 import { RIVALRY, rivalNews } from "@/lib/kingsley/rival";
 import { SILLY } from "@/lib/kingsley/silly";
-import { FARM_MW, HOMES_MW, TARIFF, apply, fixedAhead, has, homesAhead, remember, tell, today, windAhead, type Kingsley, type Seat } from "@/lib/kingsley/company";
+import { TARIFF, apply, fixedAhead, has, homesAhead, homesMw, remember, tell, today, windAhead, windMw, type Kingsley, type Seat } from "@/lib/kingsley/company";
 import { startOf } from "@/lib/kingsley/starts";
 import { FREEZE, hoursLeft, year } from "@/lib/kingsley/year";
 
@@ -50,7 +50,7 @@ const OWN: Record<string, Job> = {
     also: (s) => s.farms > 0,
     facts: (s) => {
       const y = year(s.seed)[Math.max(0, s.day - 1)];
-      return [Math.max(5, Math.round(s.farms * FARM_MW * y.wind)), Math.round(y.power)];
+      return [Math.max(5, Math.round(windMw(s, y.wind))), Math.round(y.power)];
     },
     task: ([mw, at]) => ({
       id: "own-day",
@@ -72,7 +72,7 @@ const OWN: Record<string, Job> = {
     who: "isla",
     label: "Are the homes paying?",
     also: (s) => s.homes > 0,
-    facts: (s) => [s.homes, Math.round(s.homes * HOMES_MW * today(s).need), Math.round(today(s).power)],
+    facts: (s) => [s.homes, Math.round(homesMw(s, today(s).need)), Math.round(today(s).power)],
     task: ([homes, mw, at]) => ({
       id: "own-homes",
       kind: "sum",
@@ -268,7 +268,7 @@ export function work(was: Kingsley): Kingsley {
   if (s.day >= s.nextJob && s.day < FREEZE - 7) {
     const j = s.live.length < AT_ONCE ? pick(s) : undefined;
     if (j) s = place(s, j);
-    s = { ...s, nextJob: s.day + (j ? 5 + Math.floor(random(hash(`${s.seed}:job:${s.day}`))() * 3) : 2) };
+    s = { ...s, nextJob: s.day + (j ? 6 + Math.floor(random(hash(`${s.seed}:job:${s.day}`))() * 3) : 2) };
   }
   return s;
 }

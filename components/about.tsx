@@ -104,6 +104,7 @@ export function About() {
           <ul className="mt-2 flex list-disc flex-col gap-2 pl-5">
             <li>Kingsley Power, Greenwatt Morton, their people, their power stations and their rules. The rules are built the way these usually are, but each firm&rsquo;s are different.</li>
             <li>What things cost. Prices to build are cut down so that a year’s enough to grow in. Your £9m wind farm is a small share of a much bigger bill, with a lender paying the rest.</li>
+            <li>Ruth’s savings. A real owner might lend a company money, but they’d want more than a biscuit for it. The lenders’ discount is made up too, though real ones do care how much of the winter’s covered.</li>
             <li>One price a day, and one wind speed for all of Britain. Real power’s traded every half hour, and it’s always windy somewhere.</li>
             <li>The names. If you follow Partick Thistle, a few of them might ring a bell. Nobody here is a real person.</li>
             <li>The other ways to start. “Just the winter” is the same last two months, with the company already built.</li>

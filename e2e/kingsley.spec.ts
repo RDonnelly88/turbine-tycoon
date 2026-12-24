@@ -167,7 +167,7 @@ test("the freeze, played well, all the way to the end", async ({ page }) => {
 
 test("running out of cash can be taken back to the start of the month", async ({ page }) => {
   const kept = grown(153);
-  await openAt(page, { ...grown(160), cash: -1, ideas: [] }, kept);
+  await openAt(page, { ...grown(160), cash: -1, ideas: [], flags: ["rescued"] }, kept);
   await page.clock.runFor(1600);
   await expect(page.getByRole("dialog", { name: "Kingsley has been sold" })).toBeVisible();
   await page.getByRole("button", { name: "Go back to 1 September" }).click();
@@ -428,4 +428,15 @@ test("the grid rings, and pays a fair price", async ({ page }) => {
   await page.getByText(/it only has to cover the bother/).click();
   await expect(page.getByRole("dialog")).toContainText("+£9k");
   await expect(page.getByRole("dialog")).toContainText("That’s £9k for an afternoon’s sheep-watching");
+});
+
+test("running out of cash once gets a loan from Ruth, and says what to do about it", async ({ page }) => {
+  const s = nextDay({ ...grown(100), cash: -9, sold: 120, seats: ["desk", "office"], ideas: [], flags: ["told:cash", "told:cover", "told:var", "met:farm"], notices: [], live: [] });
+  await openAt(page, s);
+  const loan = page.getByRole("dialog", { name: "Ruth’s lent you some money" });
+  await expect(loan).toContainText("I can only do it once");
+  await loan.getByRole("button", { name: "Back to work" }).click();
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "Build", exact: true }).click();
+  await expect(page.getByText("Pay Ruth back first").first()).toBeVisible();
 });

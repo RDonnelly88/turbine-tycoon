@@ -8,7 +8,7 @@ import { Trophy } from "lucide-react";
 import { Bar, Go, Quiet } from "@/components/ui";
 import { useStored } from "@/hooks/use-stored";
 import { awardsOf } from "@/lib/kingsley/awards";
-import { FACILITY, HOMES_MW, LINES, LINE_KEYS, TARIFF, VAR_LIMIT, changeOf, covered, cushion, dealsCash, draw, endingOf, good, has, isLast, marginFor, monthName, open, profitOf, runningOf, swing, today, value, varNow, type Kingsley, type Month } from "@/lib/kingsley/company";
+import { FACILITY, LINES, LINE_KEYS, TARIFF, VAR_LIMIT, changeOf, covered, cushion, dealsCash, draw, endingOf, good, has, homesMw, isLast, marginFor, monthName, open, profitOf, runningOf, swing, today, value, varNow, type Kingsley, type Month } from "@/lib/kingsley/company";
 import { linkTo } from "@/lib/kingsley/challenge";
 import { record } from "@/lib/kingsley/jobs";
 import { RIVAL, RIVAL_IN_FULL, rivalWorth } from "@/lib/kingsley/rival";
@@ -82,7 +82,7 @@ function Contract({ s }: { s: Kingsley }) {
 function Homes({ s }: { s: Kingsley }) {
   if (!s.homes) return null;
   const { need, power } = today(s);
-  const mw = s.homes * HOMES_MW * need;
+  const mw = homesMw(s, need);
   const made = mw * 24 * (TARIFF - power);
   return (
     <>
@@ -144,7 +144,7 @@ export function AccountsSheet({ s, set, onClose }: { s: Kingsley; set: (next: Ki
       <h3 className="display mt-6 text-xl">What could go wrong</h3>
       <h4 className="mt-2 text-lg font-bold">Could you run out of cash?</h4>
       <p className="mt-1">
-        <Rich>{`You have **${inMillions(s.cash)}**. ${s.sold ? `If winter power moved £10 the wrong way, the exchange would take **${inMillions(swing(s, 10))}**. ` : "You’ve no winter deals, so the exchange can’t ask you for anything. "}With two weeks’ costs, that makes **${inMillions(cushion(s))}** worth keeping back.`}</Rich>
+        <Rich>{`You have **${inMillions(s.cash)}**. ${s.sold ? `If winter power moved £10 the wrong way, the exchange would take **${inMillions(swing(s, 10))}**. ` : "You’ve no winter deals, so the exchange can’t ask you for anything. "}With two weeks’ costs, that makes **${inMillions(cushion(s))}** worth keeping back.${s.ruth ? ` You owe Ruth **£${s.ruth}m**, and you’ll pay it back by yourself once there’s enough.` : ""}`}</Rich>
       </p>
       <h4 className="mt-4 text-lg font-bold">Could your winter be worth less?</h4>
       {has(s, "risk") ? (

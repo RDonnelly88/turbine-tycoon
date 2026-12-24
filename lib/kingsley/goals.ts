@@ -15,7 +15,7 @@ const G = {
   office: { text: "Hire a middle office", why: "Nobody’s checking the deals.", where: "build", met: (s) => has(s, "office") },
   homes: { text: "Supply 100,000 homes", why: "When power’s cheap your wind earns less and the homes earn you more. When it’s dear, it’s the other way round. So they even each other out.", where: "build", met: (s) => s.homes >= 2 },
   risk: { text: "Hire a risk team", why: "You can’t see how much you could lose.", where: "build", met: (s) => has(s, "risk") },
-  plant: { text: "Take on the gas plant", why: "Cover for the still days. It earns most when the wind drops, just when the farms earn least.", where: "build", met: (s) => s.plant },
+  still: { text: "Get ready for a still day", why: "A battery saves up cheap power for when it’s dear. The gas plant runs when the wind drops. Either will do.", where: "build", met: (s) => s.battery || s.plant },
   half: { text: "Get half the winter’s wind sold", why: "Sold ahead or promised to homes, it all counts. More than 100% is too much, as you’d have to buy the rest.", where: "trade", met: (s) => covered(s) >= 0.5 && covered(s) <= 1 },
   board: { text: "Open the boardroom", why: "You’ll want a bank on your side before the cold comes.", where: "build", met: (s) => has(s, "board") },
   facility: { text: "Agree a bank facility", why: "Hedges can ask for cash at the worst moment. Set this up before you need it.", where: "ideas", met: (s) => has(s, "facility") || s.loan > 0 },
@@ -30,7 +30,7 @@ const G = {
 } satisfies Record<string, Goal>;
 
 const GOALS: Record<StartKey, Goal[]> = {
-  wind: [G.help, G.second, G.desk, G.sell, G.idea, G.office, G.homes, G.risk, G.plant, G.half, G.board, G.facility, G.end],
+  wind: [G.help, G.second, G.desk, G.sell, G.idea, G.office, G.homes, G.risk, G.still, G.half, G.board, G.facility, G.end],
   winter: [G.help, G.spend, G.board, G.facility, G.end],
   breezy: [G.help, G.desk, G.sell, G.idea, G.office, G.homes, G.risk, G.battery, G.half, G.all, G.board, G.end],
   green: [G.help, G.second, G.desk, G.sell, G.windy, G.idea, G.office, G.homes, G.risk, G.half, G.board, G.facility, G.end],

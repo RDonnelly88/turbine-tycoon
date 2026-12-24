@@ -3,7 +3,8 @@ import { Speaker, inMillions } from "@/components/parts";
 import { Rich, Sheet } from "@/components/rich";
 import { Go, Quiet, type Tone } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { NOTHING, SACKED, VAR_LIMIT, badDay, covered, cushion, has, least, moragLooks, open, putRight, ruthLooks, value, varNow, wellCovered, type Kingsley } from "@/lib/kingsley/company";
+import { LENDERS, NOTHING, SACKED, VAR_LIMIT, badDay, covered, cushion, has, least, moragLooks, open, putRight, ruthLooks, value, varNow, wellCovered, type Kingsley } from "@/lib/kingsley/company";
+import { startOf } from "@/lib/kingsley/starts";
 import { DAYS, dateOf, hoursLeft } from "@/lib/kingsley/year";
 import { num, pct, price } from "@/lib/units";
 
@@ -49,6 +50,7 @@ export function CoverSheet({ s, again, onClose, onTrade }: { s: Kingsley; again?
           <>
             <Said>{"“The banks have started asking me about the winter. On the first of each month I’ll look at how much of its power is **covered**. That means it’s been sold ahead or promised to homes.”"}</Said>
             <Said>{"“Too little, and a fall in the price could sink us. More than 100%, and we’ve promised power we won’t have. I’ll want a bit more covered each month, up to 60% by October.”"}</Said>
+            {s.farms > 0 && <Said>{`“Get it right and it pays. Lenders like knowing what we’ll earn, so each month they’ll take **£${LENDERS}m** off the payments on every wind farm.”`}</Said>}
           </>
         )}
         <div className={cn("rounded-xl px-4 py-3", wants?.fine === false ? "bg-fair-soft" : "bg-soft")}>
@@ -149,13 +151,13 @@ export function RulesSheet({ s, onClose }: { s: Kingsley; onClose: () => void })
     <Sheet title="The rules" onClose={onClose}>
       <ol>
         <Rule name="Don’t run out of cash" now={inMillions(s.cash)} tone={s.cash < cushion(s) ? "bad" : "good"}>
-          <Said>{`Go below nothing and **the game’s over**. Keep about **${inMillions(cushion(s))}** back, for two weeks’ costs and a £10 move in the price.`}</Said>
+          <Said>{`${s.flags.includes("rescued") ? `Ruth’s bailed you out once${s.ruth ? `, and you owe her **£${s.ruth}m**` : ""}. Go below nothing again and **the game’s over**.` : "Go below nothing and Ruth will lend you some, **but only once**. After that, **the game’s over**."} Keep about **${inMillions(cushion(s))}** back, for two weeks’ costs and a £10 move in the price.`}</Said>
         </Rule>
         <Rule name="Keep people’s trust" now={String(Math.round(s.trust))} tone={s.trust < 25 ? "bad" : s.trust < 45 ? "fair" : "good"}>
           <Said>{`Fall below **${SACKED}** and **Ruth takes the keys back**. It goes up when you help people well. It goes down when you get things wrong or leave a yellow bubble too long. You need it to supply more homes, too.`}</Said>
         </Rule>
         <Rule name="Cover enough of the winter, but not too much" now={!wants || !has(s, "desk") ? undefined : covered(s) >= NOTHING ? "Too much" : pct(covered(s))} tone={wants?.fine ? "good" : "fair"}>
-          <p>Covered means sold ahead or promised to homes. Too little and a fall in the price hurts. Over 100% and you’ve promised power you won’t have.</p>
+          <p>Covered means sold ahead or promised to homes. Too little and a fall in the price hurts. Over 100% and you’ve promised power you won’t have. Get it right on the day Ruth checks and the lenders take £{LENDERS}m off that month’s payments for each wind farm.</p>
           <Said>{!wants ? "Ruth’s finished checking for this winter." : has(s, "desk") ? wants.text : "Ruth starts checking once you’ve a trading desk. It costs you 3 trust each time you’re outside what she wants."}</Said>
         </Rule>
         <Rule name="Don’t bet too much on the price" now={has(s, "risk") ? `£${risk.toFixed(1)}m of £${VAR_LIMIT}m` : undefined} tone={risk > VAR_LIMIT ? "bad" : risk > VAR_LIMIT * 0.8 ? "fair" : "good"}>
@@ -163,7 +165,7 @@ export function RulesSheet({ s, onClose }: { s: Kingsley; onClose: () => void })
           <Said>{has(s, "risk") ? moragWants(s) : `Nobody’s counting it yet. Once you’ve a risk team, the limit’s £${VAR_LIMIT}m, and it costs you 1 trust each fortnight that you’re over.`}</Said>
         </Rule>
         <Rule name="Get to the end of February" now={`£${Math.round(value(s))}m`}>
-          <Said>{`You have **${DAYS - s.day} days** to go. Your score’s what Kingsley’s worth: its cash less any loan, what you’ve built, your homes and your trust. For the best ending, finish on **£150m** with trust of **75**.`}</Said>
+          <Said>{`You have **${DAYS - s.day} days** to go. Your score’s what Kingsley’s worth: its cash less any loan, what you’ve built, your homes and your trust. For the best ending, finish on **£${startOf(s).best}m** with trust of **75**.`}</Said>
         </Rule>
       </ol>
       <Go className="mt-2 w-full" onClick={onClose}>

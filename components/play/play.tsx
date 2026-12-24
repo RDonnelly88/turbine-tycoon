@@ -13,6 +13,7 @@ import { CoverSheet, RulesSheet, VarSheet } from "@/components/play/rules";
 import { MeetSheet } from "@/components/play/meet-sheet";
 import { SellAhead } from "@/components/play/sell-ahead";
 import { Thoughts } from "@/components/play/thoughts";
+import { ShortSheet } from "@/components/play/short-sheet";
 import { TradeSheet } from "@/components/play/trade-sheet";
 import { CAN_SEND, Feedback } from "@/components/feedback";
 import { Sheet } from "@/components/rich";
@@ -395,6 +396,7 @@ export function Play() {
 
       {kind === "hello" && <Hello s={s} onClose={seen} onShow={() => { seen(); teach(0); }} />}
       {kind === "cash" && <CashSheet s={s} onClose={seen} />}
+      {(kind === "low" || kind === "rescued") && <ShortSheet s={s} lent={kind === "rescued"} onClose={seen} onTrade={toTrade} />}
       {(kind === "cover" || kind === "warned") && <CoverSheet s={s} again={kind === "warned"} onClose={seen} onTrade={toTrade} />}
       {kind === "meet" && isMet(which) && <MeetSheet key={which} s={s} what={which} onClose={seen} onOpen={to} />}
       {kind === "var" && <VarSheet s={s} onClose={seen} onTrade={toTrade} />}

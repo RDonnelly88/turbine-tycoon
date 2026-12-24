@@ -1,5 +1,5 @@
 import type { Person } from "@/lib/people";
-import { FACILITY, IDEAS, TARIFF, has, type Buy, type Idea, type Kingsley } from "@/lib/kingsley/company";
+import { FACILITY, IDEAS, PLANT_UPKEEP, TARIFF, has, type Buy, type Idea, type Kingsley } from "@/lib/kingsley/company";
 
 /** Something to buy that comes with somebody. Morag has a sheet of her own, as she's got VaR to explain. */
 export type Met = Exclude<Buy, Idea | "risk">;
@@ -38,7 +38,7 @@ export const INTROS: Record<Met, Intro> = {
     who: "mark",
     title: "Meet Mark",
     says: () => ["“Mark Doolan. Welcome to **Firehill**. Mind your head. And that. And that.”", "“When the wind drops, we’re your cover. We run when power’s worth more than the gas and carbon it takes to make it, and sit quiet when it isn’t. A quiet day here means your turbines are busy, and that’s fine by me.”"],
-    next: () => ({ text: "It runs itself. If there’s steam coming off the chimneys, it’s on." }),
+    next: () => ({ text: `It runs itself. If there’s steam coming off the chimneys, it’s on. Looking after it costs about **£${Math.round(PLANT_UPKEEP * 1000)}k** a day either way.` }),
   },
   battery: {
     who: "isla",

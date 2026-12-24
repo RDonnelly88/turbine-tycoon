@@ -58,7 +58,7 @@ function make(seed: number): Today[] {
   const next = random(hash(`${seed}:year`));
   const draw = () => normal(next);
   // Some years a glut or a scare moves the whole market between the summer and the winter, and nobody knows which in April
-  const [turn] = shuffle([-0.36, -0.3, -0.22, 0.1, 0.2], next);
+  const [turn] = shuffle([-0.6, -0.45, -0.25, 0.1, 0.2], next);
   let gas = 0;
   let carbon = 0;
   let blow = 0;

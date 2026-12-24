@@ -1,7 +1,7 @@
 import { MAX_FARMS, addFarm, costOf, has, newKingsley, tell, value, type Kingsley } from "@/lib/kingsley/company";
 import type { Moment } from "@/lib/kingsley/crisis";
 import { startOf } from "@/lib/kingsley/starts";
-import { DAYS, FREEZE, THAW, dateOf } from "@/lib/kingsley/year";
+import { DAYS, FREEZE, THAW, dateOf, year } from "@/lib/kingsley/year";
 import { hash, random } from "@/lib/random";
 import { num } from "@/lib/units";
 
@@ -21,13 +21,21 @@ function luck(s: Kingsley) {
   return { grows: low + next() * (high - low), hit: 2 + next() * 20 };
 }
 
+/** What power's been fetching so far against what it usually does. It's mostly wind too, so a cheap year's as hard on it as on Kingsley. */
+const USUAL = 122;
+const FEELS_IT = 1.4;
+const dearness = (s: Kingsley, from: number) => {
+  const days = year(s.seed).slice(from, Math.max(s.day, from + 1));
+  return days.reduce((n, d) => n + d.power, 0) / days.length / USUAL;
+};
+
 /** What it'd fetch today, in £m, on the same terms as Kingsley. */
 export function rivalWorth(s: Kingsley): number {
   const { day } = startOf(s);
   const { grows, hit } = luck(s);
   const along = (s.day - day) / (DAYS - day);
   const frozen = Math.min(1, Math.max(0, (s.day - FREEZE) / 8));
-  return Math.max(5, value(newKingsley(s.seed, s.start)) + grows * along + (s.rival?.farms ?? 0) * 9 + (s.rival?.homes ?? 0) * 4 - hit * frozen);
+  return Math.max(5, value(newKingsley(s.seed, s.start)) + grows * along * dearness(s, day) ** FEELS_IT + (s.rival?.farms ?? 0) * 9 + (s.rival?.homes ?? 0) * 4 - hit * frozen);
 }
 
 const gains = (s: Kingsley, what: "farms" | "homes"): Kingsley => ({ ...s, rival: { farms: 0, homes: 0, ...s.rival, [what]: (s.rival?.[what] ?? 0) + 1 } });
@@ -44,7 +52,7 @@ const m = (n: number) => `£${n.toFixed(1)}m`;
 
 const CARD = 1;
 const NOTICE = 21;
-const canBid = (s: Kingsley) => s.farms < MAX_FARMS && s.cash >= costOf(s, "farm") + CARD;
+const canBid = (s: Kingsley) => s.farms < MAX_FARMS && !s.ruth && s.cash >= costOf(s, "farm") + CARD;
 /** Word that a hill's coming up, in time to have the money ready. */
 const warning = (id: string, day: number, name: string): Moment => ({
   id: `${id}-soon`,

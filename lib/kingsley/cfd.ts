@@ -17,7 +17,7 @@ const SHARE = 3;
 const TOO_LOW = 45;
 
 const room = (s: Kingsley) => s.farms < MAX_FARMS;
-const canEnter = (s: Kingsley) => room(s) && s.cash >= SHARE + 1;
+const canEnter = (s: Kingsley) => room(s) && !s.ruth && s.cash >= SHARE + 1;
 const passed = (s: Kingsley) => (room(s) ? tell(s, "The CfD round’s closed. You hadn’t the money to go in for it.") : s);
 
 export const ROUND: Moment[] = [

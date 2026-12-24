@@ -1,5 +1,5 @@
 import type { Job } from "@/lib/kingsley/jobs";
-import { borrow, FACILITY, FARM_MW, HOMES_MW, PLANT_MW, covered, deal, draw, has, marginFor, soldGain, tell, today, type Kingsley } from "@/lib/kingsley/company";
+import { borrow, FACILITY, PLANT_MW, covered, deal, draw, has, homesMw, marginFor, soldGain, tell, today, windMw, type Kingsley } from "@/lib/kingsley/company";
 import { FREEZE, hoursLeft, year } from "@/lib/kingsley/year";
 import { STEPS } from "@/lib/steps";
 import { money, num, price } from "@/lib/units";
@@ -59,8 +59,8 @@ export const CRISIS: Moment[] = [
     rush: 1,
     facts: (s) => {
       const next = year(s.seed)[s.day + 1];
-      const owed = Math.round(s.homes * HOMES_MW * next.need + Math.max(0, s.sold));
-      const made = Math.round(s.farms * FARM_MW * next.wind) + (s.plant && s.day >= s.plantBack ? PLANT_MW : 0);
+      const owed = Math.round(homesMw(s, next.need) + Math.max(0, s.sold));
+      const made = Math.round(windMw(s, next.wind)) + (s.plant && s.day >= s.plantBack ? PLANT_MW : 0);
       return [owed, made, Math.round(next.power)];
     },
     task: ([owed, made, at]) => {
