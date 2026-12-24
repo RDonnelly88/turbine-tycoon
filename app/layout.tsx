@@ -4,6 +4,7 @@ import { IBM_Plex_Sans, Jost } from "next/font/google";
 import { Glossary } from "@/components/rich";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { HANDOVER } from "@/lib/moved";
 import { PREPAINT } from "@/lib/preferences";
 import { SITE } from "@/lib/site";
 import "./globals.css";
@@ -13,8 +14,8 @@ const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], 
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  applicationName: "Spark Spread",
-  title: { default: "Spark Spread", template: "%s · Spark Spread" },
+  applicationName: "Turbine Tycoon",
+  title: { default: "Turbine Tycoon", template: "%s · Turbine Tycoon" },
 };
 
 export const viewport: Viewport = { themeColor: "#093c43" };
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: HANDOVER }} />
         <script dangerouslySetInnerHTML={{ __html: PREPAINT }} />
       </head>
       <body className="flex min-h-dvh flex-col font-sans antialiased">

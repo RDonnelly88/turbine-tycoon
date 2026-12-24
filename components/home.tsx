@@ -32,7 +32,7 @@ export function Home() {
           <World farms={show.farms} plant={show.plant} plantOn={show.plantOn} battery={show.battery} homes={show.homes} seats={show.seats.join(" ")} season={seasonOf(show.day)} wind={1} bare className="size-full overflow-visible" />
         </div>
         <div className="relative mx-auto max-w-[1080px] px-4 pt-6 sm:pt-24">
-          <h1 className="display text-[clamp(44px,11vw,84px)]">Spark Spread</h1>
+          <h1 className="display text-[clamp(44px,11vw,84px)]">Turbine Tycoon</h1>
           <p className="mt-2 max-w-[30ch] text-lg leading-snug font-semibold sm:text-xl">Start with one wind farm. Build a power company, and get it through the winter.</p>
           <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
             <Link href="/play" className={GO}>

@@ -30,14 +30,14 @@ const html = `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<title>Spark Spread</title>
+<title>Turbine Tycoon</title>
 <meta name="claude:search" content="A tycoon game set in the energy markets. The player starts with one wind farm at a made-up power company, seen from above with its office, turbines, gas plant and homes, then builds, hires, trades the winter ahead and tries to survive a freeze. Practice steps, a trading simulator, drills and a glossary teach the words and sums. Also: energy trading simulator, isometric management game, spark spread.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=Jost:wght@700&display=swap">
 <style>:root{--font-display-face:"Jost";--font-sans-face:"IBM Plex Sans"}${css.css}</style>
 </head>
 <body class="font-sans antialiased">
-<div id="app" class="flex min-h-dvh flex-col"><p style="padding:24px">Spark Spread is loading…</p></div>
+<div id="app" class="flex min-h-dvh flex-col"><p style="padding:24px">Turbine Tycoon is loading…</p></div>
 <script>${js}</script>
 </body>
 </html>

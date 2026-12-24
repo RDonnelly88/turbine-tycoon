@@ -232,9 +232,9 @@ function Rivals({ s }: { s: Kingsley }) {
 /** What to tell people about it. */
 function boast(s: Kingsley) {
   const [award] = awardsOf(s);
-  if (s.over !== "done") return `I ran a made-up power company in Spark Spread and ${s.over === "sold" ? "it went bust" : "got sacked"} on ${dateOf(s.day)}. They gave me an award for it: “${award.name}”. Same weather, same prices: can you get it through the winter?`;
+  if (s.over !== "done") return `I ran a made-up power company in Turbine Tycoon and ${s.over === "sold" ? "it went bust" : "got sacked"} on ${dateOf(s.day)}. They gave me an award for it: “${award.name}”. Same weather, same prices: can you get it through the winter?`;
   const { homes } = good(s);
-  return `My made-up power company in Spark Spread is worth £${Math.round(value(s))}m${homes >= 1000 ? `, and its wind farms could power ${thousands(homes)} homes` : ""}. I also won “${award.name}”. Same weather, same prices: can you beat that?`;
+  return `My made-up power company in Turbine Tycoon is worth £${Math.round(value(s))}m${homes >= 1000 ? `, and its wind farms could power ${thousands(homes)} homes` : ""}. I also won “${award.name}”. Same weather, same prices: can you beat that?`;
 }
 
 /** How it compares with the score they were sent, or else with the company down the road. */

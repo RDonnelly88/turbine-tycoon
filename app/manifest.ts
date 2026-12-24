@@ -4,8 +4,8 @@ import { ABOUT } from "@/lib/site";
 /** What a phone needs to put the site on its home screen and open it like an app. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Spark Spread",
-    short_name: "Spark Spread",
+    name: "Turbine Tycoon",
+    short_name: "Turbine Tycoon",
     description: ABOUT,
     start_url: "/",
     display: "standalone",

@@ -12,15 +12,17 @@ const site = process.env.SITE ?? "http://localhost:3000";
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 
+const icon = await readFile(at("app/icon.svg"), "utf8");
+
 const CARDS = [
-  { file: "app/opengraph-image.png", title: "Spark<br>Spread", size: 112, line: "Run a power company.<br>Get it through the winter." },
+  { file: "app/opengraph-image.png", title: "Turbine<br>Tycoon", size: 112, line: "Run a wind company.<br>Get it through the winter." },
   { file: "app/why/opengraph-image.png", title: "Why’s<br>power so<br>expensive?", size: 88, line: "Five puzzles about<br>your energy bill." },
 ];
 for (const card of CARDS) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, colorScheme: "light" });
   await page.goto(site);
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(({ title, size, line }) => {
+  await page.evaluate(({ title, size, line, logo }) => {
     const world = document.querySelector("main > section svg[viewBox^='-290']")!.cloneNode(true) as SVGElement;
     world.setAttribute("class", "");
     world.setAttribute("viewBox", "-690 -322 1010 530");
@@ -28,7 +30,7 @@ for (const card of CARDS) {
     world.style.cssText = "position:absolute;inset:0;width:1200px;height:630px";
     const words = document.createElement("div");
     words.innerHTML = `
-      <svg viewBox="0 0 32 32" width="84" height="84"><rect width="32" height="32" rx="7" fill="#ffcb2e"/><path d="M5 7H27M5 25H27" stroke="#0b2f35" stroke-width="3.4"/><path d="M18 9L11 17H16L14 23L21 15H16Z" fill="#d63a1a"/></svg>
+      ${logo}
       <p class="display" style="font-size:${size}px;line-height:.94;margin-top:22px">${title}</p>
       <p style="font-size:33px;line-height:1.22;font-weight:700;margin-top:24px">${line}</p>`;
     words.style.cssText = "position:absolute;left:0;top:0;bottom:0;width:560px;padding:58px 0 0 58px;color:#0b2f35";
@@ -38,13 +40,12 @@ for (const card of CARDS) {
     document.body.append(whole);
     // Nothing behind the words
     for (const thing of Array.from(world.children)) if (thing.tagName === "g" && thing.getBoundingClientRect().right < 560) thing.remove();
-  }, card);
+  }, { ...card, logo: icon.replace("<svg ", '<svg width="84" height="84" ') });
   await page.waitForTimeout(400);
   await page.screenshot({ path: at(card.file) });
 }
 
 // The mask has to be able to lose its edges, so it has a wider border
-const icon = await readFile(at("app/icon.svg"), "utf8");
 const icons = [
   { file: "app/apple-icon.png", size: 180, inset: 0, square: true },
   { file: "public/icon-192.png", size: 192, inset: 0, square: false },

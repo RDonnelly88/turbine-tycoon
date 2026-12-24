@@ -9,7 +9,7 @@ export function Share({ text, url }: { text: string; url: string }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
     try {
-      if (navigator.share) await navigator.share({ title: "Spark Spread", text, url });
+      if (navigator.share) await navigator.share({ title: "Turbine Tycoon", text, url });
       else {
         await navigator.clipboard.writeText(`${text} ${url}`);
         setCopied(true);

@@ -152,3 +152,35 @@ test("the grid can’t be left out of balance, or use the same water twice", asy
   await expect(page.getByRole("heading", { name: "18:00" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Pumped hydro/ })).toBeDisabled();
 });
+
+test("the old address sends people on, with their game, and only once", async ({ page, baseURL }) => {
+  const old = "https://playsparkspread.vercel.app";
+  // Both addresses are really the build that's being tested
+  for (const site of [old, SITE])
+    await page.route(`${site}/**`, async (route) => {
+      const { pathname, search } = new URL(route.request().url());
+      await route.fulfill({ response: await route.fetch({ url: `${baseURL}${pathname}${search}` }) });
+    });
+  const keep = (to: string, day: number) =>
+    page.evaluate(([k, d]) => localStorage.setItem(k, JSON.stringify({ day: Number(d) })), [to, String(day)]);
+  const has = () => page.evaluate(() => ({ ...localStorage }));
+  // Something on the old site to begin with: a page that isn't one of ours has no script to send us on
+  const visitOld = async (day: number) => {
+    await page.goto(`${old}/icon.svg`);
+    await keep("spark-spread.kelpie", day);
+    await keep("spark-spread.kept", day - 1);
+    await page.evaluate(() => localStorage.setItem("spark-spread.theme", "dark"));
+    await page.goto(`${old}/terms?a=1`);
+    await page.waitForURL(`${SITE}/terms?a=1`);
+  };
+  // They've had a quick go at the new one already, and didn't get as far
+  await page.goto(`${SITE}/icon.svg`);
+  await keep("spark-spread.kelpie", 5);
+  await visitOld(200);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await has()).toMatchObject({ "spark-spread.kelpie": '{"day":200}', "spark-spread.kept": '{"day":199}', "spark-spread.moved": "1" });
+  // An old game never comes back over a new one
+  await keep("spark-spread.kelpie", 20);
+  await visitOld(210);
+  expect((await has())["spark-spread.kelpie"]).toBe('{"day":20}');
+});

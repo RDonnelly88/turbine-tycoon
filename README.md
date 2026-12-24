@@ -1,6 +1,6 @@
-# Spark Spread
+# Turbine Tycoon
 
-A little tycoon game about the energy business. You're given a small, made-up power company
+A wee tycoon game about running a wind company. You're given a small, made-up power company
 in April, with one wind farm and one analyst, and you try to get it through February,
 ahead of Greenwatt Morton down the road.
 
@@ -54,6 +54,7 @@ npm run pictures    # the link preview and the phone icons, from a running build
 | `lib/today.ts` | The real figures and their sources. **The price cap changes every three months**, so this needs a look each quarter |
 | `lib/balance.ts` | Balancing the grid: offers, what they cost, and the cheapest way through |
 | `lib/site.ts` | The address, and what each page says about itself when it's shared or searched for |
+| `lib/moved.ts` | The handover from the old address, for when it was called Spark Spread. What's saved still goes by the old name, so nobody loses a game |
 | `lib/company.ts` | The practice steps' cash, profit and trust, and what follows the player to the boardroom |
 | `lib/market.ts`, `lib/book.ts` | The two weeks of prices, and what Kingsley owns and has sold |
 | `lib/units.ts`, `lib/risk.ts` | Conversions, spark spreads, VaR |
