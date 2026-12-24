@@ -292,6 +292,11 @@ describe("the glossary", () => {
   it("never gives a word away in its own meaning, as the drills ask for one from the other", () => {
     for (const t of TERMS) expect(t.is.toLowerCase(), t.name).not.toContain(t.name.toLowerCase().replace(/s$/, ""));
   });
+  it("isn’t mostly about risk", () => {
+    const share = (...cats: string[]) => TERMS.filter((t) => cats.includes(t.cat)).length / TERMS.length;
+    expect(share("risk", "finance")).toBeLessThan(0.3);
+    expect(share("basics", "wind", "plant", "grid", "home")).toBeGreaterThan(0.45);
+  });
   it("has no id twice, and says something for each", () => {
     expect(new Set(TERMS.map((t) => t.id)).size).toBe(TERMS.length);
     for (const t of TERMS) expect(t.is.length * t.why.length).toBeGreaterThan(0);

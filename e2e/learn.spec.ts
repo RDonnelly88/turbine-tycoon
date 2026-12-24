@@ -47,6 +47,12 @@ test("the glossary finds a word by name first", async ({ page }) => {
   await expect(page.locator("dt").first()).toHaveText(/Variation margin|Value at Risk/);
   await page.getByRole("searchbox").fill("zzz");
   await expect(page.getByText("Nothing by that name.")).toBeVisible();
+  // With nothing to find, it starts with the basics and the wind, and ends with the accounts
+  await page.getByRole("searchbox").fill("");
+  await expect(page.getByRole("main").getByRole("heading", { level: 2 }).first()).toHaveText("The basics");
+  await page.getByRole("button", { name: "Wind and renewables" }).click();
+  await expect(page.locator("dt").filter({ hasText: /^Wind farm$/ })).toBeVisible();
+  await expect(page.locator("dt").filter({ hasText: /^Value at Risk$/ })).toHaveCount(0);
 });
 
 for (const path of ["/", "/play", "/practice", "/floor", "/drills", "/terms", "/about", "/nowhere"])
