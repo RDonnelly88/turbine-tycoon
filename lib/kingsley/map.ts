@@ -28,7 +28,7 @@ const HEADS: Record<Person, [number, number]> = {
   catriona: above(12, 1),
   fiona: above(12, 1),
   alasdair: above(10.4, 3.15),
-  mark: [-18, 528],
+  mark: [-134, 471],
   skye: above(SKYE.x, SKYE.y),
 };
 const SITS: Partial<Record<Person, Seat>> = { kris: "desk", priya: "office", morag: "risk", dev: "risk", ruth: "board", euan: "board", catriona: "board", fiona: "board", alasdair: "board" };

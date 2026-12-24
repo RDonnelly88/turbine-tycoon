@@ -400,7 +400,7 @@ function Firehill({ on }: { on: boolean }) {
       {[0, 1, 2, 3].map((i) => (
         <polygon key={i} points={pts([1.4 + i * 1.05, 5.3, 0], [1.6 + i * 1.05, 5.3, 0], [1.6 + i * 1.05, 5.3, 3], [1.4 + i * 1.05, 5.3, 3])} fill="#2c7f87" />
       ))}
-      <Person x={7.2} y={6.7} look={L.mark} stand hat="#ffffff" />
+      <Person x={1.5} y={6.7} look={L.mark} stand hat="#ffcb2e" />
     </g>
   );
 }

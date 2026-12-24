@@ -384,8 +384,10 @@ test("everyone says hello once, and you’ve a desk of your own", async ({ page 
     await page.getByRole("dialog", { name: title }).getByRole("button", { name: "Back to work" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
-  await page.getByRole("button", { name: "Skye", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText(/^Skye/);
+  for (const who of ["Skye", "Mark"]) {
+    await page.getByRole("button", { name: who, exact: true }).click();
+    await expect(page.getByRole("status")).toContainText(new RegExp(`^${who}`));
+  }
   await page.getByRole("button", { name: "You", exact: true }).click();
   await expect(page.getByRole("status")).toContainText(/^You/);
 });
