@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { best as bestPlan } from "@/lib/dispatch";
-import { IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, good, has, newKingsley, profitOf, readKingsley, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
+import { changeOf, cushion, dealsCash, swing, tick, IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, good, has, newKingsley, profitOf, readKingsley, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
 import { AWARDS, awardsOf } from "@/lib/kingsley/awards";
 import { linkTo, readChallenge, weekSeed } from "@/lib/kingsley/challenge";
 import { TANNOY, THOUGHTS, folk, thoughtOf } from "@/lib/kingsley/chatter";
@@ -115,7 +115,7 @@ describe("a year at Kingsley", () => {
       const months = [...now.months, now.month];
       const profit = months.reduce((n, m) => n + profitOf(m), 0);
       expect(now.profit).toBeCloseTo(profit, 6);
-      expect(now.cash).toBeCloseTo(20 + months.reduce((n, m) => n + profitOf(m) + m.spent + m.margin, 0), 6);
+      expect(now.cash).toBeCloseTo(20 + months.reduce((n, m) => n + changeOf(m), 0), 6);
       expect(now.trust).toBeGreaterThanOrEqual(0);
       expect(now.trust).toBeLessThanOrEqual(100);
       expect(now.live.length).toBeLessThanOrEqual(5);
@@ -243,6 +243,47 @@ describe("the tutorial", () => {
     expect(stuck(deal(buy(newKingsley(1), "desk"), 20))).toBe(0);
     // Games from before there was one
     expect(lessonAt({ ...newKingsley(1), lesson: undefined })).toBeNull();
+  });
+});
+
+describe("where the cash goes", () => {
+  const holding = (sold: number): Kingsley => {
+    const s = newKingsley(1);
+    return { ...s, cash: 50, farms: 3, seats: ["desk", "office"], sold, soldAt: year(1)[0].winter, notices: [] };
+  };
+  it("moves no cash on a sale but the cost of dealing, and pays a finished deal's profit only once", () => {
+    const first = holding(0);
+    const sold = deal(first, 50);
+    expect(first.cash - sold.cash).toBeLessThan(0.1);
+    // The price falls by £10 overnight, so the exchange has paid up before it's bought back
+    const later: Kingsley = { ...sold, soldAt: sold.soldAt + 10 };
+    const back = deal(later, -50);
+    expect(back.month.hedge - later.month.hedge).toBeGreaterThan(2);
+    expect(Math.abs(dealsCash(back.month) - dealsCash(later.month))).toBeLessThan(0.1);
+    expect(Math.abs(back.cash - later.cash)).toBeLessThan(0.1);
+  });
+  it("takes what a £1 move says it will", () => {
+    const s = holding(100);
+    const next = tick(s);
+    const moved = next.mark - s.mark;
+    expect(dealsCash(next.month)).toBeCloseTo(-Math.sign(moved) * swing(s, Math.abs(moved)), 6);
+    expect(cushion(s)).toBeGreaterThan(swing(s, 10));
+  });
+  it("stops once to explain, says it in the news, and never does for someone who hasn't dealt", () => {
+    const seen: string[] = [];
+    let s = holding(200);
+    while (s.day < 180) {
+      s = nextDay({ ...s, notices: [], live: [], cash: 90 });
+      seen.push(...s.notices.filter((n) => n === "cash"), ...s.news.filter((n) => n.day === s.day && n.text.includes("the exchange")).map((n) => n.text));
+    }
+    expect(seen.filter((n) => n === "cash")).toHaveLength(1);
+    expect(seen.some((n) => n.includes("took"))).toBe(true);
+    expect(seen.some((n) => n.includes("paid"))).toBe(true);
+    let quiet = false;
+    play(1, { buys: ["farm"] }, (now) => {
+      quiet ||= now.flags.includes("told:cash");
+    });
+    expect(quiet).toBe(false);
   });
 });
 

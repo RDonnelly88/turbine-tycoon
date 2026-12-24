@@ -13,7 +13,7 @@ const G = {
   sell: { text: "Sell 20 MW of winter’s wind", why: "Your first hedge. You agree a price now for wind that’ll blow between October and March. If the price falls before then, you’ll be glad of it.", where: "trade", met: (s) => s.sold >= 20 },
   idea: { text: "Put an idea to work", why: "Know-how buys better ways of doing things. Look under Ideas.", where: "ideas", met: (s) => s.ideas.length > 0 },
   office: { text: "Hire a middle office", why: "Nobody’s checking the deals.", where: "build", met: (s) => has(s, "office") },
-  homes: { text: "Supply 100,000 homes", why: "Homes pay a fixed price, so they cancel out some of the risk in the wind.", where: "build", met: (s) => s.homes >= 2 },
+  homes: { text: "Supply 100,000 homes", why: "When power’s cheap your wind earns less and the homes earn you more. When it’s dear, it’s the other way round. So they even each other out.", where: "build", met: (s) => s.homes >= 2 },
   risk: { text: "Hire a risk team", why: "You can’t see how much you could lose.", where: "build", met: (s) => has(s, "risk") },
   plant: { text: "Take on the gas plant", why: "Cover for the still days. It earns most when the wind drops, just when the farms earn least.", where: "build", met: (s) => s.plant },
   half: { text: "Get half the winter’s wind sold", why: "Sold ahead or promised to homes, it all counts. More than 100% is too much, as you’d have to buy the rest.", where: "trade", met: (s) => covered(s) >= 0.5 && covered(s) <= 1 },

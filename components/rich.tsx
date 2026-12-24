@@ -3,6 +3,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Quiet } from "@/components/ui";
+import { MarginTry, Worries, isWorry } from "@/components/cash-or-value";
+import { HomesTry } from "@/components/homes-try";
 import { LongShort, isSide } from "@/components/long-short";
 import { CATEGORIES, term } from "@/lib/terms";
 
@@ -53,6 +55,9 @@ export function Glossary({ children }: { children: ReactNode }) {
             <Rich>{t.why}</Rich>
           </p>
           {isSide(t.id) && <LongShort id={t.id} />}
+          {t.id === "variationmargin" && <MarginTry />}
+          {["supplier", "fixedtariff", "naturalhedge"].includes(t.id) && <HomesTry />}
+          {isWorry(t.id) && <Worries id={t.id} />}
         </Sheet>
       )}
     </Open.Provider>

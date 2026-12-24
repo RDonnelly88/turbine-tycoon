@@ -1,5 +1,5 @@
 import type { Job } from "@/lib/kingsley/jobs";
-import { FACILITY, FARM_MW, HOMES_MW, PLANT_MW, covered, deal, draw, has, marginFor, soldGain, tell, today, type Kingsley } from "@/lib/kingsley/company";
+import { borrow, FACILITY, FARM_MW, HOMES_MW, PLANT_MW, covered, deal, draw, has, marginFor, soldGain, tell, today, type Kingsley } from "@/lib/kingsley/company";
 import { FREEZE, hoursLeft, year } from "@/lib/kingsley/year";
 import { STEPS } from "@/lib/steps";
 import { money, num, price } from "@/lib/units";
@@ -138,7 +138,7 @@ export const CRISIS: Moment[] = [
     does: (s, picked) => {
       if (picked.flag === "drew") return draw(s);
       if (picked.flag === "closed") return deal(s, -s.sold);
-      if (picked.flag === "rang") return tell({ ...s, cash: s.cash + 20, loan: 20 }, "A bank has lent Kingsley £20m, at a price.");
+      if (picked.flag === "rang") return tell({ ...borrow(s, 20), loan: 20 }, "A bank has lent Kingsley £20m, at a price.");
       return { ...s, ideas: s.ideas.filter((i) => i !== "facility") };
     },
     task: ([cash, bank, sold, gain]) => ({

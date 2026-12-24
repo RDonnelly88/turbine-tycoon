@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeftRight, ChartNoAxesColumn, FastForward, Hammer, Lightbulb, Megaphone, Menu, Pause, Play as PlayIcon, Plus, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeftRight, ChartNoAxesColumn, ChevronRight, FastForward, Hammer, Lightbulb, Megaphone, Menu, Pause, Play as PlayIcon, Plus, Volume2, VolumeX } from "lucide-react";
 import { AccountsSheet, EndSheet, MonthSheet } from "@/components/play/accounts";
 import { BuildSheet, IdeasSheet } from "@/components/play/build-sheet";
+import { CashSheet } from "@/components/play/cash-sheet";
 import { Coach } from "@/components/play/coach";
 import { JobSheet } from "@/components/play/job-sheet";
 import { Hello, NewCompany, Sent } from "@/components/play/new-company";
@@ -18,7 +19,7 @@ import { World } from "@/components/world";
 import { useNoises } from "@/hooks/use-noises";
 import { useStored } from "@/hooks/use-stored";
 import { cn } from "@/lib/cn";
-import { FARM_MW, IDEA_KEYS, SEAT_KEYS, blocked, newKingsley, today, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
+import { FARM_MW, IDEA_KEYS, SEAT_KEYS, blocked, cushion, dealsCash, monthName, newKingsley, runningOf, today, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
 import { readChallenge, weekSeed, type Challenge } from "@/lib/kingsley/challenge";
 import { GOAL_KNOW, goalsOf, reach, seasonOf } from "@/lib/kingsley/goals";
 import { job } from "@/lib/kingsley/jobs";
@@ -61,6 +62,28 @@ const Gauge = ({ name, children, warn }: { name: string; children: string; warn?
   </div>
 );
 
+/** Where this month's cash has come from and gone, in the fewest words there are. The accounts have the rest. */
+function CashLine({ s, open }: { s: Kingsley; open: (o: Open) => void }) {
+  const parts = [
+    { name: "running", is: runningOf(s.month) },
+    { name: "exchange", is: dealsCash(s.month) },
+    { name: "built", is: s.month.spent },
+    { name: "loans", is: s.month.loans ?? 0 },
+  ].filter((p, i) => i === 0 || Math.abs(p.is) >= 0.05);
+  return (
+    <button type="button" onClick={() => open({ is: "accounts" })} className="mt-1 flex min-h-7 w-full flex-wrap items-center gap-x-2 border-t border-edge pt-1 text-[13px] whitespace-nowrap">
+      <span className="sr-only">Cash in </span>
+      <span className="font-semibold">{monthName(s, s.months.length).slice(0, 3)}</span>
+      {parts.map((p) => (
+        <span key={p.name}>
+          {p.name} <span className={cn("font-bold tabular-nums", p.is <= -0.05 ? "text-bad" : p.is >= 0.05 && "text-good")}>{p.is >= 0.05 && "+"}{tenths(p.is)}</span>
+        </span>
+      ))}
+      <ChevronRight className="ml-auto size-4 text-muted" aria-hidden />
+    </button>
+  );
+}
+
 function Top({ s, speed, setSpeed, open, spot }: { spot?: Spot; s: Kingsley; speed: Speed; setSpeed: (n: Speed) => void; open: (o: Open) => void }) {
   const speeds = [
     { name: "Pause", icon: Pause },
@@ -85,13 +108,14 @@ function Top({ s, speed, setSpeed, open, spot }: { spot?: Spot; s: Kingsley; spe
           </div>
         </div>
         <dl aria-label="How Kingsley stands" className="mt-1 grid grid-cols-4 gap-2">
-          <Gauge name="Cash" warn={s.cash < 3}>{tenths(s.cash)}</Gauge>
+          <Gauge name="Cash" warn={s.cash < cushion(s)}>{tenths(s.cash)}</Gauge>
           <Gauge name="Profit">{tenths(s.profit)}</Gauge>
           <Gauge name="Trust" warn={s.trust < 25}>
             {String(Math.round(s.trust))}
           </Gauge>
           <Gauge name="Know-how">{String(s.know)}</Gauge>
         </dl>
+        {!s.over && <CashLine s={s} open={open} />}
       </div>
       {goal && (
         <button type="button" onClick={() => open({ is: "goal" })} className={cn("mt-1.5 flex min-h-10 max-w-full items-center gap-2 rounded-full bg-ink/85 py-1 pr-4 pl-1.5 text-left text-[15px] leading-tight font-semibold text-white", spot === "goal" && RING)}>
@@ -162,7 +186,7 @@ function Ticker({ s, spot }: { s: Kingsley; spot?: Spot }) {
         <dl aria-label="Today" className={cn("grid flex-1 grid-cols-[auto_auto_auto] gap-2 rounded-lg px-1.5", spot === "today" && RING)}>
           {cell("Wind today", pct(now.wind))}
           {cell("Power today", `£${Math.round(now.power)}`)}
-          {cell("Earns a day", money(s.farms * FARM_MW * now.wind * 24 * now.power))}
+          {cell("Wind earns", money(s.farms * FARM_MW * now.wind * 24 * now.power))}
         </dl>
         <dl aria-label="Ahead" className={cn("rounded-lg border-l-2 border-white/25 px-2", spot === "winter" && RING)}>
           {cell(s.day < WINTER ? "Next winter" : "Rest of winter", `£${Math.round(now.winter)}`)}
@@ -358,6 +382,7 @@ export function Play() {
       {lesson?.demo && !open && !notice && <SellAhead title={lesson.title} button="Next" onClose={onNext} onGo={onNext} />}
 
       {kind === "hello" && <Hello s={s} onClose={seen} onShow={() => { seen(); teach(0); }} />}
+      {kind === "cash" && <CashSheet s={s} onClose={seen} />}
       {kind === "month" && <MonthSheet key={which} s={s} n={Number(which)} onClose={seen} />}
       {kind === "job" && <JobSheet key={which} s={s} id={which} set={(next) => set(reach(next))} onClose={seen} />}
       {kind === "end" && (

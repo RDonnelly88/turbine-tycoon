@@ -220,7 +220,7 @@ export const TERMS: Term[] = [
 
   // Accounts and cash
   t("initialmargin", "Initial margin", "finance", "Cash or securities lodged when a cleared position is opened, to cover a bad few days.", "It rises when volatility rises, which is usually when cash is already tight."),
-  t("variationmargin", "Variation margin", "finance", "Cash paid each day to cover the change in a cleared position’s value.", "A good deal can still drain the bank. You pay up today, and the wind pays you back in winter."),
+  t("variationmargin", "Variation margin", "finance", "Cash that goes to or from the exchange each night, to cover how much the price has moved on what you’ve bought or sold.", "It’s why cash can fall on a day when you’ve done nothing. If you’ve sold, you pay when the price goes up, and the wind pays you back in winter."),
   t("netting", "Netting", "finance", "Setting what two firms owe each other side by side and paying only the difference.", "It matters most when one of them goes bust."),
   t("guarantee", "Bank guarantee", "finance", "A promise from a lender to pay if its customer doesn’t.", "Ask for one while the other side is still healthy enough to get it."),
   t("facility", "Credit facility", "finance", "Money a lender has agreed to provide whenever it’s asked for.", "It has to be big enough for a bad week of margin calls, and drawn before everyone else is asking."),

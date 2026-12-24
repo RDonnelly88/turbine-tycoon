@@ -1,4 +1,4 @@
-import { VAR_LIMIT, covered, has, open, today, value, varNow, type Kingsley } from "@/lib/kingsley/company";
+import { VAR_LIMIT, covered, dealsCash, has, open, today, value, varNow, type Kingsley } from "@/lib/kingsley/company";
 import { RIVAL, RIVAL_IN_FULL, rivalWorth } from "@/lib/kingsley/rival";
 import { startOf } from "@/lib/kingsley/starts";
 import { FREEZE, THAW, WINTER } from "@/lib/kingsley/year";
@@ -95,7 +95,7 @@ export const THOUGHTS: Record<Talker, Line[]> = {
     "I’ve never met a queue I couldn’t make shorter with a form.",
   ],
   catriona: [
-    [(s) => s.month.margin < -2, "We’ve made a profit and we’ve got less money. I love this job."],
+    [(s) => dealsCash(s.month) < -2, "We’ve made a profit and we’ve got less money. I love this job."],
     [loathed, "The regulator’s letter has pictures. It’s never good when there are pictures."],
     [(s) => s.profit > 20, "That’s a good number. I’ve checked it twice, for the pleasure of it."],
     "Bad news early, good news never. That’s all I ask.",

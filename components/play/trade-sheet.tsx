@@ -5,10 +5,10 @@ import { LineChart } from "@/components/line-chart";
 import { inMillions } from "@/components/parts";
 import { Tip } from "@/components/play/coach";
 import { SellAhead } from "@/components/play/sell-ahead";
-import { Rich, Sheet } from "@/components/rich";
+import { Rich, Sheet, ShowMe } from "@/components/rich";
 import { Go, Quiet } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { NOTHING, band, coming, covered, deal, gap, has, homesAhead, marginFor, open, soldGain, today, windAhead, type Kingsley } from "@/lib/kingsley/company";
+import { NOTHING, band, coming, covered, cushion, deal, gap, has, homesAhead, open, soldGain, swing, today, windAhead, type Kingsley } from "@/lib/kingsley/company";
 import { reach } from "@/lib/kingsley/goals";
 import { DAYS, WINTER, dateOf, hoursLeft, year } from "@/lib/kingsley/year";
 import { normal, random, hash } from "@/lib/random";
@@ -91,13 +91,14 @@ function Cover({ s }: { s: Kingsley }) {
           {`${due ? `The upright line is all the power you should have${bought ? ", with what you’ve bought" : ""}: **${Math.round(due)} MW**.` : "You’ve no power coming at all."} ${left > 0 ? `**${left} MW** of it isn’t sold, so you’re [[long]].` : left < 0 ? `You’ve promised **${-left} MW**${due ? " more than that" : ""}, so you’re [[short]].` : "It’s all sold, so you’re [[flat]]."}`}
         </Rich>
       </p>
-      <dl aria-label="What a change in the price would do" className="mt-3 grid grid-cols-2 gap-2">
+      <p className="mt-3 font-bold">What you’d earn over the winter</p>
+      <dl aria-label="What a change in the price would do" className="mt-1.5 grid grid-cols-2 gap-2">
         {[-MOVE, MOVE].map((move) => {
           const change = (open(s) * hoursLeft(s.day) * move) / 1e6;
           return (
             <div key={move} className="rounded-xl bg-soft px-3 py-2">
               <dt className="text-[15px]">
-                Price {move < 0 ? "falls" : "rises"} £{MOVE}
+                If it {move < 0 ? "falls" : "rises"} £{MOVE}
               </dt>
               <dd className={cn("display text-xl tabular-nums", change <= -0.05 ? "text-bad" : change >= 0.05 && "text-good")}>{Math.abs(change) < 0.05 ? "No change" : inMillions(change, true)}</dd>
             </div>
@@ -105,6 +106,46 @@ function Cover({ s }: { s: Kingsley }) {
         })}
       </dl>
     </section>
+  );
+}
+
+/** What the deals do to the bank balance between now and the winter, which isn't what they'll earn. */
+function Cash({ s }: { s: Kingsley }) {
+  if (!s.sold)
+    return (
+      <div className="mt-4 rounded-xl bg-soft px-4 py-3">
+        <h3 className="font-bold">What it does to your cash</h3>
+        <p className="mt-1">Nothing today. After that, the exchange settles up with you each night as the price moves, until the power’s delivered.</p>
+        <ShowMe id="variationmargin">Show me how that works</ShowMe>
+      </div>
+    );
+  const sold = s.sold > 0;
+  const gain = soldGain(s);
+  const tight = s.cash < cushion(s);
+  const pound = money(swing(s, 1) * 1e6);
+  return (
+    <div className="mt-4 rounded-xl bg-soft px-4 py-3">
+      <h3 className="font-bold">What it’s doing to your cash</h3>
+      <p className="mt-1">You don’t get the money for a deal on the day. The exchange settles up with you each night instead, for as long as you hold it.</p>
+      <dl className="mt-2 grid grid-cols-2 gap-2">
+        {[-1, 1].map((way) => {
+          const get = sold === way < 0;
+          return (
+            <div key={way} className="rounded-lg bg-card px-3 py-2">
+              <dt className="text-[15px]">Each £1 it {way < 0 ? "falls" : "rises"}</dt>
+              <dd className={cn("font-bold tabular-nums", get ? "text-good" : "text-bad")}>
+                you {get ? "get" : "pay"} {pound}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
+      <p className="mt-2">
+        <Rich>{`You ${sold ? "sold" : "bought"} at **${price(s.soldAt)}** on average, and it’s **${price(today(s).winter)}** now. On what’s still to be delivered, ${Math.abs(gain) < 0.05 ? "you’re about even" : gain > 0 ? `the exchange has paid you **${inMillions(gain)}**` : `you’ve paid the exchange **${inMillions(-gain)}**`} so far.`}</Rich>
+      </p>
+      {tight && <p className="mt-2 font-semibold text-fair">You have {inMillions(s.cash)}, and a £10 move the wrong way would take {inMillions(swing(s, 10))}. That’s cutting it fine.</p>}
+      <ShowMe id="variationmargin">Show me how that works</ShowMe>
+    </div>
   );
 }
 
@@ -125,7 +166,10 @@ export function TradeSheet({ s, set, onClose, onBuild, tip }: Props) {
   const go = (mw: number) => {
     const at = now.winter - Math.sign(mw) * side;
     const all = inMillions((Math.abs(mw) * hoursLeft(s.day) * at) / 1e6);
-    setLast(mw > 0 ? `Sold ${mw} MW at ${price(at)}. That’s about ${all} of winter income, settled.` : `Bought ${-mw} MW at ${price(at)}, for about ${all} over the winter.`);
+    // What dealing against an earlier deal finishes off. It's been paid already, so it's no use looking for it in the bank
+    const undone = s.sold * mw < 0 ? soldGain(s) * Math.min(1, Math.abs(mw / s.sold)) : 0;
+    const already = Math.abs(undone) < 0.05 ? "No cash moves today." : undone > 0 ? `You made ${inMillions(undone)} on that part, and the exchange has already paid you.` : `You lost ${inMillions(-undone)} on that part, and you’ve already paid it.`;
+    setLast(`${mw > 0 ? `Sold ${mw} MW at ${price(at)}. That fixes about ${all}, to come in over the winter.` : `Bought ${-mw} MW at ${price(at)}, about ${all} over the winter.`} ${already}`);
     set(reach(deal(s, mw)));
   };
   return (
@@ -171,24 +215,7 @@ export function TradeSheet({ s, set, onClose, onBuild, tip }: Props) {
           <p aria-live="polite" className="font-semibold not-empty:mt-2">
             {last}
           </p>
-          {s.sold !== 0 && (
-            <dl className="mt-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 rounded-xl bg-soft px-4 py-3">
-              <dt>Market price when you {s.sold > 0 ? "sold" : "bought"}</dt>
-              <dd className="text-right font-semibold tabular-nums">{price(s.soldAt)}</dd>
-              <dt>
-                <Rich>What it’s [[mtm|gained or lost]] since</Rich>
-              </dt>
-              <dd className="text-right font-semibold tabular-nums">{money(soldGain(s) * 1e6, true)}</dd>
-              {s.sold > 0 && (
-                <>
-                  <dt>
-                    <Rich>Cash you’d hand over as [[variationmargin|margin]] if it rises £10</Rich>
-                  </dt>
-                  <dd className="text-right font-semibold tabular-nums">{money(marginFor(s, 10) * 1e6)}</dd>
-                </>
-              )}
-            </dl>
-          )}
+          <Cash s={s} />
           <div className="mt-5">
             <LineChart name={`${winter}’s price`} unit="£/MWh" values={year(s.seed).slice(from, s.day + 1).map((d) => d.winter)} steps={Math.max(10, s.day - from)} stepName="Day" />
           </div>

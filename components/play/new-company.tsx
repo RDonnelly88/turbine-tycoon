@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Sheet } from "@/components/rich";
+import { Sheet, ShowMe } from "@/components/rich";
 import { Speaker } from "@/components/parts";
 import { Go, Pick, Quiet } from "@/components/ui";
 import { useStored } from "@/hooks/use-stored";
@@ -92,6 +92,7 @@ export function Hello({ s, onClose, onShow }: { s: Kingsley; onClose: () => void
           </li>
         ))}
       </ul>
+      {s.homes > 0 && <ShowMe id="supplier">How do homes make money?</ShowMe>}
       {teach && (
         <Go className="mt-5 w-full" onClick={onShow}>
           Show me how

@@ -1,24 +1,38 @@
 "use client";
 
-import { Rich, Sheet } from "@/components/rich";
+import { Rich, Sheet, ShowMe } from "@/components/rich";
 import { Skills, Speaker, inMillions } from "@/components/parts";
 import { Share } from "@/components/share";
 import { Trophy } from "lucide-react";
 import { Bar, Go, Quiet } from "@/components/ui";
 import { useStored } from "@/hooks/use-stored";
 import { awardsOf } from "@/lib/kingsley/awards";
-import { FACILITY, LINES, LINE_KEYS, VAR_LIMIT, covered, draw, endingOf, good, has, isLast, marginFor, monthName, open, profitOf, value, varNow, type Kingsley, type Month } from "@/lib/kingsley/company";
+import { FACILITY, HOMES_MW, LINES, LINE_KEYS, TARIFF, VAR_LIMIT, changeOf, covered, cushion, dealsCash, draw, endingOf, good, has, isLast, marginFor, monthName, open, profitOf, runningOf, swing, today, value, varNow, type Kingsley, type Month } from "@/lib/kingsley/company";
 import { linkTo } from "@/lib/kingsley/challenge";
 import { record } from "@/lib/kingsley/jobs";
 import { RIVAL, RIVAL_IN_FULL, rivalWorth } from "@/lib/kingsley/rival";
 import { FREEZE, dateOf } from "@/lib/kingsley/year";
 import { BEST } from "@/lib/stores";
-import { num, pct } from "@/lib/units";
+import { money, num, pct } from "@/lib/units";
 
-/** A month by where the money came from, then what it did to the cash. */
+/** The month's cash in a sentence, with whatever moved it most. */
+function story(m: Month) {
+  const [change, running, deals] = [changeOf(m), runningOf(m), dealsCash(m)];
+  const loans = m.loans ?? 0;
+  const parts = [
+    Math.abs(running) >= 0.05 && (running > 0 ? `the business brought in ${inMillions(running)}` : `the business cost ${inMillions(-running)} more than it earned`),
+    Math.abs(deals) >= 0.05 && (deals > 0 ? `the exchange paid you ${inMillions(deals)} on your winter deals` : `the exchange took ${inMillions(-deals)} on your winter deals`),
+    m.spent <= -0.05 && `you spent ${inMillions(-m.spent)} on building and hiring`,
+    Math.abs(loans) >= 0.05 && (loans > 0 ? `you borrowed ${inMillions(loans)}` : `${inMillions(-loans)} went out for other reasons`),
+  ].filter((p) => typeof p === "string");
+  const said = parts.length ? `: ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]}` : "";
+  return `**${Math.abs(change) < 0.05 ? "Your cash hardly moved" : `Your cash went ${change > 0 ? "up" : "down"} ${inMillions(Math.abs(change))}`}**${said}.`;
+}
+
+/** Every penny in and out in a month, and then what that has to do with profit. */
 function Table({ m }: { m: Month }) {
-  const rows = LINE_KEYS.filter((k) => Math.abs(m[k]) >= 0.05);
-  const profit = profitOf(m);
+  const rows = LINE_KEYS.filter((k) => k !== "hedge" && Math.abs(m[k]) >= 0.05);
+  const deals = dealsCash(m);
   const row = (name: string, n: number, bold = false) => (
     <div key={name} className={bold ? "flex justify-between gap-4 border-t-2 border-text py-1.5 font-bold" : "flex justify-between gap-4 py-1"}>
       <dt>
@@ -28,13 +42,40 @@ function Table({ m }: { m: Month }) {
     </div>
   );
   return (
-    <dl>
-      {rows.map((k) => row(LINES[k], m[k]))}
-      {row("Profit", profit, true)}
-      {Math.abs(m.spent) >= 0.05 && row("Building and hiring", m.spent)}
-      {Math.abs(m.margin) >= 0.05 && row("[[variationmargin|Margin]] and loans", m.margin)}
-      {row("Change in cash", profit + m.spent + m.margin, true)}
-    </dl>
+    <>
+      <p className="mb-3 rounded-xl bg-soft px-4 py-3">
+        <Rich>{story(m)}</Rich>
+      </p>
+      <dl>
+        {rows.map((k) => row(LINES[k], m[k]))}
+        {Math.abs(deals) >= 0.05 && row("[[variationmargin|To and from the exchange]]", deals)}
+        {Math.abs(m.spent) >= 0.05 && row("Building and hiring", m.spent)}
+        {Math.abs(m.loans ?? 0) >= 0.05 && row("Loans", m.loans ?? 0)}
+        {row("Change in cash", changeOf(m), true)}
+      </dl>
+      <p className="mt-1 text-[15px]">
+        <Rich>
+          {`**Profit was ${inMillions(profitOf(m))}.** ${m.spent <= -0.05 ? "That leaves out building, as you still own what you built. " : ""}${Math.abs(m.hedge) >= 0.05 ? `It counts ${inMillions(m.hedge, true)} from winter deals that finished this month. The cash for those came or went earlier, a bit each night.` : Math.abs(m.margin) >= 0.05 ? "It leaves out the exchange too, until those deals are finished." : ""}`}
+        </Rich>
+      </p>
+    </>
+  );
+}
+
+/** What the homes are making today, and why. */
+function Homes({ s }: { s: Kingsley }) {
+  if (!s.homes) return null;
+  const { need, power } = today(s);
+  const mw = s.homes * HOMES_MW * need;
+  const made = mw * 24 * (TARIFF - power);
+  return (
+    <>
+      <h3 className="display mt-6 text-xl">Your homes</h3>
+      <p className="mt-1">
+        <Rich>{`Your **${s.homes * 50},000 homes** are using **${Math.round(mw)} MW** today. They pay you **£${TARIFF}** a MWh and it costs **£${Math.round(power)}**, so you’re ${made < 0 ? "losing" : "making"} about **${money(Math.abs(made))}** on them today. ${s.farms ? "When power’s dear they earn you less, but your wind earns more." : "With no wind of your own, there’s nothing to make up for it when power’s dear."}`}</Rich>
+      </p>
+      <ShowMe id="supplier">How do homes make money?</ShowMe>
+    </>
   );
 }
 
@@ -42,8 +83,8 @@ function ruthSays(s: Kingsley, m: Month): string {
   const profit = profitOf(m);
   if (s.day >= FREEZE) return "The forecast’s awful. Get some sleep tonight, because you won’t tomorrow.";
   if (s.trust < 25) return "I’m getting letters about you. If people stop trusting us, I’ll have to run this place myself. Answer your desk.";
-  if (s.cash < 4) return "We’re nearly out of cash. Don’t spend another penny until some comes in.";
-  if (m.margin < -3) return "We made a profit, more or less, and we’ve got less money than before. That’s margin on the hedges. Keep something back for it.";
+  if (s.cash < 4) return `We’re nearly out of cash. ${m.spent < Math.min(-1, dealsCash(m)) ? `It went on building: ${inMillions(-m.spent)} of it this month. ` : dealsCash(m) < -0.5 ? `The exchange had ${inMillions(-dealsCash(m))} of it, as winter power moved against what we’ve dealt. ` : ""}Don’t spend another penny until some comes in.`;
+  if (dealsCash(m) < -3) return "We’re doing fine, and we’ve still got less money than before. That’s the exchange, settling up on our winter deals. Keep something back for it.";
   if (!s.farms) return "Every bit of power our homes use, we’ve had to buy. A wind farm of our own would change that.";
   if (s.farms === 1) return "That wind farm’s doing us proud. Build another as soon as you can, and give it some company.";
   if (!has(s, "desk")) return "Every penny we make depends on the price on the day. I’d like someone to do something about that.";
@@ -82,7 +123,13 @@ export function AccountsSheet({ s, set, onClose }: { s: Kingsley; set: (next: Ki
         <Table m={s.month} />
       </div>
       <Rivals s={s} />
+      <Homes s={s} />
       <h3 className="display mt-6 text-xl">What could go wrong</h3>
+      <h4 className="mt-2 text-lg font-bold">Could you run out of cash?</h4>
+      <p className="mt-1">
+        <Rich>{`You have **${inMillions(s.cash)}**. ${s.sold ? `If winter power moved £10 the wrong way, the exchange would take **${inMillions(swing(s, 10))}**. ` : "You’ve no winter deals, so the exchange can’t ask you for anything. "}With two weeks’ costs, that makes **${inMillions(cushion(s))}** worth keeping back.`}</Rich>
+      </p>
+      <h4 className="mt-4 text-lg font-bold">Could your winter be worth less?</h4>
       {has(s, "risk") ? (
         <div className="mt-2">
           <p className="mb-2 flex justify-between gap-4">
@@ -118,7 +165,7 @@ export function AccountsSheet({ s, set, onClose }: { s: Kingsley; set: (next: Ki
       )}
       {s.months.length > 0 && (
         <>
-          <h3 className="display mt-6 text-xl">Month by month</h3>
+          <h3 className="display mt-6 text-xl">Profit, month by month</h3>
           <ul className="mt-1">
             {s.months.map((m, i) => (
               <li key={monthName(s, i)} className="flex justify-between gap-4 py-1">

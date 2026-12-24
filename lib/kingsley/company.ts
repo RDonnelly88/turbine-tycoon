@@ -60,10 +60,15 @@ export const LINES = {
 export type Line = keyof typeof LINES;
 export const LINE_KEYS = Object.keys(LINES) as Line[];
 type Lines = Record<Line, number>;
-/** A month's profit by where it came from, and the cash that came and went without being profit. */
-export type Month = Lines & { margin: number; spent: number };
+/** A month's profit by where it came from, and the cash that came and went without being profit: to and from the exchange, on building, and from banks. */
+export type Month = Lines & { margin: number; spent: number; loans?: number };
 const EMPTY: Month = { wind: 0, plant: 0, battery: 0, homes: 0, hedge: 0, costs: 0, other: 0, margin: 0, spent: 0 };
 export const profitOf = (m: Month) => LINE_KEYS.reduce((s, k) => s + m[k], 0);
+/** What came in and went out on winter deals. A finished deal's profit has been paid already, so it cancels out here. */
+export const dealsCash = (m: Month) => m.hedge + m.margin;
+/** What everything but the deals brought in, after costs. */
+export const runningOf = (m: Month) => profitOf(m) - m.hedge;
+export const changeOf = (m: Month) => profitOf(m) + m.margin + m.spent + (m.loans ?? 0);
 
 type Live = { id: string; due: number | null };
 export type Kingsley = {
@@ -115,6 +120,8 @@ export type Kingsley = {
   said?: { day: number; text: string; had: number[] };
   /** How many times the cat and the sheep have been patted */
   pats?: number;
+  /** The day the news last said what the exchange had paid or taken */
+  settled?: number;
   /** What the other company's been allowed to have */
   rival?: { farms: number; homes: number };
 };
@@ -183,13 +190,16 @@ function book(s: Kingsley, line: Line, amount: number): Kingsley {
 }
 const spend = (s: Kingsley, amount: number): Kingsley => ({ ...s, cash: s.cash - amount, month: { ...s.month, spent: s.month.spent - amount } });
 
+/** Cash that comes in without having been earned. */
+export const borrow = (s: Kingsley, amount: number): Kingsley => ({ ...s, cash: s.cash + amount, month: { ...s.month, loans: (s.month.loans ?? 0) + amount } });
+
 /** The better people already think of you, the harder it is to go up. */
 const swayed = (s: Kingsley, by: number) => trusted(s.trust + (by > 0 ? (by * (110 - s.trust)) / 55 : by));
 
 /** An effect as the written tasks have them: profit is cash too, but cash isn't always profit. */
 export function apply(s: Kingsley, e: Effect): Kingsley {
   const after = e.profit ? book(s, "other", e.profit) : s;
-  return { ...after, cash: after.cash + (e.cash ?? 0), month: { ...after.month, margin: after.month.margin + (e.cash ?? 0) }, trust: swayed(s, e.trust ?? 0) };
+  return { ...(e.cash ? borrow(after, e.cash) : after), trust: swayed(s, e.trust ?? 0) };
 }
 
 /* What there is to sell, and how much is spoken for */
@@ -213,6 +223,12 @@ export const varNow = (s: Kingsley) => simpleVar(open(s) * hoursLeft(s.day), tod
 export const VAR_LIMIT = 4;
 /** What the exchange would ask for if the price rose by this much. */
 export const marginFor = (s: Kingsley, rise: number) => Math.max(0, (s.sold * hoursLeft(s.day) * rise) / 1e6);
+/** What a move in the price would send to the exchange, or bring back from it, that night. */
+export const swing = (s: Kingsley, by: number) => (Math.abs(s.sold) * hoursLeft(s.day) * by) / 1e6;
+/** What a day costs before anything's earned. */
+const dailyCosts = (s: Kingsley) => 0.022 + 0.05 * s.farms + (s.plant ? 0.035 : 0) + (s.battery ? 0.006 : 0) + s.seats.reduce((n, k) => n + SEATS[k].wage, 0) + s.loan * 0.0002;
+/** What's worth keeping in the bank: two weeks of costs, and enough for the price to go the wrong way by £10. */
+export const cushion = (s: Kingsley) => dailyCosts(s) * 14 + swing(s, 10);
 export const soldGain = (s: Kingsley) => ((s.soldAt - today(s).winter) * s.sold * hoursLeft(s.day)) / 1e6;
 /** Where the glide path says the cover should be: nothing in April, 70% by October. */
 export function band(day: number): [number, number] {
@@ -291,7 +307,7 @@ export const addFarm = (s: Kingsley, cost: number): Kingsley => ({ ...spend(s, c
 
 export function draw(s: Kingsley): Kingsley {
   if (!has(s, "facility") || s.loan > 0) return s;
-  return tell({ ...s, cash: s.cash + FACILITY, loan: FACILITY, month: { ...s.month, margin: s.month.margin + FACILITY } }, `Kingsley has drawn £${FACILITY}m from its banks.`);
+  return tell({ ...borrow(s, FACILITY), loan: FACILITY }, `Kingsley has drawn £${FACILITY}m from its banks.`);
 }
 
 /* The day itself */
@@ -339,6 +355,14 @@ const HEADLINES: Record<number, string> = {
 const FULL = "What a wind! But the wires south are full, so your turbines have to wait their turn.";
 
 const START_COST = 0.04;
+/** The least the exchange has to move for it to be news, in £m, and how many days before it's news again */
+const WORTH_SAYING = 0.4;
+const SAID_AGAIN = 7;
+function overnight(s: Kingsley, paid: number, moved: number) {
+  const by = Math.abs(moved) >= 1 ? `£${Math.round(Math.abs(moved))}` : `${Math.round(Math.abs(moved) * 100)}p`;
+  const amount = `£${Math.abs(paid).toFixed(1)}m`;
+  return `Winter power went ${moved > 0 ? "up" : "down"} ${by} overnight, so the exchange ${paid < 0 ? `took ${amount} from` : `paid ${amount} to`} you on the winter you’ve ${s.sold > 0 ? "sold" : "bought"}.`;
+}
 /** One day's trading, and everything that happens overnight. */
 export function tick(was: Kingsley): Kingsley {
   if (was.over) return was;
@@ -358,9 +382,9 @@ export function tick(was: Kingsley): Kingsley {
   s = { ...s, plantOn: on };
   if (s.battery) s = book(s, "battery", (480 * now.spread * 0.82) / 1e6);
   if (s.homes) s = book(s, "homes", worth(s.homes * HOMES_MW * now.need, TARIFF - now.power));
-  const wages = s.seats.reduce((n, k) => n + SEATS[k].wage, 0);
-  s = book(s, "costs", -(0.022 + 0.05 * s.farms + (s.plant ? 0.035 : 0) + (s.battery ? 0.006 : 0) + wages + s.loan * 0.0002));
+  s = book(s, "costs", -dailyCosts(s));
 
+  let paid = 0;
   // Hedges: today's part is settled, and the rest is valued at tonight's price
   if (s.sold) {
     const delivers = s.day >= WINTER;
@@ -371,6 +395,7 @@ export function tick(was: Kingsley): Kingsley {
     s = book(s, "hedge", settled);
     const only = inCash - settled + margin;
     s = { ...s, cash: s.cash + only, month: { ...s.month, margin: s.month.margin + only } };
+    paid = margin;
   }
   s = { ...s, day: s.day + 1, mark: y[s.day + 1].winter };
 
@@ -389,6 +414,11 @@ export function tick(was: Kingsley): Kingsley {
   }
   if (has(s, "risk") && s.day % 14 === 0 && s.day < FREEZE && varNow(s) > VAR_LIMIT) s = tell({ ...s, trust: trusted(s.trust - 1) }, `Morag has reported you over your VaR limit: £${varNow(s).toFixed(1)}m against £${VAR_LIMIT}m.`);
   if (y[s.day].full && s.farms) s = tell(s, FULL);
+  if (Math.abs(paid) >= WORTH_SAYING && s.day - (s.settled ?? -SAID_AGAIN) >= SAID_AGAIN && s.day < FREEZE - 9) s = { ...tell(s, overnight(s, paid, s.mark - was.mark)), settled: s.day };
+  // The first time it's a lot, the clock stops for it
+  if (paid < 0 && dealsCash(s.month) < -WORTH_SAYING && !s.flags.includes("told:cash") && s.day < FREEZE - 9) s = { ...s, flags: [...s.flags, "told:cash"], notices: [...s.notices, "cash"] };
+  // And the first time the homes cost more than they pay
+  if (s.homes && now.power > TARIFF + 4 && !s.flags.includes("told:homes") && s.day < FREEZE - 9) s = { ...tell(s, `Power’s £${Math.round(now.power)} today and your homes pay £${TARIFF}, so you’re losing money on them. ${s.farms ? "Your wind’s earning more, though." : "Some wind of your own would help."}`), flags: [...s.flags, "told:homes"] };
   if (HEADLINES[s.day]) s = tell(s, HEADLINES[s.day]);
 
   if (s.cash < 0 && has(s, "facility") && !s.loan) s = draw(s);

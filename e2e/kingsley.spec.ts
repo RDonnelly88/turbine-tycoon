@@ -146,9 +146,11 @@ test("the freeze, played well, all the way to the end", async ({ page }) => {
       await doTask(page, task);
       await page.getByRole("dialog").getByRole("button", { name: task.kind === "scene" ? "Right" : "Back to work" }).click();
       answered++;
-    } else if (kind === "month") await page.getByRole("button", { name: /^On to|^See how it ended/ }).click();
+    } else if (kind === "cash") await page.getByRole("button", { name: "Back to work" }).click();
+    else if (kind === "month") await page.getByRole("button", { name: /^On to|^See how it ended/ }).click();
     else await page.clock.runFor(400);
-    await expect(async () => expect((await saved(page)).notices.length === 0 || (await page.getByRole("dialog").count()) > 0).toBe(true)).toPass();
+    await expect(async () => expect((await saved(page)).notices.length === 0 || (await page.getByRole("dialog").count()) > 0).toBe(true)).toPass({ timeout: 5000 });
+    expect(errors).toEqual([]);
   }
   expect(answered).toBeGreaterThan(7);
   await expect(page.getByRole("dialog", { name: /^Kingsley came through/ })).toBeVisible();
@@ -302,4 +304,47 @@ test("the tannoy has its say, and the year ends with awards", async ({ page }) =
   await openAt(page, { ...grown(320), over: "done", notices: ["end"], pats: 12 });
   await expect(page.getByRole("heading", { name: "The office awards" })).toBeVisible();
   await expect(page.getByText("Friend to All Animals")).toBeVisible();
+});
+
+test("it says where the cash is going: on the screen, in the accounts and when dealing", async ({ page }) => {
+  const s: Kingsley = { ...grown(60), sold: 60, soldAt: 120, cash: 2.6, flags: [], notices: ["cash"] };
+  s.month = { ...s.month, wind: 3, costs: -2, plant: 0, homes: 0, battery: 0, other: 0, hedge: 0.5, margin: -1.5, spent: -4, loans: 0 };
+  await openAt(page, s);
+  const why = page.getByRole("dialog", { name: "Where’s your cash going?" });
+  await expect(why).toContainText("the exchange has taken £1m");
+  await why.getByRole("slider").fill("100");
+  await expect(why).toContainText("You’ve paid the exchange £10");
+  await expect(why).toContainText("It always comes to £90");
+  await why.getByRole("button", { name: "Back to work" }).click();
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: /running \+£1\.0m exchange −£1\.0m built −£4\.0m/ }).click();
+  const accounts = page.getByRole("dialog", { name: "Accounts" });
+  await expect(accounts).toContainText("Your cash went down £4m: the business brought in £1m, the exchange took £1m on your winter deals and you spent £4m on building and hiring.");
+  await expect(accounts).toContainText("Profit was £1.5m.");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Build", exact: true }).click();
+  await expect(page.getByText(/cutting it fine/).first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Trade", exact: true }).click();
+  await page.getByRole("button", { name: "Buy 20 MW" }).click();
+  await expect(page.getByText(/You (made|lost) £.* on that part, and .* already paid/)).toBeVisible();
+  await expect(page.getByText(/^you pay £/)).toBeVisible();
+});
+
+test("it says how homes make money, and what makes it safer", async ({ page }) => {
+  await openAt(page, { ...grown(100), homes: 2, notices: [] });
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "Accounts", exact: true }).click();
+  await expect(page.getByText(/Your 100,000 homes are using \d+ MW today/)).toBeVisible();
+  await page.getByRole("button", { name: "How do homes make money?" }).click();
+  const how = page.getByRole("dialog", { name: "Supplier" });
+  await expect(how).toContainText("You make today£12k");
+  await how.getByRole("slider").fill("250");
+  await expect(how).toContainText("You lose today£45k");
+  await how.getByText("Bought in summer").click();
+  await expect(how).toContainText("You make today£12k");
+  await how.getByText("Your own wind").click();
+  await expect(how).toContainText("You make today£57k");
+  await how.getByRole("slider").fill("60");
+  await expect(how).toContainText("You make today£57k");
 });

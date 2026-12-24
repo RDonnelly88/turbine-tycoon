@@ -56,6 +56,10 @@ export function SellAhead({ title, button, onClose, onGo }: { title: string; but
       <p className="mt-1">
         <Rich>{"Selling. You make the power, so you start out [[long]]. The people buying are suppliers, who’ll need it for their customers. You’d only buy to undo a sale, or if you’d promised more than the wind will make."}</Rich>
       </p>
+      <h3 className="display mt-5 text-xl">When do you get the money?</h3>
+      <p className="mt-1">
+        <Rich>{"In winter, as the power’s delivered. **Nothing comes in on the day you sell.** Until then the exchange settles up with you each night: you pay when the price goes up, and get paid when it goes down. So keep some cash by. [[variationmargin|Try it with small numbers]]."}</Rich>
+      </p>
       <Go className="mt-5 w-full" onClick={onGo}>
         {button}
       </Go>
