@@ -22,6 +22,8 @@
     "pictures": "tsx scripts/pictures.ts"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/blob": "^3.0.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.50.0",
     "next": "^16.5.3",

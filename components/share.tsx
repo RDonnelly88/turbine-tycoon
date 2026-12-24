@@ -3,16 +3,15 @@
 import { useState } from "react";
 import { Check, Share2 } from "lucide-react";
 import { Quiet } from "@/components/ui";
-import { SITE } from "@/lib/site";
 
-/** Hands a line and the link to whatever the phone shares with, or copies them where it can't. */
-export function Share({ text }: { text: string }) {
+/** Hands a line and a link to whatever the phone shares with, or copies them where it can't. */
+export function Share({ text, url }: { text: string; url: string }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
     try {
-      if (navigator.share) await navigator.share({ title: "Spark Spread", text, url: SITE });
+      if (navigator.share) await navigator.share({ title: "Spark Spread", text, url });
       else {
-        await navigator.clipboard.writeText(`${text} ${SITE}`);
+        await navigator.clipboard.writeText(`${text} ${url}`);
         setCopied(true);
       }
     } catch {
@@ -22,7 +21,7 @@ export function Share({ text }: { text: string }) {
   return (
     <Quiet onClick={share}>
       {copied ? <Check className="size-5" aria-hidden /> : <Share2 className="size-5" aria-hidden />}
-      {copied ? "Copied, ready to paste" : "Share how it went"}
+      {copied ? "Copied, ready to paste" : "Challenge someone"}
     </Quiet>
   );
 }

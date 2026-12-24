@@ -7,7 +7,7 @@ import { Sources } from "@/components/sources";
 import { Card, GO, MAIN, PageHead } from "@/components/ui";
 import { openAt } from "@/lib/place";
 import { WHY } from "@/lib/steps/why";
-import { AHEAD, CAP, GAS, GRID, NESO, OFGEM, PLAN, REVIEW, SPICE, UCL, type Source } from "@/lib/today";
+import { AHEAD, CAP, ECIU, GAS, GRID, NESO, OFGEM, PLAN, REVIEW, SAVED, SPICE, UCL, WIND, WORTH, type Source } from "@/lib/today";
 import { cn } from "@/lib/cn";
 import { num } from "@/lib/units";
 
@@ -24,11 +24,21 @@ const SHORT: { figure: string; of: string; answer: string[]; sources: Source[]; 
     go: "Guess the bill",
   },
   {
+    figure: "About a third",
+    of: "off the price of power in 2025, thanks to wind",
+    answer: [
+      `Wind farms have no fuel to buy, so they go first and the dearest gas plants stay off. That brings the price down for everyone. The ECIU, a think tank, estimates that power would have cost £${WIND.without} a MWh in 2025 without wind. It cost £${WIND.with}.`,
+      `Wind made about ${WIND.made}% of Britain’s power that year, more than anything else did. Support for it is paid for on bills. UCL researchers put that at £${SAVED.support} billion from 2010 to 2023, and think Britain ended up about £${SAVED.net} billion better off even so. Both are estimates, and people argue about the size of them, but they point the same way.`,
+    ],
+    sources: [ECIU, WORTH],
+    go: "Take the wind away",
+  },
+  {
     figure: `£${GRID.wires} billion`,
     of: "is what full wires cost Britain in the year to March 2026",
     answer: [
-      "A lot of the wind’s in Scotland, and a lot of the people are in England. On a windy day the wires between them fill up. That’s a [[constraint]]. Someone has to be paid to stop on one side, and someone else to start on the other.",
-      `So wind farms do get paid to stop. But about ${GRID.replacing * 100}% of the cost of turning wind down is the replacement power, and that’s nearly always gas.`,
+      "The wind’s there. The wires aren’t. A lot of the wind’s in Scotland, a lot of the people are in England, and on a windy day the cables between them fill up. That’s a [[constraint]]. Someone has to be paid to stop on one side, and someone else to start on the other.",
+      `So wind farms do get paid to stop, when they’d sooner be running. But about ${GRID.replacing * 100}% of the cost of turning wind down is the replacement power, and that’s nearly always gas.`,
     ],
     sources: [NESO],
     go: "Clear the wires",
@@ -55,7 +65,7 @@ const SHORT: { figure: string; of: string; answer: string[]; sources: Source[]; 
 export function Why() {
   return (
     <main className={MAIN}>
-      <PageHead title={WHY.title} help="Four short answers, and where the figures come from. Or work them out for yourself: there’s a puzzle behind each one." />
+      <PageHead title={WHY.title} help="Five short answers, and where the figures come from. Or work them out for yourself: there’s a puzzle behind each one." />
       <div className="flex flex-col gap-4">
         {SHORT.map((s, i) => (
           <Card key={s.figure}>

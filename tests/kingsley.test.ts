@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { best as bestPlan } from "@/lib/dispatch";
-import { IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, has, newKelpie, profitOf, readKelpie, value, type Buy, type Kelpie } from "@/lib/kelpie/company";
-import { CRISIS } from "@/lib/kelpie/crisis";
-import { GOALS } from "@/lib/kelpie/goals";
-import { JOBS, job, scoreOf, settle, taskFor } from "@/lib/kelpie/jobs";
-import { LESSONS, lessonAt, tipFor } from "@/lib/kelpie/lesson";
-import { headOf } from "@/lib/kelpie/map";
-import { nextDay } from "@/lib/kelpie/run";
-import { DAYS, FREEZE, year } from "@/lib/kelpie/year";
+import { IDEA_KEYS, blocked, buy, costOf, covered, deal, draw, endingOf, good, has, newKingsley, profitOf, readKingsley, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
+import { linkTo, readChallenge, weekSeed } from "@/lib/kingsley/challenge";
+import { goalsOf } from "@/lib/kingsley/goals";
+import { DATED, JOBS, job, scoreOf, settle, taskFor } from "@/lib/kingsley/jobs";
+import { LESSONS, lessonAt, tipFor } from "@/lib/kingsley/lesson";
+import { headOf } from "@/lib/kingsley/map";
+import { rivalWorth } from "@/lib/kingsley/rival";
+import { nextDay } from "@/lib/kingsley/run";
+import { STARTS, START_KEYS, startOf, type StartKey } from "@/lib/kingsley/starts";
+import { DAYS, FREEZE, year } from "@/lib/kingsley/year";
 import { marginal, type Answer } from "@/lib/marking";
 import type { Option, Task } from "@/lib/tasks";
 import { TERMS } from "@/lib/terms";
@@ -39,17 +41,28 @@ function perfect(t: Task): Answer {
 }
 const awful = (t: Task): Answer => (setsOf(t).length ? pick(t, (a, b) => a < b) : { tries: 2, given: 0, said: {}, causes: {}, statuses: {}, picks: [99], on: [false, false, false, false, false, false] });
 
-type Robot = { buys: Buy[]; cover?: number; answer?: (t: Task) => Answer };
+type Robot = { buys: Buy[]; cover?: number; answer?: (t: Task) => Answer; start?: StartKey };
 const PLAN: Buy[] = ["farm", "desk", "office", "homes", "farm", "homes", "risk", "plant", "battery", "board", "homes", "farm", "homes", "homes"];
 
+/** What a sensible player would build from each start. */
+const PLANS: Record<StartKey, Buy[]> = {
+  wind: PLAN,
+  winter: ["battery", "board", "farm"],
+  breezy: ["desk", "office", "battery", "homes", "homes", "risk", "board", "homes", "farm", "homes"],
+  green: ["farm", "desk", "office", "homes", "farm", "homes", "risk", "battery", "board", "homes", "farm"],
+  homes: ["farm", "office", "farm", "risk", "battery", "board", "farm", "plant", "farm"],
+};
+/** Whether an auction's been announced, and a careful player would be keeping some money by for it. */
+const saving = (s: Kingsley) => ["r-hill", "r-hill-two"].some((id) => `${id}-soon` in s.answers && !(id in s.answers) && s.day <= DATED.find((d) => d.id === id)!.day);
+
 /** Plays a whole year the same way every day. */
-function play(seed: number, { buys, cover = 0, answer }: Robot, each?: (s: Kelpie) => void): Kelpie {
-  let s = newKelpie(seed);
+function play(seed: number, { buys, cover = 0, answer, start }: Robot, each?: (s: Kingsley) => void): Kingsley {
+  let s = newKingsley(seed, start);
   const queue = [...buys];
   while (!s.over) {
     s = { ...s, notices: [] };
     if (answer) for (const l of s.live) s = settle(s, l.id, answer(taskFor(s, l.id)!));
-    if (queue.length && !blocked(s, queue[0]) && s.cash - costOf(s, queue[0]) >= 2) s = buy(s, queue.shift()!);
+    if (queue.length && !saving(s) && !blocked(s, queue[0]) && s.cash - costOf(s, queue[0]) >= 2) s = buy(s, queue.shift()!);
     if (answer) for (const i of IDEA_KEYS) if (!blocked(s, i)) s = buy(s, i);
     if (cover && has(s, "desk") && s.day % 14 === 0 && s.day < FREEZE - 10 && covered(s) < cover * Math.min(1, s.day / 183) - 0.05) s = deal(s, 20);
     each?.(s);
@@ -60,7 +73,7 @@ function play(seed: number, { buys, cover = 0, answer }: Robot, each?: (s: Kelpi
 const SEEDS = [1, 2, 3, 4];
 const well: Robot = { buys: PLAN, cover: 0.75, answer: perfect };
 
-describe("a year at Kelpie", () => {
+describe("a year at Kingsley", () => {
   it("is the same year for the same seed, and a different one for another", () => {
     expect(year(7)).toEqual(year(7));
     expect(year(7)[100].power).not.toBe(year(8)[100].power);
@@ -80,7 +93,7 @@ describe("a year at Kelpie", () => {
       expect(s.over, `seed ${seed}`).toBe("done");
       expect(value(s)).toBeGreaterThan(150);
       expect(s.trust).toBeGreaterThan(75);
-      expect(s.goal).toBe(GOALS.length);
+      expect(s.goal).toBe(goalsOf(s).length);
       expect(endingOf(s).title).toContain("people noticed");
     }
   });
@@ -94,7 +107,7 @@ describe("a year at Kelpie", () => {
   });
 
   it("keeps its books straight every day", () => {
-    let s = newKelpie(3);
+    let s = newKingsley(3);
     play(3, well, (now) => {
       const months = [...now.months, now.month];
       const profit = months.reduce((n, m) => n + profitOf(m), 0);
@@ -106,15 +119,103 @@ describe("a year at Kelpie", () => {
       s = now;
     });
     // And it's all there after a trip through storage
-    expect(readKelpie(JSON.parse(JSON.stringify(s)))).toEqual(s);
-    expect(readKelpie({ day: "soon" })).toBeNull();
-    expect(readKelpie(null)).toBeNull();
+    expect(readKingsley(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    expect(readKingsley({ day: "soon" })).toBeNull();
+    expect(readKingsley(null)).toBeNull();
+  });
+});
+
+describe("the other ways to start", () => {
+  it("can all be played well to the end, and most of them won", () => {
+    for (const start of START_KEYS) {
+      const ends = SEEDS.map((seed) =>
+        play(seed, { ...well, start, buys: PLANS[start] }, (s) => {
+          expect(covered(s), `${start}, day ${s.day}`).toBeGreaterThanOrEqual(0);
+          for (const n of [s.cash, s.trust, value(s), covered(s), rivalWorth(s)]) expect(Number.isFinite(n), `${start}, day ${s.day}`).toBe(true);
+        }),
+      );
+      for (const s of ends) {
+        expect(s.over, start).toBe("done");
+        expect(s.goal, start).toBe(goalsOf(s).length);
+        expect(good(s).homes, start).toBeGreaterThan(20_000);
+      }
+      expect(ends.filter((s) => value(s) > rivalWorth(s)).length, start).toBeGreaterThanOrEqual(2);
+    }
+  });
+  it("never ends well for someone who does nothing", () => {
+    for (const start of START_KEYS) for (const seed of SEEDS) {
+      const s = play(seed, { buys: [], start });
+      expect(s.over !== "done" || value(s) < value(play(seed, { ...well, start, buys: PLANS[start] })), start).toBe(true);
+    }
+  });
+  it("begin on the first of a month, with something to say", () => {
+    for (const k of START_KEYS) {
+      const s = newKingsley(4, k);
+      expect(s.day).toBe(STARTS[k].day);
+      expect(s.goal).toBe(0);
+      expect(blocked({ ...s, seats: ["board"], ideas: [], know: 99, cash: 99 }, "facility") !== null).toBe(s.loan > 0);
+      expect(JSON.stringify(startOf(s))).not.toMatch(/'/);
+      expect(readKingsley(JSON.parse(JSON.stringify(s)))).toEqual(JSON.parse(JSON.stringify(s)));
+    }
+    expect(readKingsley({ ...newKingsley(1), start: "gold" })).toBeNull();
+  });
+});
+
+describe("the other company", () => {
+  const at = (id: string): Kingsley => {
+    const j = DATED.find((d) => d.id === id)!;
+    const s: Kingsley = { ...newKingsley(6), cash: 40, day: j.day };
+    return { ...s, facts: { [id]: j.facts!(s) }, live: [{ id, due: j.day + 8 }] };
+  };
+  it("loses a hill to a middling bid, wins it from a low one, and lets a high one overpay", () => {
+    for (const id of ["r-hill", "r-hill-two"]) {
+      const s = at(id);
+      const own = costOf(s, "farm");
+      const [low, mid, high] = [0, 1, 2].map((n) => settle(s, id, { picks: [n] }));
+      expect(low.farms).toBe(1);
+      expect(rivalWorth(low)).toBeGreaterThan(rivalWorth(s));
+      expect(mid.farms).toBe(2);
+      expect(s.cash - mid.cash).toBeLessThan(own);
+      expect(high.farms).toBe(2);
+      expect(s.cash - high.cash).toBeGreaterThan(own);
+      const [, a, b, c, theirs, lowBid, midBid] = s.facts[id];
+      expect(lowBid).toBeLessThan(theirs);
+      expect(midBid).toBeGreaterThan(Math.max(a, b, c, theirs));
+    }
+  });
+  it("takes a hill that nobody bid for", () => {
+    let s: Kingsley = { ...newKingsley(6), cash: 3 };
+    while (s.day < DATED.find((d) => d.id === "r-hill")!.day) s = { ...nextDay(s), notices: [], live: [], cash: 3 };
+    expect(s.rival?.farms).toBe(1);
+  });
+});
+
+describe("a year to share", () => {
+  it("goes into a link and comes out the same", () => {
+    for (const start of START_KEYS) {
+      const s: Kingsley = { ...newKingsley(987_654_321, start), over: "done" };
+      const url = new URL(linkTo(s));
+      expect(readChallenge(url.search)).toEqual({ seed: s.seed, start, beat: Math.round(value(s)) });
+      expect(readChallenge(new URL(linkTo({ ...s, over: "sold" })).search)?.beat).toBeUndefined();
+    }
+  });
+  it("takes no notice of a link that isn’t one", () => {
+    for (const q of ["", "?utm_source=linkedin", "?year=", "?year=zzzzzz", "?year=<b>", "?year=abc&start=gold", "?start=constructor"]) expect(readChallenge(q), q).toBeNull();
+    expect(readChallenge("?year=abc&beat=-5")?.beat).toBeUndefined();
+    expect(readChallenge("?start=winter")).toEqual({ seed: weekSeed(), start: "winter", beat: undefined });
+  });
+  it("is the same all week, and new on Monday", () => {
+    const monday = Date.UTC(2026, 11, 28);
+    const day = 86_400_000;
+    for (let d = 0; d < 7; d++) expect(weekSeed(monday + d * day)).toBe(weekSeed(monday));
+    expect(weekSeed(monday - 1)).not.toBe(weekSeed(monday));
+    expect(weekSeed(monday + 7 * day)).not.toBe(weekSeed(monday));
   });
 });
 
 describe("the tutorial", () => {
   it("goes from the first step to a first sale and out the other end", () => {
-    let s: Kelpie = { ...newKelpie(1), lesson: 0 };
+    let s: Kingsley = { ...newKingsley(1), lesson: 0 };
     const steps: number[] = [];
     for (let at = lessonAt(s); at !== null; at = lessonAt(s)) {
       steps.push(at);
@@ -134,16 +235,16 @@ describe("the tutorial", () => {
     expect(tipFor(s, "trade")).toBeUndefined();
   });
   it("never asks for what’s been done, or can’t be", () => {
-    const stuck = (s: Kelpie) => LESSONS.filter((l, i) => l.task && lessonAt({ ...s, lesson: i }) === i).length;
-    expect(stuck({ ...newKelpie(1), cash: 0.2 })).toBe(0);
-    expect(stuck(deal(buy(newKelpie(1), "desk"), 20))).toBe(0);
+    const stuck = (s: Kingsley) => LESSONS.filter((l, i) => l.task && lessonAt({ ...s, lesson: i }) === i).length;
+    expect(stuck({ ...newKingsley(1), cash: 0.2 })).toBe(0);
+    expect(stuck(deal(buy(newKingsley(1), "desk"), 20))).toBe(0);
     // Games from before there was one
-    expect(lessonAt({ ...newKelpie(1), lesson: undefined })).toBeNull();
+    expect(lessonAt({ ...newKingsley(1), lesson: undefined })).toBeNull();
   });
 });
 
 describe("spending and dealing", () => {
-  const start = newKelpie(5);
+  const start = newKingsley(5);
   it("won’t buy what can’t be afforded, or what needs something first", () => {
     expect(blocked({ ...start, cash: 1 }, "farm")).toBe("Not enough cash");
     expect(buy({ ...start, cash: 1 }, "farm").farms).toBe(1);
@@ -161,7 +262,7 @@ describe("spending and dealing", () => {
     expect(back.profit).toBeGreaterThan(desk.profit - 0.1);
   });
   it("draws the bank facility once", () => {
-    const ready: Kelpie = { ...start, seats: ["board"], ideas: ["facility"] };
+    const ready: Kingsley = { ...start, seats: ["board"], ideas: ["facility"] };
     const drawn = draw(ready);
     expect(drawn.cash - ready.cash).toBe(drawn.loan);
     expect(draw(drawn)).toBe(drawn);
@@ -170,20 +271,22 @@ describe("spending and dealing", () => {
 
 /** Every job, with the figures it had in a few different years. */
 const seen = new Map<string, Task>();
-const gather = (s: Kelpie, which: string) => {
+const gather = (s: Kingsley, which: string) => {
   for (const id of Object.keys(s.answers)) seen.set(`${id}/${which}`, taskFor(s, id)!);
 };
 for (const seed of SEEDS)
   for (const cover of [0, 0.75])
     gather(play(seed, { ...well, cover }), `${seed}/${cover}`);
 gather(play(1, { buys: ["homes", "homes"], answer: perfect }), "small");
-for (const j of [...JOBS, ...CRISIS]) if (!j.facts) seen.set(j.id, j.task([]));
+for (const start of START_KEYS) gather(play(2, { ...well, start, buys: PLANS[start] }), start);
+gather(play(3, { buys: [], answer: perfect, start: "homes" }), "homes/idle");
+for (const j of [...JOBS, ...DATED]) if (!j.facts) seen.set(j.id, j.task([]));
 
 describe("the jobs", () => {
   it("all exist, once each, with someone to ask them and words that fit in a bubble", () => {
-    const ids = [...JOBS, ...CRISIS].map((j) => j.id);
+    const ids = [...JOBS, ...DATED].map((j) => j.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const j of [...JOBS, ...CRISIS]) {
+    for (const j of [...JOBS, ...DATED]) {
       expect(job(j.id)).toBe(j);
       expect(j.label.length, j.label).toBeLessThanOrEqual(24);
       expect(headOf(j.who, []), j.id).toBeDefined();

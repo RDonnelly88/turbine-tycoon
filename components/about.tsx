@@ -73,9 +73,11 @@ export function About() {
         <Card>
           <h2 className="display text-2xl">What&rsquo;s made up</h2>
           <ul className="mt-2 flex list-disc flex-col gap-2 pl-5">
-            <li>Kelpie Energy, its people, its power stations and its rules. The rules are built the way these usually are, but each firm&rsquo;s are different.</li>
+            <li>Kingsley Power, Morton, their people, their power stations and their rules. The rules are built the way these usually are, but each firm&rsquo;s are different.</li>
             <li>What things cost. Prices to build are cut down so that a year’s enough to grow in. Your £9m wind farm is a small share of a much bigger bill, with a lender paying the rest.</li>
             <li>One price a day, and one wind speed for all of Britain. Real power’s traded every half hour, and it’s always windy somewhere.</li>
+            <li>The names. If you follow Partick Thistle, a few of them might ring a bell. Nobody here is a real person.</li>
+            <li>The other ways to start. “Just the winter” is the same last two months, with the company already built.</li>
             <li>Know-how. Nobody’s found a way to put it in the bank.</li>
             <li>The week in February. Prices like those have happened, though not all of it to one company at once.</li>
             <li>The offers when you&rsquo;re running the grid, and the few gales a year that stop your wind farms. The real grid has thousands of offers to choose from, and full wires far more often.</li>
@@ -89,6 +91,12 @@ export function About() {
             <li>The trading floor deals in one season only, with a simple spread and no margin calls. Real wind is hedged period by period, and shaped.</li>
             <li>Carbon per MWh uses 0.184 tonnes for each MWh of gas and a plant that&rsquo;s 49.13% efficient, the usual figure for GB spark spreads.</li>
           </ul>
+        </Card>
+        <Card>
+          <h2 className="display text-2xl">What&rsquo;s kept</h2>
+          <p className="mt-2 max-w-[66ch]">
+            Your game and your scores stay on your own device. Visits are counted, without cookies or names. If you send a note with &ldquo;Tell me what you think&rdquo;, your words and the page you were on are kept, and nothing else.
+          </p>
         </Card>
       </div>
     </main>

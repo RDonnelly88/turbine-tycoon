@@ -19,7 +19,7 @@ const { outputFiles } = await build({
   target: "es2022",
   jsx: "automatic",
   minify: true,
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_ONE_FILE": '"yes"' },
   alias: { "next/link": at("artifact/next-link.tsx"), "next/navigation": at("artifact/next-navigation.tsx"), "@": at(".") },
 });
 const css = await postcss([tailwind({ optimize: true })]).process(await readFile(at("app/globals.css")), { from: at("app/globals.css") });

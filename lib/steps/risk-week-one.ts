@@ -42,10 +42,10 @@ export const WEEK_ONE: DayPlan[] = [
         kind: "scene",
         title: "The second line",
         from: "morag",
-        people: ["morag", "dev", "callum", "priya", "euan", "fiona", "catriona", "alasdair"],
+        people: ["morag", "dev", "kris", "priya", "euan", "fiona", "catriona", "alasdair"],
         body: [
-          "Morning. Prices can move Kelpie’s profit by hundreds of millions, so most of what the wind, the hydro and the gas plant will make is sold ahead. That’s the [[hedge|hedging]]. Our job is to know if it’s working.",
-          "Callum’s desk does the trades. They’re the first line: they take the risk and manage it. **You’re the [[threelines|second line]].** You don’t trade. You work out what the exposure really is, check it against the limits, and tell the CFO and the board in words they can use.",
+          "Morning. Prices can move Kingsley’s profit by hundreds of millions, so most of what the wind, the hydro and the gas plant will make is sold ahead. That’s the [[hedge|hedging]]. Our job is to know if it’s working.",
+          "Kris’s desk does the trades. They’re the first line: they take the risk and manage it. **You’re the [[threelines|second line]].** You don’t trade. You work out what the exposure really is, check it against the limits, and tell the CFO and the board in words they can use.",
           "Tap any underlined word for what it means. The policy and a crib sheet of conversions are at the top of the page whenever you need them.",
         ],
       },
@@ -121,7 +121,7 @@ export const WEEK_ONE: DayPlan[] = [
         id: "1-shortcut",
         kind: "choice",
         title: "A friendly offer",
-        from: "callum",
+        from: "kris",
         body: [
           "“Welcome aboard! Listen, your predecessor and I had a tidy arrangement. My desk sends you our exposure figure at eight, you drop it in the pack, and we both get a coffee. Saves you rebuilding it every morning. Deal?”",
         ],
@@ -129,19 +129,19 @@ export const WEEK_ONE: DayPlan[] = [
           {
             text: "“Send it over, please. I’ll still build mine from the deal data, and we can go through any difference before the pack goes out.”",
             marks: { judgement: 2, people: 2 },
-            reply: "Right on both counts. You keep an independent number, and Callum hears about differences from you first and not from the CFO. That’s most of the relationship.",
+            reply: "Right on both counts. You keep an independent number, and Kris hears about differences from you first and not from the CFO. That’s most of the relationship.",
             flag: "independent",
           },
           {
             text: "“Sounds good. You’re closer to the positions than I am, and one agreed number is better for the CFO than two that don’t match. I’ll check it over before it goes out.”",
             marks: { judgement: 0, people: 1 },
-            reply: "Easy, and fatal. If your number is Callum’s number, there’s no second line. Any mistake on the desk goes straight to the CFO with your name on it.",
+            reply: "Easy, and fatal. If your number is Kris’s number, there’s no second line. Any mistake on the desk goes straight to the CFO with your name on it.",
             flag: "copied",
           },
           {
             text: "“Thanks, but no. Risk has to be independent, so I can’t take figures from Trading. Please don’t send me anything, and I’ll let you know if I find a problem.”",
             marks: { judgement: 1, people: 0 },
-            reply: "You’ve kept your independence but thrown away a useful check. Two numbers built separately and compared are better than one. And you’ll need Callum’s help by Wednesday.",
+            reply: "You’ve kept your independence but thrown away a useful check. Two numbers built separately and compared are better than one. And you’ll need Kris’s help by Wednesday.",
           },
         ],
       },
@@ -365,7 +365,7 @@ export const WEEK_ONE: DayPlan[] = [
         body: [`“VaR’s at ${money(var3)} against ${money(LIMITS.var)}. It isn’t a breach. What do we do with it?”`],
         options: [
           {
-            text: "Tell Callum and Morag today, and ask Callum what would take it over and what he’d do then.",
+            text: "Tell Kris and Morag today, and ask Kris what would take it over and what he’d do then.",
             marks: { judgement: 2, people: 2 },
             reply: "That’s what the trigger is for. The conversation’s easy today. It’ll be a lot harder once the limit’s gone.",
             flag: "warned",
@@ -376,9 +376,9 @@ export const WEEK_ONE: DayPlan[] = [
             reply: "The policy says tell both of them the same day. An early warning nobody hears about isn’t one.",
           },
           {
-            text: "Tell Callum to cut the position by a fifth before the close, so there’s room if the market moves overnight.",
+            text: "Tell Kris to cut the position by a fifth before the close, so there’s room if the market moves overnight.",
             marks: { judgement: 0, people: 0 },
-            reply: "The position’s inside its limit and it’s Callum’s to run. Once Risk starts giving trading orders, it’s part of the first line.",
+            reply: "The position’s inside its limit and it’s Kris’s to run. Once Risk starts giving trading orders, it’s part of the first line.",
           },
         ],
       },
@@ -449,7 +449,7 @@ export const WEEK_ONE: DayPlan[] = [
         id: "4-breach",
         kind: "choice",
         title: "“Give it until the close”",
-        from: "callum",
+        from: "kris",
         body: [
           "“We haven’t touched the position! It’s the weather. The forecast’s already easing, and by tonight we’ll be back under. If you report it now you’ll have the CFO in a flap over nothing. Give it until the close, eh?”",
         ],
@@ -457,13 +457,13 @@ export const WEEK_ONE: DayPlan[] = [
           {
             text: "“It’s a passive breach and I’ll say so, but it goes to Catriona now. Can I have your plan by tomorrow?”",
             marks: { judgement: 2, people: 2 },
-            reply: "Same day, called by its right name, with the desk asked for a plan and not blamed. Being clear that it’s a [[passivebreach|passive breach]] is what makes this fair to Callum.",
+            reply: "Same day, called by its right name, with the desk asked for a plan and not blamed. Being clear that it’s a [[passivebreach|passive breach]] is what makes this fair to Kris.",
             flag: "reported",
           },
           {
             text: "“All right, until the close, seeing as you didn’t cause it. If it’s back under by then I’ll put it on the log, and if it isn’t I’ll report it tonight.”",
             marks: { judgement: 0, people: 1 },
-            reply: "It wasn’t back under by the close, and by then Catriona had gone home. Now there are two problems: the breach, and why you sat on it. You’ve also shown Callum that asking works.",
+            reply: "It wasn’t back under by the close, and by then Catriona had gone home. Now there are two problems: the breach, and why you sat on it. You’ve also shown Kris that asking works.",
             flag: "held",
           },
           {
@@ -550,7 +550,7 @@ export const WEEK_ONE: DayPlan[] = [
         answer: m(marginCall),
         unit: "£m",
         dp: 1,
-        hint: "Kelpie has sold, so it pays when the price goes up. MWh × the rise.",
+        hint: "Kingsley has sold, so it pays when the price goes up. MWh × the rise.",
         help: ["season", "million"],
         steps: [`${CLEARED} MW × ${HOURS} h = ${num(volume(CLEARED, "s27"))} MWh`, `${price(powerOn(5, "s27"))} − ${price(powerOn(3, "s27"))} = ${price(powerOn(5, "s27") - powerOn(3, "s27"))}`, `${num(volume(CLEARED, "s27"))} × ${price(powerOn(5, "s27") - powerOn(3, "s27"))} = ${money(marginCall)}`],
         so: "Due in cash, today. The power it hedges won’t be generated or paid for until the summer.",
@@ -573,7 +573,7 @@ export const WEEK_ONE: DayPlan[] = [
             reply: "It isn’t noise. It’s cash that left the bank this morning. Treasury has to fund it, whatever the wind farms are worth.",
           },
           {
-            text: "“You may be right. If prices keep climbing it’ll only get worse, so I’ll ask Callum to buy half of them back today and we’ll see where we are.”",
+            text: "“You may be right. If prices keep climbing it’ll only get worse, so I’ll ask Kris to buy half of them back today and we’ll see where we are.”",
             marks: { judgement: 0, people: 1 },
             reply: "That would lock in the loss, leave the summer’s wind unhedged at the top of a spike, and have Risk directing trades. Three mistakes in one.",
           },
@@ -585,7 +585,7 @@ export const WEEK_ONE: DayPlan[] = [
         title: "Another week like this",
         from: "euan",
         body: [
-          "“All right, what do I need to have ready?” On exchange Kelpie has sold **200 MW** of Sum-27 and **150 MW** of Win-27. If both rose by another **£15**, how much more margin would it have to find, in £ millions? Both seasons are 4,392 hours.",
+          "“All right, what do I need to have ready?” On exchange Kingsley has sold **200 MW** of Sum-27 and **150 MW** of Win-27. If both rose by another **£15**, how much more margin would it have to find, in £ millions? Both seasons are 4,392 hours.",
         ],
         answer: m(volume(350, "s27") * 15),
         unit: "£m",
@@ -608,7 +608,7 @@ export const WEEK_ONE: DayPlan[] = [
             options: [
               { text: `Trading VaR broke its ${money(LIMITS.var)} limit on Thursday, at ${money(var4)}. The position didn’t change. Volatility did.`, marks: { judgement: 2 }, reply: "The breach, the size, the limit and the cause, in two lines." },
               { text: "Trading VaR was elevated towards the end of the week, reflecting challenging market conditions, and remains under close monitoring.", marks: { judgement: 0 }, reply: "It hides a breach behind “elevated”. If she finds out some other way, she won’t trust the next note." },
-              { text: `Trading took on too much risk this week and broke its ${money(LIMITS.var)} VaR limit as a result.`, marks: { judgement: 0 }, reply: "Wrong cause. The desk didn’t trade. You’ve accused Callum of an active breach, in writing, to the CFO." },
+              { text: `Trading took on too much risk this week and broke its ${money(LIMITS.var)} VaR limit as a result.`, marks: { judgement: 0 }, reply: "Wrong cause. The desk didn’t trade. You’ve accused Kris of an active breach, in writing, to the CFO." },
             ],
           },
           {
@@ -616,7 +616,7 @@ export const WEEK_ONE: DayPlan[] = [
             options: [
               { text: `Exchange hedges have cost ${money(marginCall)} this week, and the hedging programme should be reviewed in light of these losses.`, marks: { judgement: 0 }, reply: "Half the picture. It leaves out the gain on the wind output, and invites the wrong decision." },
               { text: `We’ve paid ${money(marginCall)} of margin on exchange hedges. The wind output they cover has gained as much, so it’s a cash timing issue and not a loss.`, marks: { judgement: 2 }, reply: "Cash and economics both there, and kept apart." },
-              { text: "Higher prices are good for Kelpie overall, as we generate more than we supply. The hedges have done what they were meant to do.", marks: { judgement: 0 }, reply: "Broadly true, and no help. It leaves out that cash went out the door." },
+              { text: "Higher prices are good for Kingsley overall, as we generate more than we supply. The hedges have done what they were meant to do.", marks: { judgement: 0 }, reply: "Broadly true, and no help. It leaves out that cash went out the door." },
             ],
           },
           {

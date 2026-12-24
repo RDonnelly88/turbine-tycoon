@@ -54,7 +54,7 @@ export const BOARD: Step = {
           id: "b1-gap",
           kind: "sum",
           title: "What are we short?",
-          from: "callum",
+          from: "kris",
           body: [`“Tomorrow we’ve sold **${num(SOLD)} MW**, right round the clock. The wind and hydro will make **${WIND}** and Ardvane **${GAS}**. How many MWh are we [[short]], over the 24 hours?”`],
           answer: gap,
           unit: "MWh",
@@ -68,7 +68,7 @@ export const BOARD: Step = {
           id: "b1-cover",
           kind: "choice",
           title: "Covering tomorrow",
-          from: "callum",
+          from: "kris",
           body: [`“Day-ahead’s at **£${DAY_AHEAD}**. I’ve never seen it that high, and I’ve been here nineteen years. The auction shuts in twenty minutes. Do we pay it?”`],
           options: [
             {
@@ -201,7 +201,7 @@ export const BOARD: Step = {
               text: "“Stop trading with all of them until this is over. We can’t afford to lose another one this week.”",
               marks: { judgement: 0, people: 0 },
               effect: { trust: -10, profit: -4 },
-              reply: "By lunchtime the rumour was that Kelpie couldn’t trade. Three of the thirty-one had stopped dealing with us.",
+              reply: "By lunchtime the rumour was that Kingsley couldn’t trade. Three of the thirty-one had stopped dealing with us.",
             },
             {
               text: "“Nothing extra. The limits are there for this, and they’re all inside them, so let’s leave the system to do its job.”",
@@ -274,7 +274,7 @@ export const BOARD: Step = {
           id: "b3-hold",
           kind: "choice",
           title: "An idea",
-          from: "callum",
+          from: "kris",
           body: ["“Hear me out. Everyone’s desperate this afternoon. If Ardvane had a ‘technical problem’ until five, the price would go through the roof, and we’d make it all back on the evening. Nobody’d ever know. I’m only saying what we’re all thinking.”"],
           options: [
             {
@@ -293,7 +293,7 @@ export const BOARD: Step = {
               text: "“Tempting, but it’s too risky with everyone watching. Maybe another time, when things have calmed down.”",
               marks: { judgement: 1, people: 0 },
               effect: { trust: -4 },
-              reply: "The right answer for the wrong reason, and Callum heard the reason. It isn’t wrong because you might be caught.",
+              reply: "The right answer for the wrong reason, and Kris heard the reason. It isn’t wrong because you might be caught.",
             },
           ],
         },
@@ -302,22 +302,22 @@ export const BOARD: Step = {
           kind: "choice",
           title: "An hour until it’s online",
           from: "ruth",
-          body: ["“One of the papers has a story: **‘Fears for Kelpie as cash runs low.’** They want a comment by three. The shares are already down six per cent. What do we say?”"],
+          body: ["“One of the papers has a story: **‘Fears for Kingsley as cash runs low.’** They want a comment by three. The shares are already down six per cent. What do we say?”"],
           options: [
             {
               text: "“The truth, to everyone at once: what cash we’ve got, what we’ve paid out, and that it comes back as we deliver the power.”",
               marks: { judgement: 2, people: 1 },
               effect: { trust: 12 },
-              reply: "It went to the stock exchange first and the paper second. The headline became “Kelpie sets out its cash position”, and nobody clicked on it.",
+              reply: "It went to the stock exchange first and the paper second. The headline became “Kingsley sets out its cash position”, and nobody clicked on it.",
             },
             {
               text: "“No comment. Whatever we say, they’ll twist it. It’ll be somebody else’s turn by the weekend.”",
               marks: { judgement: 0, people: 0 },
               effect: { trust: -10 },
-              reply: "“Kelpie declined to comment.” Four of the people we trade with asked for cash up front before the end of the day.",
+              reply: "“Kingsley declined to comment.” Four of the people we trade with asked for cash up front before the end of the day.",
             },
             {
-              text: "“Tell them it’s nonsense. Kelpie has no concerns about cash of any kind, and never has had.”",
+              text: "“Tell them it’s nonsense. Kingsley has no concerns about cash of any kind, and never has had.”",
               marks: { judgement: 0, people: 0 },
               effect: { trust: -20 },
               reply: "You’ve just told the stock market something that you know isn’t true. That’s an offence, and the margin payments are easy to look up.",

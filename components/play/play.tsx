@@ -2,42 +2,50 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeftRight, ChartNoAxesColumn, FastForward, Hammer, Lightbulb, Menu, Pause, Play as PlayIcon, Plus } from "lucide-react";
+import { ArrowLeftRight, ChartNoAxesColumn, FastForward, Hammer, Lightbulb, Menu, Pause, Play as PlayIcon, Plus, Volume2, VolumeX } from "lucide-react";
 import { AccountsSheet, EndSheet, MonthSheet } from "@/components/play/accounts";
 import { BuildSheet, IdeasSheet } from "@/components/play/build-sheet";
 import { Coach } from "@/components/play/coach";
 import { JobSheet } from "@/components/play/job-sheet";
+import { Hello, NewCompany, Sent } from "@/components/play/new-company";
 import { SellAhead } from "@/components/play/sell-ahead";
 import { TradeSheet } from "@/components/play/trade-sheet";
-import { Speaker } from "@/components/parts";
+import { CAN_SEND, Feedback } from "@/components/feedback";
 import { Sheet } from "@/components/rich";
 import { Go, Quiet } from "@/components/ui";
 import { World } from "@/components/world";
+import { useNoises } from "@/hooks/use-noises";
 import { useStored } from "@/hooks/use-stored";
 import { cn } from "@/lib/cn";
-import { FARM_MW, IDEA_KEYS, SEAT_KEYS, blocked, newKelpie, today, value, type Buy, type Kelpie } from "@/lib/kelpie/company";
-import { GOALS, GOAL_KNOW, reach, seasonOf } from "@/lib/kelpie/goals";
-import { job } from "@/lib/kelpie/jobs";
-import { LESSONS, lessonAt, tipFor, type Spot } from "@/lib/kelpie/lesson";
-import { FARM_PLOTS, PLOTS, headOf, pin } from "@/lib/kelpie/map";
-import { nextDay } from "@/lib/kelpie/run";
-import { WINTER, dateOf, isFirst } from "@/lib/kelpie/year";
+import { FARM_MW, IDEA_KEYS, SEAT_KEYS, blocked, newKingsley, today, value, type Buy, type Kingsley } from "@/lib/kingsley/company";
+import { readChallenge, weekSeed, type Challenge } from "@/lib/kingsley/challenge";
+import { GOAL_KNOW, goalsOf, reach, seasonOf } from "@/lib/kingsley/goals";
+import { job } from "@/lib/kingsley/jobs";
+import { LESSONS, lessonAt, tipFor, type Spot } from "@/lib/kingsley/lesson";
+import { FARM_PLOTS, PLOTS, headOf, pin } from "@/lib/kingsley/map";
+import { nextDay } from "@/lib/kingsley/run";
+import { startOf } from "@/lib/kingsley/starts";
+import { WINTER, dateOf, isFirst } from "@/lib/kingsley/year";
 import { load, save } from "@/lib/store";
-import { BEST, KELPIE, KEPT } from "@/lib/stores";
+import { BEST, KINGSLEY, KEPT, SENT, SOUND } from "@/lib/stores";
 import { money, pct } from "@/lib/units";
 
 /** Milliseconds a day takes, stopped, at a walk and at a run */
 const PACE = [0, 1500, 400] as const;
 type Speed = 0 | 1 | 2;
-type Open = { is: "job"; id: string } | { is: "trade" | "build" | "ideas" | "accounts" | "goal" | "menu" } | null;
+type Open = { is: "job"; id: string } | { is: "trade" | "build" | "ideas" | "accounts" | "goal" | "menu" | "new" | "note" } | null;
 
 /** Moves the company on by a day, and keeps a copy at the start of each month. */
 function passDay() {
-  const was = load(KELPIE);
+  const was = load(KINGSLEY);
   if (!was || was.over) return;
   const s = nextDay(was);
-  save(KELPIE, s);
-  if (s.over === "done") save(BEST, Math.max(load(BEST), Math.round(value(s))));
+  save(KINGSLEY, s);
+  if (s.over === "done") {
+    const best = load(BEST);
+    const start = s.start ?? "wind";
+    save(BEST, { ...best, [start]: Math.max(best[start] ?? 0, Math.round(value(s))) });
+  }
   else if (!s.over && isFirst(s.day)) save(KEPT, s);
 }
 
@@ -51,13 +59,13 @@ const Gauge = ({ name, children, warn }: { name: string; children: string; warn?
   </div>
 );
 
-function Top({ s, speed, setSpeed, open, spot }: { spot?: Spot; s: Kelpie; speed: Speed; setSpeed: (n: Speed) => void; open: (o: Open) => void }) {
+function Top({ s, speed, setSpeed, open, spot }: { spot?: Spot; s: Kingsley; speed: Speed; setSpeed: (n: Speed) => void; open: (o: Open) => void }) {
   const speeds = [
     { name: "Pause", icon: Pause },
     { name: "Play", icon: PlayIcon },
     { name: "Fast", icon: FastForward },
   ];
-  const goal = GOALS[s.goal];
+  const goal = goalsOf(s)[s.goal];
   return (
     <header className="z-10 mx-auto w-full max-w-[760px] px-2 pt-2 text-text">
       <div className="rounded-2xl bg-card px-3 pt-1.5 pb-2 shadow-[0_3px_0_rgb(4_28_32/0.35)]">
@@ -74,7 +82,7 @@ function Top({ s, speed, setSpeed, open, spot }: { spot?: Spot; s: Kelpie; speed
             ))}
           </div>
         </div>
-        <dl aria-label="How Kelpie stands" className="mt-1 grid grid-cols-4 gap-2">
+        <dl aria-label="How Kingsley stands" className="mt-1 grid grid-cols-4 gap-2">
           <Gauge name="Cash" warn={s.cash < 3}>{tenths(s.cash)}</Gauge>
           <Gauge name="Profit">{tenths(s.profit)}</Gauge>
           <Gauge name="Trust" warn={s.trust < 25}>
@@ -94,7 +102,7 @@ function Top({ s, speed, setSpeed, open, spot }: { spot?: Spot; s: Kelpie; speed
 }
 
 /** Work waiting on desks, and plots that could be built on today. */
-function Pins({ s, open }: { s: Kelpie; open: (o: Open) => void }) {
+function Pins({ s, open }: { s: Kingsley; open: (o: Open) => void }) {
   const spots: { what: Buy; at: [number, number]; name: string }[] = [
     { what: "farm", at: FARM_PLOTS[s.farms] ?? [0, 0], name: "a wind farm" },
     ...SEAT_KEYS.map((k) => ({ what: k, at: PLOTS[k], name: `the ${k === "board" ? "boardroom" : k === "office" ? "middle office" : k === "desk" ? "trading desk" : "risk team"}` })),
@@ -137,7 +145,7 @@ function Pins({ s, open }: { s: Kelpie; open: (o: Open) => void }) {
 }
 
 /** What the wind's making and earning today, and beside it the price of the winter. */
-function Ticker({ s, spot }: { s: Kelpie; spot?: Spot }) {
+function Ticker({ s, spot }: { s: Kingsley; spot?: Spot }) {
   const now = today(s);
   const cell = (name: string, is: string) => (
     <div key={name}>
@@ -164,37 +172,8 @@ function Ticker({ s, spot }: { s: Kelpie; spot?: Spot }) {
   );
 }
 
-function Hello({ onClose, onShow }: { onClose: () => void; onShow: () => void }) {
-  return (
-    <Sheet title="Welcome to Kelpie" onClose={onClose}>
-      <Speaker who="ruth" className="mb-4" />
-      <div className="flex flex-col gap-3 text-[17px]">
-        <p>“I’ve got one wind farm, one very good analyst and £20m. I’d like you to turn it into a proper power company.”</p>
-        <p>“You’ve got until the end of February. The last few winters have been easy. I don’t think this one will be.”</p>
-      </div>
-      <ul className="mt-4 flex list-disc flex-col gap-1.5 rounded-xl bg-soft py-3 pr-4 pl-8">
-        <li>
-          <strong>You make power and sell it.</strong> Each day’s wind goes at that day’s price, by itself.
-        </li>
-        <li>
-          <strong>Your big decision is the winter.</strong> It’s the windiest part of the year. Sell some of it now at a price you know, or wait and see.
-        </li>
-        <li>
-          <strong>Build, hire and help people</strong> along the way, and don’t run out of cash.
-        </li>
-      </ul>
-      <Go className="mt-5 w-full" onClick={onShow}>
-        Show me how
-      </Go>
-      <Quiet className="mt-2 w-full" onClick={onClose}>
-        Skip that and start work
-      </Quiet>
-    </Sheet>
-  );
-}
-
-function MenuSheet({ onShow, onRestart, onClose }: { onShow: () => void; onRestart: () => void; onClose: () => void }) {
-  const [sure, setSure] = useState(false);
+function MenuSheet({ onShow, onNew, onNote, onClose }: { onShow?: () => void; onNew: () => void; onNote?: () => void; onClose: () => void }) {
+  const { value: sound, set: setSound } = useStored(SOUND);
   const links = [
     { href: "/practice", name: "Practise one job at a time" },
     { href: "/terms", name: "Glossary" },
@@ -204,9 +183,18 @@ function MenuSheet({ onShow, onRestart, onClose }: { onShow: () => void; onResta
   return (
     <Sheet title="Menu" onClose={onClose}>
       <p>Your game’s saved as you go, on this device.</p>
-      <Go className="my-3 w-full" onClick={onShow}>
-        Show me how to play
-      </Go>
+      {onShow && (
+        <Go className="mt-3 w-full" onClick={onShow}>
+          Show me how to play
+        </Go>
+      )}
+      <button type="button" role="switch" aria-checked={sound} onClick={() => setSound(!sound)} className="my-2 flex min-h-12 w-full items-center gap-3 text-lg font-semibold">
+        {sound ? <Volume2 className="size-6" aria-hidden /> : <VolumeX className="size-6" aria-hidden />}
+        Sound
+        <span className={cn("ml-auto flex h-7 w-12 items-center rounded-full p-1", sound ? "justify-end bg-chart" : "bg-muted")}>
+          <span className="size-5 rounded-full bg-card" />
+        </span>
+      </button>
       <ul>
         {links.map((l) => (
           <li key={l.href} className="border-t border-edge first:border-0">
@@ -216,15 +204,12 @@ function MenuSheet({ onShow, onRestart, onClose }: { onShow: () => void; onResta
           </li>
         ))}
       </ul>
-      {sure ? (
-        <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-soft px-4 py-3">
-          <p className="mr-auto font-semibold">Lose this company and start again?</p>
-          <Quiet onClick={() => setSure(false)}>Keep it</Quiet>
-          <Go onClick={onRestart}>Start again</Go>
-        </div>
-      ) : (
-        <Quiet className="mt-4 w-full" onClick={() => setSure(true)}>
-          Start a new company
+      <Quiet className="mt-4 w-full" onClick={onNew}>
+        Start a new company
+      </Quiet>
+      {onNote && (
+        <Quiet className="mt-2 w-full" onClick={onNote}>
+          Tell me what you think
         </Quiet>
       )}
     </Sheet>
@@ -238,26 +223,42 @@ const TOOLS = [
   { is: "accounts", name: "Accounts", icon: ChartNoAxesColumn },
 ] as const;
 
+/** Opens a new company, in place of whatever was there. */
+function found({ seed, start, beat }: Challenge) {
+  save(KEPT, null);
+  save(SENT, null);
+  save(KINGSLEY, newKingsley(seed, start, beat));
+}
+
 export function Play() {
-  const { ready, value: s, set } = useStored(KELPIE);
+  const { ready, value: s, set } = useStored(KINGSLEY);
   const { value: kept } = useStored(KEPT);
   const [speed, setSpeed] = useState<Speed>(1);
   const [open, setOpen] = useState<Open>(null);
 
-  const restart = () => {
-    save(KEPT, null);
-    set(newKelpie(Date.now() % 1_000_000_007));
+  const { value: sent, set: setSent } = useStored(SENT);
+
+  const begin = (c: Challenge) => {
+    found(c);
     setOpen(null);
     setSpeed(1);
   };
+  // Someone may have come by a link, with a year in it that somebody else has played
   useEffect(() => {
-    if (ready && !load(KELPIE)) save(KELPIE, newKelpie(Date.now() % 1_000_000_007));
+    if (!ready) return;
+    const linked = readChallenge(window.location.search);
+    if (linked) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.hash);
+    const wanted = linked ?? load(SENT);
+    const mine = load(KINGSLEY);
+    if (wanted && mine && !mine.over && mine.day > startOf(mine).day) save(SENT, wanted);
+    else if (wanted || !mine) found(wanted ?? { seed: weekSeed(), start: "wind" });
   }, [ready]);
 
-  const notice = open ? undefined : s?.notices[0];
+  const { value: sound } = useStored(SOUND);
+  const notice = open || sent ? undefined : s?.notices[0];
   const at = s && !s.over ? lessonAt(s) : null;
   const lesson = at === null ? undefined : LESSONS[at];
-  const running = !!s && !s.over && !open && !notice && !lesson;
+  const running = !!s && !s.over && !open && !sent && !notice && !lesson;
   const pace = running ? PACE[speed] : 0;
   useEffect(() => {
     if (!pace) return;
@@ -265,16 +266,18 @@ export function Play() {
     return () => clearInterval(timer);
   }, [pace]);
 
+  useNoises(s, sound, pace > 0);
+
   if (!s) return <main className="h-dvh bg-bg" aria-busy />;
 
   const close = () => setOpen(null);
   // Read afresh, as closing a notice can follow straight on from answering it
   const seen = () => {
-    const latest = load(KELPIE);
+    const latest = load(KINGSLEY);
     if (latest) set({ ...latest, notices: latest.notices.slice(1) });
   };
   const teach = (step: number | null) => {
-    const latest = load(KELPIE);
+    const latest = load(KINGSLEY);
     if (latest) set({ ...latest, lesson: step });
   };
   const onNext = () => teach(at === null || at === LESSONS.length - 1 ? null : at + 1);
@@ -285,7 +288,10 @@ export function Play() {
   const wind = now.full || now.wind < 0.16 ? 0 : now.wind < 0.45 ? 1 : 2;
   const [kind, which] = (notice ?? "").split(":");
   const sheet = { s, set, onClose: close };
-  const place = TOOLS.find((t) => t.is === GOALS[s.goal]?.where);
+  const goals = goalsOf(s);
+  const goal = goals[s.goal];
+  const place = TOOLS.find((t) => t.is === goal?.where);
+  const note = CAN_SEND ? () => setOpen({ is: "note" }) : undefined;
   const ideas = IDEA_KEYS.filter((k) => blocked(s, k) === null).length;
   return (
     <main className="relative flex h-dvh flex-col overflow-hidden bg-[#6db795]">
@@ -313,12 +319,15 @@ export function Play() {
       {open?.is === "build" && <BuildSheet {...sheet} tip={tipFor(s, "build")} />}
       {open?.is === "ideas" && <IdeasSheet {...sheet} />}
       {open?.is === "accounts" && <AccountsSheet {...sheet} />}
-      {open?.is === "menu" && <MenuSheet onShow={() => { teach(0); close(); }} onRestart={restart} onClose={close} />}
-      {open?.is === "goal" && GOALS[s.goal] && (
-        <Sheet title={GOALS[s.goal].text} onClose={close}>
-          <p className="text-[17px]">{GOALS[s.goal].why}</p>
+      {open?.is === "menu" && <MenuSheet onShow={s.farms ? () => { teach(0); close(); } : undefined} onNew={() => setOpen({ is: "new" })} onNote={note} onClose={close} />}
+      {open?.is === "new" && <NewCompany s={s} onStart={begin} onClose={close} />}
+      {open?.is === "note" && <Feedback onClose={close} />}
+      {sent && !open && <Sent s={s} sent={sent} onStart={begin} onClose={() => setSent(null)} />}
+      {open?.is === "goal" && goal && (
+        <Sheet title={goal.text} onClose={close}>
+          <p className="text-[17px]">{goal.why}</p>
           <p className="mt-2 text-muted">
-            Goal {s.goal + 1} of {GOALS.length}. Worth {GOAL_KNOW} know-how.
+            Goal {s.goal + 1} of {goals.length}. Worth {GOAL_KNOW} know-how.
           </p>
           {place && (
             <Go className="mt-5 w-full" onClick={() => setOpen({ is: place.is })}>
@@ -332,14 +341,15 @@ export function Play() {
       )}
       {lesson?.demo && !open && !notice && <SellAhead title={lesson.title} button="Next" onClose={onNext} onGo={onNext} />}
 
-      {kind === "hello" && <Hello onClose={seen} onShow={() => { seen(); teach(0); }} />}
+      {kind === "hello" && <Hello s={s} onClose={seen} onShow={() => { seen(); teach(0); }} />}
       {kind === "month" && <MonthSheet key={which} s={s} n={Number(which)} onClose={seen} />}
       {kind === "job" && <JobSheet key={which} s={s} id={which} set={(next) => set(reach(next))} onClose={seen} />}
       {kind === "end" && (
         <EndSheet
           s={s}
           kept={kept}
-          onAgain={restart}
+          onAgain={() => setOpen({ is: "new" })}
+          onNote={note}
           onBack={() => {
             if (kept) set(kept);
           }}

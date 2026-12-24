@@ -1,6 +1,6 @@
-import type { Job } from "@/lib/kelpie/jobs";
-import { FACILITY, FARM_MW, HOMES_MW, PLANT_MW, covered, deal, draw, has, marginFor, soldGain, tell, today, type Kelpie } from "@/lib/kelpie/company";
-import { FREEZE, hoursLeft, year } from "@/lib/kelpie/year";
+import type { Job } from "@/lib/kingsley/jobs";
+import { FACILITY, FARM_MW, HOMES_MW, PLANT_MW, covered, deal, draw, has, marginFor, soldGain, tell, today, type Kingsley } from "@/lib/kingsley/company";
+import { FREEZE, hoursLeft, year } from "@/lib/kingsley/year";
 import { STEPS } from "@/lib/steps";
 import { money, num, price } from "@/lib/units";
 
@@ -8,7 +8,13 @@ import { money, num, price } from "@/lib/units";
  * The coldest week in years. Each of these stops the clock on its own day, and
  * most of them are worked out from what the player has built, sold and saved.
  */
-type Moment = Job & { day: number };
+export type Moment = Job & {
+  day: number;
+  /** Waits in its bubble, instead of stopping the clock */
+  quiet?: boolean;
+  /** What happens if it can’t come up on the day, or nobody answers */
+  otherwise?: (s: Kingsley) => Kingsley;
+};
 
 const BOARD = new Map(STEPS.flatMap((s) => s.days.flatMap((d) => d.tasks)).map((t) => [t.id, t]));
 const from = (id: string, day: number, who: Job["who"], label: string, more: Partial<Job> = {}): Moment => ({ id, day, who, label, rush: 5, task: () => BOARD.get(id)!, ...more });
@@ -16,8 +22,8 @@ const from = (id: string, day: number, who: Job["who"], label: string, more: Par
 /** What the grid charges anyone who turns up short that night. */
 const SYSTEM = 1900;
 
-const told = (s: Kelpie) => s.flags.includes("halden-told");
-const spareRoom = (s: Kelpie) => Math.max(0, s.cash) + (has(s, "facility") && !s.loan ? FACILITY : 0);
+const told = (s: Kingsley) => s.flags.includes("halden-told");
+const spareRoom = (s: Kingsley) => Math.max(0, s.cash) + (has(s, "facility") && !s.loan ? FACILITY : 0);
 
 const HALDEN_MW = 60;
 const HALDEN_AT = 174.3;
@@ -39,14 +45,14 @@ export const CRISIS: Moment[] = [
       body: [
         "You’ll want to see this. All the forecasts agree now: a big high, sitting right over us from **Monday 1 February**. Hard frost, no wind, and everyone in Europe wanting the same gas.",
         margin > 0 ? `If the winter price jumps **£80**, the exchange will want **£${margin}m** from us for what we’ve sold. We can lay hands on **£${cash}m**${bank ? ", counting the bank" : ""}. ${margin > cash ? "**That isn’t enough.** You’ve got a week to buy some back, or find a bank." : "So we’d get through that."}` : "We haven’t sold any of the winter ahead, so nobody can ask us for margin. But every home we supply will cost us a fortune that week.",
-        share > 100 ? `And **${share}%** of our wind is promised. That’s more than we’ll make even in a normal week.` : `**${share}%** of our wind is promised. In a normal week that’s comfortable. This won’t be a normal week.`,
+        share >= 500 ? "And the homes will want **far more** than we’ve got coming. We’ll be buying it on the worst days of the year." : share > 100 ? `And **${share}%** of our power is promised. That’s more than we’ll make even in a normal week.` : `**${share}%** of our wind is promised. In a normal week that’s comfortable. This won’t be a normal week.`,
       ],
     }),
   },
   {
     id: "z-cover",
     day: FREEZE,
-    who: "callum",
+    who: "kris",
     label: "The freeze",
     rush: 1,
     facts: (s) => {
@@ -57,14 +63,14 @@ export const CRISIS: Moment[] = [
     },
     task: ([owed, made, at]) => {
       const short = owed - made;
-      const base = { id: "z-cover", title: "The freeze", from: "callum" as const };
+      const base = { id: "z-cover", title: "The freeze", from: "kris" as const };
       if (short <= 0)
         return {
           ...base,
           kind: "scene",
           body: [
             `Minus nine, and not a breath of wind. Day-ahead’s at **£${at}**. I’ve never seen that, and I’ve been here nineteen years.`,
-            `But we’ve promised **${num(owed)} MW** for tomorrow and we’ll make **${num(made)}**. We’ve got power to spare, on the day that everyone wants it. I could kiss that gas plant.`,
+            `But we’ve promised **${num(owed)} MW** for tomorrow and we’ll make **${num(made)}**. We’ve got power to spare, on the day that everyone wants it. Whoever built all this, I’d like to shake their hand.`,
           ],
         };
       const mwh = short * 24;
@@ -132,7 +138,7 @@ export const CRISIS: Moment[] = [
     does: (s, picked) => {
       if (picked.flag === "drew") return draw(s);
       if (picked.flag === "closed") return deal(s, -s.sold);
-      if (picked.flag === "rang") return tell({ ...s, cash: s.cash + 20, loan: 20 }, "A bank has lent Kelpie £20m, at a price.");
+      if (picked.flag === "rang") return tell({ ...s, cash: s.cash + 20, loan: 20 }, "A bank has lent Kingsley £20m, at a price.");
       return { ...s, ideas: s.ideas.filter((i) => i !== "facility") };
     },
     task: ([cash, bank, sold, gain]) => ({
@@ -147,7 +153,7 @@ export const CRISIS: Moment[] = [
           : { text: "“Ring them now, before it gets worse. It’ll be dear, but running out of cash is dearer.”", marks: { judgement: 2 }, effect: { profit: -3 }, reply: "You got £20m, for a £3m fee and a lecture. In October it would’ve been twice as much for a third of the price.", flag: "rang" },
         ...(sold > 0
           ? [{ text: "“Close all the hedges. If there aren’t any hedges then there aren’t any margin calls, and that’s the end of it.”", marks: { judgement: 0 }, reply: `The calls stopped. So did the protection. You bought back at the very top, and turned a ${gain < 0 ? `${price(-gain).replace(".00", "")}m loss on paper` : "gain"} into the real thing, days before the price fell.`, flag: "closed" }]
-          : [{ text: "“Sell a wind farm. It’s only money tied up in a hill, and somebody’ll want it this week of all weeks.”", marks: { judgement: 0 }, effect: { trust: -5 }, reply: "It takes four months to sell a wind farm. Euan pointed this out quite kindly, and then everyone heard that you’d asked.", flag: "waited" }]),
+          : [{ text: "“Stop paying the smaller bills for a week or two. They can wait until the price comes down, and nobody’ll mind.”", marks: { judgement: 0 }, effect: { trust: -5 }, reply: "They minded. Two of them rang Ruth, one rang the papers, and by Friday the banks had heard that Kingsley wasn’t paying its bills.", flag: "waited" }]),
         { text: "“Wait and see. There’s no point in paying a bank for money that we might not need. Ask me again on Friday.”", marks: { judgement: 0 }, effect: { trust: -4 }, reply: "Euan wrote down the time. On Friday the bank said it would “need to take that to committee”.", flag: "waited" },
       ],
     }),
@@ -181,7 +187,7 @@ export const CRISIS: Moment[] = [
   },
   from("b2-next", FREEZE + 5, "morag", "Who’s next?", { needs: "risk", also: (s) => has(s, "risk") }),
   from("b2-homes", FREEZE + 6, "ruth", "70,000 homes", { also: (s) => s.cash > 25 }),
-  from("b3-hold", FREEZE + 7, "callum", "An idea", { also: (s) => s.plant && has(s, "desk") }),
+  from("b3-hold", FREEZE + 7, "kris", "An idea", { also: (s) => s.plant && has(s, "desk") }),
   from("b3-paper", FREEZE + 8, "ruth", "The papers"),
   from("b3-never", FREEZE + 9, "alasdair", "“Never again”", { also: (s) => s.sold > 0 }),
   {
@@ -197,7 +203,7 @@ export const CRISIS: Moment[] = [
       title: "It’s raining!",
       from: "isla",
       body: [
-        `Look outside! It’s seven degrees and blowing a gale. Winter’s down **£${fall}** in three days, and every turbine in Scotland’s flat out.`,
+        `Look outside! It’s seven degrees and blowing a gale. Winter’s down **£${fall}** in three days, and every turbine in Scotland’s flat out. That’s what’s bringing the price down.`,
         back > 0 ? `The exchange has sent **£${back}m** back. That’s the margin Euan was losing sleep over. It was ours all along.` : "Everyone’s gone home for a sleep. You should too.",
       ],
     }),

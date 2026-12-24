@@ -1,5 +1,5 @@
 import type { Person } from "@/lib/people";
-import type { Seat } from "@/lib/kelpie/company";
+import type { Seat } from "@/lib/kingsley/company";
 
 /* Where things are in the drawing. One tile is 40 wide and 20 deep on screen. */
 export type At = { x: number; y: number; z?: number };
@@ -14,7 +14,7 @@ export const FRAME = { x: -290, y: -330, w: 580, h: 1010 };
 const above = (x: number, y: number): [number, number] => [sx(x, y), sy(x, y, 2.1)];
 const HEADS: Record<Person, [number, number]> = {
   isla: above(3.1, 2.65),
-  callum: above(8.3, 5.15),
+  kris: above(8.3, 5.15),
   priya: above(1.75, 7.1),
   morag: above(3.1, 10.35),
   dev: above(5.1, 10.35),
@@ -23,9 +23,9 @@ const HEADS: Record<Person, [number, number]> = {
   catriona: above(12, 1),
   fiona: above(12, 1),
   alasdair: above(10.4, 3.15),
-  gordon: [-18, 528],
+  mark: [-18, 528],
 };
-const SITS: Partial<Record<Person, Seat>> = { callum: "desk", priya: "office", morag: "risk", dev: "risk", ruth: "board", euan: "board", catriona: "board", fiona: "board", alasdair: "board" };
+const SITS: Partial<Record<Person, Seat>> = { kris: "desk", priya: "office", morag: "risk", dev: "risk", ruth: "board", euan: "board", catriona: "board", fiona: "board", alasdair: "board" };
 /** By the door, for anyone who hasn't got a desk yet */
 const DOOR: [number, number] = [0, 180];
 export const headOf = (who: Person, seats: readonly Seat[]) => (SITS[who] && !seats.includes(SITS[who]) ? DOOR : HEADS[who]);

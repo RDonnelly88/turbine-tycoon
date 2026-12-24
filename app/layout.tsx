@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { IBM_Plex_Sans, Jost } from "next/font/google";
 import { Glossary } from "@/components/rich";
 import { SiteFooter } from "@/components/site-footer";
@@ -35,6 +36,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="flex-1">{children}</div>
           <SiteFooter />
         </Glossary>
+        {/* Counts visits. There's nothing to count them with anywhere else */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );

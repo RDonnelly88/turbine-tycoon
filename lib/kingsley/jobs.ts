@@ -5,9 +5,11 @@ import { hash, random } from "@/lib/random";
 import { STEPS } from "@/lib/steps";
 import type { Option, Task } from "@/lib/tasks";
 import { money, num, price } from "@/lib/units";
-import { CRISIS } from "@/lib/kelpie/crisis";
-import { FARM_MW, HOMES_MW, TARIFF, apply, has, homesAhead, remember, tell, today, windAhead, type Kelpie, type Seat } from "@/lib/kelpie/company";
-import { FREEZE, hoursLeft, year } from "@/lib/kelpie/year";
+import { CRISIS } from "@/lib/kingsley/crisis";
+import { RIVALRY, rivalNews } from "@/lib/kingsley/rival";
+import { FARM_MW, HOMES_MW, TARIFF, apply, has, homesAhead, remember, tell, today, windAhead, type Kingsley, type Seat } from "@/lib/kingsley/company";
+import { startOf } from "@/lib/kingsley/starts";
+import { FREEZE, hoursLeft, year } from "@/lib/kingsley/year";
 
 /** Something that lands on a desk. */
 export type Job = {
@@ -16,15 +18,15 @@ export type Job = {
   /** What's in the bubble */
   label: string;
   needs?: Seat | "plant";
-  also?: (s: Kelpie) => boolean;
+  also?: (s: Kingsley) => boolean;
   /** Days before it's too late, for the ones that can't wait */
   rush?: number;
   /** What it would have been remembered as, if nobody answers */
   missed?: string;
   /** What picking an answer does, when it’s more than money and trust */
-  does?: (s: Kelpie, picked: Option) => Kelpie;
+  does?: (s: Kingsley, picked: Option) => Kingsley;
   /** Numbers from the company as it stands, taken when the job turns up */
-  facts?: (s: Kelpie) => number[];
+  facts?: (s: Kingsley) => number[];
   task: (facts: number[]) => Task;
 };
 
@@ -42,6 +44,7 @@ const OWN: Record<string, Job> = {
     id: "own-day",
     who: "isla",
     label: "What did we earn?",
+    also: (s) => s.farms > 0,
     facts: (s) => {
       const y = year(s.seed)[Math.max(0, s.day - 1)];
       return [Math.max(5, Math.round(s.farms * FARM_MW * y.wind)), Math.round(y.power)];
@@ -84,7 +87,7 @@ const OWN: Record<string, Job> = {
   },
   gain: {
     id: "own-gain",
-    who: "callum",
+    who: "kris",
     label: "Are we up or down?",
     needs: "desk",
     also: (s) => s.sold > 0 && Math.abs(s.soldAt - today(s).winter) > 0.5,
@@ -93,7 +96,7 @@ const OWN: Record<string, Job> = {
       id: "own-gain",
       kind: "sum",
       title: "Are we up or down?",
-      from: "callum",
+      from: "kris",
       body: [`This one’s yours. You’ve [[short|sold]] **${mw} MW** of winter at an average of **${price(sold)}**. It’s **${price(now)}** now, and there are **${num(hours)} hours** to go. What’s that worth to us, in **£ thousands**? It’s below zero if we’re down.`],
       answer: k((sold - now) * mw * hours),
       unit: "£k",
@@ -109,7 +112,7 @@ const OWN: Record<string, Job> = {
     who: "dev",
     label: "How covered are we?",
     needs: "risk",
-    also: (s) => s.sold > 0,
+    also: (s) => s.sold > 0 && s.farms > 0,
     facts: (s) => [Math.round(windAhead(s)), s.sold, Math.round(homesAhead(s))],
     task: ([wind, sold, homes]) => ({
       id: "own-ratio",
@@ -153,7 +156,7 @@ const OWN: Record<string, Job> = {
 /** In the order each desk brings them up. */
 export const JOBS: Job[] = [
   OWN.day,
-  written("w2-paid", "isla", "Paid to do nothing?", { also: (s) => year(s.seed).slice(0, s.day + 1).some((d) => d.full) }),
+  written("w2-paid", "isla", "Paid to do nothing?", { also: (s) => s.farms > 0 && year(s.seed).slice(startOf(s).day, s.day + 1).some((d) => d.full) }),
   written("m1-windy", "isla", "Who sets the price?"),
   written("m1-fuel", "isla", "What’s the gas cost?"),
   written("m2-carbon", "isla", "And the carbon?"),
@@ -167,31 +170,31 @@ export const JOBS: Job[] = [
   written("m3-sunday", "isla", "Sunday, 04:00"),
   written("m3-below", "isla", "Below zero?"),
 
-  written("p1-start", "gordon", "Is it worth starting?", { needs: "plant" }),
-  written("p1-run", "gordon", "Tomorrow’s plan", { needs: "plant" }),
-  written("p1-spike", "callum", "Four good hours", { needs: "plant", also: (s) => has(s, "desk"), rush: 14 }),
-  written("p3-rattle", "gordon", "Funny noise", { needs: "plant", rush: 12, missed: "nursed" }),
-  written("p3-lost", "gordon", "What’s tonight worth?", { needs: "plant", also: (s) => "p3-rattle" in s.answers }),
-  written("p3-first", "gordon", "Who hears first?", { needs: "plant", also: (s) => "p3-rattle" in s.answers && has(s, "desk"), rush: 14, missed: "tipped" }),
-  written("p2-short", "gordon", "Sixty short", { needs: "plant" }),
+  written("p1-start", "mark", "Is it worth starting?", { needs: "plant" }),
+  written("p1-run", "mark", "Tomorrow’s plan", { needs: "plant" }),
+  written("p1-spike", "kris", "Four good hours", { needs: "plant", also: (s) => has(s, "desk"), rush: 14 }),
+  written("p3-rattle", "mark", "Funny noise", { needs: "plant", rush: 12, missed: "nursed" }),
+  written("p3-lost", "mark", "What’s tonight worth?", { needs: "plant", also: (s) => "p3-rattle" in s.answers }),
+  written("p3-first", "mark", "Who hears first?", { needs: "plant", also: (s) => "p3-rattle" in s.answers && has(s, "desk"), rush: 14, missed: "tipped" }),
+  written("p2-short", "mark", "Sixty short", { needs: "plant" }),
   written("p2-ten", "isla", "The wind’s dying", { needs: "plant", rush: 12 }),
-  written("p2-night", "gordon", "A tempting morning", { needs: "plant" }),
-  written("p3-who", "gordon", "Stop, or carry on?", { needs: "plant" }),
+  written("p2-night", "mark", "A tempting morning", { needs: "plant" }),
+  written("p3-who", "mark", "Stop, or carry on?", { needs: "plant" }),
 
-  written("t1-sides", "callum", "Long or short?", { needs: "desk" }),
-  written("t1-round", "callum", "Changed my mind", { needs: "desk" }),
-  written("t1-ten", "callum", "Sell 50?", { needs: "desk", rush: 12 }),
+  written("t1-sides", "kris", "Long or short?", { needs: "desk" }),
+  written("t1-round", "kris", "Changed my mind", { needs: "desk" }),
+  written("t1-ten", "kris", "Sell 50?", { needs: "desk", rush: 12 }),
   OWN.gain,
-  written("t4-again", "callum", "A bad week", { needs: "desk" }),
-  written("t3-therms", "callum", "How much gas?", { needs: "desk", also: (s) => s.plant }),
+  written("t4-again", "kris", "A bad week", { needs: "desk" }),
+  written("t3-therms", "kris", "How much gas?", { needs: "desk", also: (s) => s.plant }),
   written("t3-leg", "priya", "Two out of three", { needs: "office", also: (s) => s.plant && has(s, "desk"), rush: 12 }),
-  written("t1-gain", "callum", "How’s it doing?", { needs: "desk" }),
+  written("t1-gain", "kris", "How’s it doing?", { needs: "desk" }),
 
   written("o1-first", "priya", "Book this one", { needs: "office" }),
   written("o2-recon", "priya", "They don’t match", { needs: "office" }),
   written("o3-bank", "priya", "New bank details", { needs: "office", rush: 12, missed: "paid-fraud" }),
   written("o1-second", "priya", "Say that again?", { needs: "office" }),
-  written("o1-late", "callum", "A small favour", { needs: "office", also: (s) => has(s, "desk") }),
+  written("o1-late", "kris", "A small favour", { needs: "office", also: (s) => has(s, "desk") }),
   written("o3-late", "priya", "Late again", { needs: "office", missed: "halden-quiet", rush: 30 }),
   written("o2-worth", "priya", "Does it matter?", { needs: "office" }),
   written("o2-whose", "priya", "Who’s wrong?", { needs: "office" }),
@@ -200,29 +203,31 @@ export const JOBS: Job[] = [
   written("o3-net", "priya", "Both ways at once", { needs: "office", also: (s) => s.day > 245 }),
 
   OWN.ratio,
-  written("1-shortcut", "callum", "A friendly offer", { needs: "risk", also: (s) => has(s, "desk") }),
+  written("1-shortcut", "kris", "A friendly offer", { needs: "risk", also: (s) => has(s, "desk") }),
   written("3-recon", "dev", "3 breaks", { needs: "risk" }),
-  written("4-breach", "callum", "“Give it a day”", { needs: "risk", also: (s) => has(s, "desk"), rush: 12, missed: "held" }),
+  written("4-breach", "kris", "“Give it a day”", { needs: "risk", also: (s) => has(s, "desk"), rush: 12, missed: "held" }),
   written("1-therms", "dev", "Pence to pounds", { needs: "risk" }),
   written("3-limits", "dev", "Check the limits", { needs: "risk" }),
   written("4-most", "catriona", "Is that the most?", { needs: "risk" }),
   written("3-lineage", "dev", "Er, bad news", { needs: "risk" }),
   written("2-fix", "dev", "Can I fix it?", { needs: "risk", also: (s) => "3-recon" in s.answers }),
-  written("8-lookback", "callum", "A tidier history", { needs: "risk", also: (s) => has(s, "desk") }),
+  written("8-lookback", "kris", "A tidier history", { needs: "risk", also: (s) => has(s, "desk") }),
   written("9-expect", "dev", "How often is it wrong?", { needs: "risk" }),
 
   OWN.stress,
   written("5-close", "euan", "“Get us out of them”", { needs: "board", also: (s) => s.sold > 0 }),
 ];
 
-const ALL = new Map([...JOBS, ...CRISIS].map((j) => [j.id, j]));
+/** The ones that come up on their own day, whatever else is going on. */
+export const DATED = [...CRISIS, ...RIVALRY];
+const ALL = new Map([...JOBS, ...DATED].map((j) => [j.id, j]));
 export const job = (id: string) => ALL.get(id);
-export const taskFor = (s: Kelpie, id: string) => job(id)?.task(s.facts[id] ?? []);
+export const taskFor = (s: Kingsley, id: string) => job(id)?.task(s.facts[id] ?? []);
 
-const gone = (s: Kelpie, id: string) => id in s.answers || s.missed.includes(id) || s.live.some((l) => l.id === id);
-const ready = (s: Kelpie, j: Job) => !gone(s, j.id) && (!j.needs || has(s, j.needs)) && (!j.also || j.also(s));
+const gone = (s: Kingsley, id: string) => id in s.answers || s.missed.includes(id) || s.live.some((l) => l.id === id);
+const ready = (s: Kingsley, j: Job) => !gone(s, j.id) && (!j.needs || has(s, j.needs)) && (!j.also || j.also(s));
 
-const place = (s: Kelpie, j: Job): Kelpie => ({
+const place = (s: Kingsley, j: Job): Kingsley => ({
   ...s,
   live: [...s.live, { id: j.id, due: j.rush ? s.day + j.rush : null }],
   facts: j.facts ? { ...s.facts, [j.id]: j.facts(s) } : s.facts,
@@ -230,7 +235,7 @@ const place = (s: Kelpie, j: Job): Kelpie => ({
 
 const AT_ONCE = 3;
 /** The next job that turns up: the front of the queue at whichever desk has been quietest. */
-function pick(s: Kelpie): Job | undefined {
+function pick(s: Kingsley): Job | undefined {
   const seen = (seat: Job["needs"]) => JOBS.filter((j) => j.needs === seat && gone(s, j.id)).length;
   const first = new Map<Job["needs"], Job>();
   for (const j of JOBS) if (!first.has(j.needs) && ready(s, j)) first.set(j.needs, j);
@@ -238,7 +243,7 @@ function pick(s: Kelpie): Job | undefined {
 }
 
 /** New work, and work that's gone stale. Runs once a day, after the money. */
-export function work(was: Kelpie): Kelpie {
+export function work(was: Kingsley): Kingsley {
   if (was.over) return was;
   let s = was;
   for (const l of s.live.filter((x) => x.due !== null && x.due <= s.day)) {
@@ -247,8 +252,14 @@ export function work(was: Kelpie): Kelpie {
     if (!j) continue;
     s = tell(apply(s, { trust: -3 }), `“${j.label.replace(/[“”]/g, "")}” went unanswered, and it was dealt with badly without you.`);
     if (j.missed) s = remember(s, j.missed);
+    const otherwise = DATED.find((d) => d.id === l.id)?.otherwise;
+    if (otherwise) s = otherwise(s);
   }
-  for (const j of CRISIS) if (j.day === s.day && !gone(s, j.id) && (!j.also || j.also(s))) s = { ...place(s, j), notices: [...s.notices, `job:${j.id}`] };
+  for (const j of DATED.filter((d) => d.day === s.day && !gone(s, d.id))) {
+    if (j.also && !j.also(s)) s = j.otherwise ? j.otherwise(s) : s;
+    else s = j.quiet ? place(s, j) : { ...place(s, j), notices: [...s.notices, `job:${j.id}`] };
+  }
+  s = rivalNews(s);
   // The week before the freeze and the freeze itself have their own work
   if (s.day >= s.nextJob && s.day < FREEZE - 7) {
     const j = s.live.length < AT_ONCE ? pick(s) : undefined;
@@ -268,12 +279,12 @@ export type Reward = { know: number; trust: number };
 export const rewardFor = (score: number): Reward => ({ know: score >= 0.9 ? 3 : score >= 0.6 ? 2 : score >= 0.3 ? 1 : 0, trust: score >= 0.8 ? 1 : score < 0.3 ? -1 : 0 });
 
 /** Takes an answer, and does what follows from it. */
-export function settle(was: Kelpie, id: string, answer: Answer): Kelpie {
+export function settle(was: Kingsley, id: string, answer: Answer): Kingsley {
   const j = job(id);
   if (!j || id in was.answers || !was.live.some((l) => l.id === id)) return was;
   const task = j.task(was.facts[id] ?? []);
   const { know, trust } = task.kind === "scene" ? { know: 0, trust: 0 } : rewardFor(scoreOf(task, answer));
-  let s: Kelpie = { ...was, answers: { ...was.answers, [id]: answer }, live: was.live.filter((l) => l.id !== id), know: was.know + know };
+  let s: Kingsley = { ...was, answers: { ...was.answers, [id]: answer }, live: was.live.filter((l) => l.id !== id), know: was.know + know };
   s = apply(s, { trust: trust * (trust > 0 && has(s, "calls") ? 1.5 : 1) });
   if (task.effect) s = apply(s, task.effect);
   const option = task.kind === "choice" ? task.options[answer.picks?.[0] ?? -1] : undefined;
@@ -283,7 +294,7 @@ export function settle(was: Kelpie, id: string, answer: Answer): Kelpie {
 }
 
 /** How the player's done across every job so far. */
-export function record(s: Kelpie) {
+export function record(s: Kingsley) {
   const done = Object.keys(s.answers).flatMap((id) => {
     const t = taskFor(s, id);
     return t && t.kind !== "scene" ? [mark(t, s.answers[id])] : [];

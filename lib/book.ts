@@ -1,7 +1,7 @@
 import type { Period } from "@/lib/market";
 
 /**
- * Kelpie's wind and hydro, in TWh: what it expects to generate, and what it has
+ * Kingsley's wind and hydro, in TWh: what it expects to generate, and what it has
  * sold ahead, either as power or as the gas and carbon that stand in for it.
  */
 export const OUTPUT: Record<Period, { expected: number; power: number; proxy: number; band: [number, number] }> = {

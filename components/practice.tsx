@@ -27,7 +27,7 @@ const reading = (k: Gauge, n: number) => (k === "trust" ? String(Math.round(n)) 
 /** Cash, profit and trust, on show for the whole of the crisis. */
 function Gauges({ now }: { now: Company }) {
   return (
-    <dl aria-label="How Kelpie stands" className="mb-3 grid grid-cols-3 gap-2">
+    <dl aria-label="How Kingsley stands" className="mb-3 grid grid-cols-3 gap-2">
       {GAUGE_KEYS.map((k) => (
         <div key={k} className="rounded-xl bg-white/12 px-3 py-2">
           <dt className="font-semibold">{GAUGES[k].name}</dt>
@@ -262,7 +262,7 @@ function StepView({ run, step }: { run: Run; step: Step }) {
   );
 }
 
-/** How the winter came out for Kelpie. */
+/** How the winter came out for Kingsley. */
 function Ending({ run }: { run: Run }) {
   const { title, text } = ending(company(run));
   return (

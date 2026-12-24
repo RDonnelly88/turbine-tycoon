@@ -1,12 +1,13 @@
 import type { Moment } from "@/lib/balance";
+import { fleet } from "@/lib/steps/market";
 import type { Step } from "@/lib/tasks";
-import { AHEAD, CAP, GAS, GRID, NESO, OFGEM, PLAN, REVIEW, SPICE, UCL } from "@/lib/today";
+import { AHEAD, CAP, ECIU, GAS, GRID, NESO, OFGEM, PLAN, REVIEW, SAVED, SPICE, UCL, WIND, WORTH } from "@/lib/today";
 import { num, price } from "@/lib/units";
 
 /* The bill */
 const WHAT = [
   "Mostly gas, and power whose price often follows gas. The cost of [[cfd|contracts]] for new wind farms is in here too.",
-  "[[networkcharges|Pylons, cables and pipes]], and keeping the grid in balance. Remember that last bit for the next two questions.",
+  "[[networkcharges|Pylons, cables and pipes]], and keeping the grid in balance. Remember that last bit for later on.",
   "Call centres, meters and vans. Also bills that other people never pay.",
   "[[policycosts|Schemes]] for clean power and for homes that struggle to pay. More than twice this until April 2026.",
   "What the [[pricecap|cap]] allows them. Whether they make it is another matter.",
@@ -14,6 +15,13 @@ const WHAT = [
 ];
 const units = CAP.kwh * CAP.unit;
 const daily = 365 * CAP.daily;
+
+/* The same hour with and without the wind */
+const BLOWING = 14;
+const HOUR = 33;
+const calm = fleet(0).filter((p) => p.gw > 0);
+const gasPrice = fleet(BLOWING).find((p) => p.name === "Newer gas")!.cost;
+const dearest = Math.max(...calm.map((p) => p.cost));
 
 /* The full wire: one windy hour */
 const NORTH = { name: "Scotland", makes: 11, uses: 3 };
@@ -83,7 +91,7 @@ const spread = (AHEAD.peak * 1000) / USED;
 export const WHY: Step = {
   key: "why",
   title: "Why’s power so expensive?",
-  tag: "The bill, the full wires, the balancing act, and what might fix it",
+  tag: "The bill, the wind, the full wires, the balancing act, and what might fix it",
   weather: "windy",
   boss: "isla",
   asks: true,
@@ -100,7 +108,7 @@ export const WHY: Step = {
           kind: "split",
           title: "Share out £100",
           from: "isla",
-          body: ["I’m **Isla**. I watch the market at Kelpie, and this is what people ask me at every party I go to.", `Start with your own bill. Take **£100** from a typical home’s gas and electricity in early 2027. **Where does it go?** Have a guess before you look.`],
+          body: ["I’m **Isla**. I watch the market at Kingsley, and this is what people ask me at every party I go to.", `Start with your own bill. Take **£100** from a typical home’s gas and electricity in early 2027. **Where does it go?** Have a guess before you look.`],
           parts: CAP.split.map((p, i) => ({ ...p, what: WHAT[i] })),
           so: `The biggest part by far is the energy itself. It was £47 of every £100 at the end of 2026, before prices jumped with conflict in the Middle East and Europe’s gas stores running low. That took the [[pricecap|cap]] from £${num(CAP.before)} to **£${num(CAP.now)}** a year for a typical home.`,
           sources: [OFGEM],
@@ -165,11 +173,88 @@ export const WHY: Step = {
       learned: ["More than half of a home’s bill is the gas and power itself. The supplier’s profit is about £2.50 in every £100.", "The last plant needed sets the price for all of them, and that’s gas far more often than its share of the power.", "A price that’s true of one year can be badly out in another, so look for the date."],
     },
     {
-      id: "w2",
+      id: "w5",
       date: "Question 2",
-      title: "Why pay wind farms to stop?",
+      title: "What does wind do to the price?",
       weather: "windy",
-      aim: "What happens when it’s blowing a gale and the wires south are full.",
+      aim: "What an hour of power would cost if there weren’t any wind farms.",
+      tasks: [
+        {
+          id: "w5-gone",
+          kind: "stack",
+          title: "Take the wind away",
+          from: "isla",
+          body: [
+            `Here’s an ordinary breezy hour. Britain needs **${HOUR} GW**, and **${BLOWING} GW** of it’s coming from wind. A newer gas plant is the last one needed, so everyone’s paid **£${gasPrice}** a MWh.`,
+            "Now imagine that nobody had ever built a wind farm. It’s the same hour, with the same kettles on. **Which plant sets the price?**",
+          ],
+          plants: calm,
+          demand: HOUR,
+          so: `Every gas plant in the country’s flat out, old ones and all, and it still isn’t enough. So the peakers start, and everyone pays **£${dearest}** instead of £${gasPrice}. The wind didn’t only make cheap power. It kept the dearest plants switched off, and that brought the price down for **every** MWh.`,
+        },
+        {
+          id: "w5-third",
+          kind: "sum",
+          title: "Over a whole year",
+          from: "isla",
+          body: [`That was one hour, with round numbers. For the real thing: in 2025, power for the next day cost about **£${WIND.with}** a MWh on average. One estimate is that with no wind farms it’d have been **£${WIND.without}**. By what **percentage** did wind bring the price down?`],
+          answer: ((WIND.without - WIND.with) / WIND.without) * 100,
+          unit: "%",
+          dp: 0,
+          help: [],
+          hint: "Find how much lower it is. Then divide by the price it would have been, as that’s where it came down from.",
+          steps: [`£${WIND.without} − £${WIND.with} = £${WIND.without - WIND.with}`, `£${WIND.without - WIND.with} ÷ £${WIND.without} × 100 = ${num(((WIND.without - WIND.with) / WIND.without) * 100)}%`],
+          so: `Nearly a third off. It comes from the ECIU, a think tank that’s in favour of clean power, and it had to model a Britain without wind farms, so call it an estimate. That’s the price firms pay for power. A home’s bill has the wires and the rest on top.`,
+          sources: [ECIU],
+        },
+        {
+          id: "w5-levy",
+          kind: "choice",
+          title: "“It’s the wind subsidies”",
+          from: "isla",
+          body: ["“My uncle says it every Christmas: **‘Bills are only this high because we’re all paying for wind farms.’** I’ve got until the pudding to come up with something good.”"],
+          options: [
+            {
+              text: "“We do pay towards them, and it’s on the bill. But they’ve pushed gas out, and that seems to have saved us a lot more than it cost.”",
+              marks: { judgement: 2, people: 2 },
+              reply: `He’s having a think. Researchers at UCL put the support at about **£${SAVED.support} billion** from 2010 to 2023, and reckon that Britain was about **£${SAVED.net} billion** better off even after paying it. Part of that is wind making gas itself cheaper, and people argue about how much. But it’s gas that sent bills through the roof in 2022, and it’s gas that did it this winter.`,
+            },
+            {
+              text: "“That’s a myth. Wind farms have never had a penny of anyone’s money, and the wind’s free, so they can’t be on the bill at all.”",
+              marks: { judgement: 0, people: 0 },
+              reply: "He’s got his bill with him. There’s been support for wind on it for over twenty years, and now he won’t believe the rest of what you say, which is the good part.",
+            },
+            {
+              text: "“You’re right. If we stopped building them and went back to gas, we’d all be paying a good bit less by this time next year.”",
+              marks: { judgement: 0, people: 1 },
+              reply: `He’s delighted, and you’re both wrong. The farms that are up are holding the price down already. Without them, power in 2025 might have cost £${WIND.without} a MWh and not £${WIND.with}.`,
+            },
+          ],
+          sources: [WORTH, ECIU],
+        },
+        {
+          id: "w5-more",
+          kind: "sort",
+          title: "A good day for wind?",
+          from: "isla",
+          body: ["Wind makes the most difference when it’s pushing something dear out of the way. What does **a big gust of wind** do to the price in each of these?"],
+          buckets: ["Brings it right down", "Brings it down a bit", "Doesn’t change it"],
+          items: [
+            { id: "peak", text: "A cold evening, with the peakers running", answer: "Brings it right down", why: "It switches off the dearest plants there are, and the price falls to whatever’s next." },
+            { id: "day", text: "An ordinary afternoon, with newer gas plants running", answer: "Brings it down a bit", why: "A few fewer gas plants run. The next one along costs nearly the same, but less gas gets burnt." },
+            { id: "night", text: "A windy June night, with no gas needed", answer: "Doesn’t change it", why: "It’s already about as cheap as it gets. That’s when you want batteries to fill up, or a cable to somebody who needs it." },
+          ],
+          so: `Wind made about ${WIND.made}% of Britain’s power in 2025, more than anything else did. Every bit of it’s a bit of gas that nobody had to buy.`,
+        },
+      ],
+      learned: ["Wind has no fuel to pay for, so it goes first and keeps the dearest plants switched off.", `One estimate is that wind made power about a third cheaper in 2025.`, "Support for wind is a real cost on the bill. There’s good evidence that it’s saved more than it’s cost."],
+    },
+    {
+      id: "w2",
+      date: "Question 3",
+      title: "Why’s good wind going to waste?",
+      weather: "windy",
+      aim: "The wind’s there, and the wires aren’t. What happens in a gale when there’s no way south.",
       tasks: [
         {
           id: "w2-wire",
@@ -196,7 +281,7 @@ export const WHY: Step = {
             {
               text: "“The £2 billion’s real. But about three-quarters went to other plants, mostly gas, to make the power that couldn’t get through.”",
               marks: { judgement: 2, people: 2 },
-              reply: `Right on both counts. Full wires cost **£${GRID.wires} billion** in the year to March 2026, and the grid says about **${GRID.replacing * 100}%** of the cost of turning wind down is really the replacement power. It’s still a lot of money, and he should ask why the wires are full.`,
+              reply: `Right on both counts. Full wires cost **£${GRID.wires} billion** in the year to March 2026, and the grid says about **${GRID.replacing * 100}%** of the cost of turning wind down is really the replacement power. The wind was there and the wires weren’t. “Why weren’t they built in time?” is a much better story, and now he’s writing it.`,
             },
             {
               text: "“It’s all wrong. Wind farms are never paid to stop. They just lose out when it’s too windy, the same as anyone would.”",
@@ -235,20 +320,20 @@ export const WHY: Step = {
           buckets: ["Eases it", "Makes it worse", "No difference"],
           items: [
             { id: "fife", text: "A big data centre opens in Fife", answer: "Eases it", why: "It uses the power before it gets to the wire. The same one near London would do nothing for it." },
-            { id: "caithness", text: "Another wind farm opens in Caithness", answer: "Makes it worse", why: "More power behind a wire that’s already full. On a calm day it’d be very welcome." },
+            { id: "gas", text: "A gas plant near Aberdeen starts up", answer: "Makes it worse", why: "It takes up room on the wire that wind could have had for nothing. The grid would pay it to stop first." },
             { id: "sea", text: "A cable under the sea from Peterhead to Yorkshire", answer: "Eases it", why: "It’s another road south. Several are being built or planned." },
             { id: "kent", text: "A gas plant opens in Kent", answer: "No difference", why: "It’s on the far side. It might be cheaper than the plant you’d have started, but the wire’s no emptier." },
             { id: "work", text: "A line’s switched off for a month, so a bigger one can go up", answer: "Makes it worse", why: "For now. Some of the cost of full wires is the cost of making room to fix them." },
             { id: "ayr", text: "Batteries in Ayrshire that charge when it’s windy", answer: "Eases it", why: "Until they’re full, which takes a few hours. A gale can last for days." },
           ],
-          so: "Where a thing is matters as much as what it is. Britain has one power price, so nobody building a wind farm or a data centre sees any of this in the price.",
+          so: "None of this is the wind’s fault. It’s blowing where it always has, and turbines go up faster than pylons do. Every bit of wire, storage or new demand in the north means more of it gets used.",
         },
       ],
-      learned: ["When the wires are full, the grid pays someone to stop on one side and someone else to start on the other.", "Most of the money goes on the replacement, which is usually gas.", "Using power near the wind helps the wires. Using it far away doesn’t."],
+      learned: ["The wind isn’t the problem. When the wires are full, the grid pays someone to stop on one side and someone else to start on the other.", "Most of the money goes on the replacement, which is usually gas.", "Using power near the wind helps the wires. Using it far away doesn’t."],
     },
     {
       id: "w3",
-      date: "Question 3",
+      date: "Question 4",
       title: "Who keeps the lights level?",
       weather: "dusk",
       aim: "An evening in the grid’s control room, where supply has to match demand all the time.",
@@ -257,7 +342,7 @@ export const WHY: Step = {
           id: "w3-hello",
           kind: "scene",
           title: "Fifty times a second",
-          from: "gordon",
+          from: "mark",
           body: [
             "Power can’t sit about on a shelf. What’s made has to match what’s used, every second. If it does, the grid hums along at **50** beats a second. That’s its [[frequency]]. Too little power and it sags, too much and it climbs. Let it go too far and things switch themselves off to stay safe.",
             "Traders do most of the work ahead of time. But an hour before each half hour the trading stops, and whatever’s still wrong is the grid’s to fix. It has a market of its own for that: the [[balancingmechanism|Balancing Mechanism]]. We’re all in it, naming our price to go up or down.",
@@ -268,7 +353,7 @@ export const WHY: Step = {
           id: "w3-evening",
           kind: "balance",
           title: "Your evening on the desk",
-          from: "gordon",
+          from: "mark",
           body: ["Three things will go wrong. For each, **take the offers that get Britain level for the least money**. The battery and the hydro can only be used **once** tonight, so think about when you’ll want them most. Prices are for each MWh, and each fix lasts an hour."],
           moments: EVENING,
           so: "The trap was the hydro at half past four. It was the cheapest thing on the list for the job, but it was worth more at six. Stored power’s worth what it’ll save you **later**. And after eleven, plants pay you to turn down, because they keep the gas they’d have burnt.",
@@ -277,7 +362,7 @@ export const WHY: Step = {
           id: "w3-who",
           kind: "choice",
           title: "Who picks up the bill?",
-          from: "gordon",
+          from: "mark",
           body: [`All this came to **£${GRID.all} billion** in the year to March 2026, with the full wires in it. So who pays?`],
           options: [
             {
@@ -303,7 +388,7 @@ export const WHY: Step = {
     },
     {
       id: "w4",
-      date: "Question 4",
+      date: "Question 5",
       title: "What would you change?",
       weather: "calm",
       aim: "Four big ideas, the case for each, and what’s wrong with it.",
@@ -382,17 +467,17 @@ export const WHY: Step = {
               ],
             },
             {
-              ask: "Why do wind farms get paid to stop?",
+              ask: "Why does good wind go to waste?",
               options: [
-                { text: "Because the wires fill up on windy days. Most of the money goes on power from the other side.", marks: { judgement: 1, people: 1 }, reply: "It says what happens and doesn’t dodge the money. Someone will ask why the wires are full. That’s a better question." },
+                { text: "Because we built turbines faster than wires. Most of the cost is gas power on the other side.", marks: { judgement: 1, people: 1 }, reply: "It says what happens, and doesn’t dodge the money. Someone will ask when the wires are coming. That’s a better question." },
                 { text: "Because of the thermal constraint on the B6 boundary, and the bids we submit under it.", marks: { judgement: 1, people: 0 }, reply: "All true. The room’s gone quiet, and not in a good way." },
-                { text: "They don’t, really. It’s a story that gets put about by people who don’t like wind.", marks: { judgement: 0, people: 0 }, reply: "They do. By the morning someone will have posted the clip next to the figures." },
+                { text: "It doesn’t, really. It’s a story that gets put about by people who don’t like wind.", marks: { judgement: 0, people: 0 }, reply: "It does. By the morning someone will have posted the clip next to the figures." },
               ],
             },
             {
               ask: "So what should change?",
               options: [
-                { text: "There’s no single fix. More wires, more storage and more use near the wind would all help. None is quick or free.", marks: { judgement: 2, people: 1 }, reply: "Nobody will put it on a T-shirt. But it’s honest, and she can say it again in five years." },
+                { text: "There’s no single fix. More wires, more storage and more use near the wind would get more of it to people.", marks: { judgement: 2, people: 1 }, reply: "Nobody will put it on a T-shirt. But it’s honest, and she can say it again in five years. None of them is quick or free, if anyone asks." },
                 { text: "Give each region its own price. It could be running by next winter, and it’d fix the wires overnight.", marks: { judgement: 0, people: 1 }, reply: "The Government reckoned seven years, then decided against it. A price doesn’t build a cable, either." },
                 { text: "Stop building wind farms until the wires have caught up, however long that takes.", marks: { judgement: 0, people: 0 }, reply: "It’d mean burning more gas while we wait, and gas is the biggest part of the bill she’s just explained." },
               ],

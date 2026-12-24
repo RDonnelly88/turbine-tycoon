@@ -5,11 +5,13 @@ import { Skills, Speaker, inMillions } from "@/components/parts";
 import { Share } from "@/components/share";
 import { Bar, Go, Quiet } from "@/components/ui";
 import { useStored } from "@/hooks/use-stored";
-import { FACILITY, LINES, LINE_KEYS, VAR_LIMIT, covered, draw, endingOf, has, marginFor, monthName, open, profitOf, value, varNow, type Kelpie, type Month } from "@/lib/kelpie/company";
-import { record } from "@/lib/kelpie/jobs";
-import { FREEZE, dateOf } from "@/lib/kelpie/year";
+import { FACILITY, LINES, LINE_KEYS, VAR_LIMIT, covered, draw, endingOf, good, has, isLast, marginFor, monthName, open, profitOf, value, varNow, type Kingsley, type Month } from "@/lib/kingsley/company";
+import { linkTo } from "@/lib/kingsley/challenge";
+import { record } from "@/lib/kingsley/jobs";
+import { RIVAL, rivalWorth } from "@/lib/kingsley/rival";
+import { FREEZE, dateOf } from "@/lib/kingsley/year";
 import { BEST } from "@/lib/stores";
-import { pct } from "@/lib/units";
+import { num, pct } from "@/lib/units";
 
 /** A month by where the money came from, then what it did to the cash. */
 function Table({ m }: { m: Month }) {
@@ -34,15 +36,16 @@ function Table({ m }: { m: Month }) {
   );
 }
 
-function ruthSays(s: Kelpie, m: Month): string {
+function ruthSays(s: Kingsley, m: Month): string {
   const profit = profitOf(m);
   if (s.day >= FREEZE) return "The forecast’s awful. Get some sleep tonight, because you won’t tomorrow.";
   if (s.trust < 25) return "I’m getting letters about you. If people stop trusting us, I’ll have to run this place myself. Answer your desk.";
   if (s.cash < 4) return "We’re nearly out of cash. Don’t spend another penny until some comes in.";
   if (m.margin < -3) return "We made a profit, more or less, and we’ve got less money than before. That’s margin on the hedges. Keep something back for it.";
-  if (s.farms === 1) return "One wind farm won’t pay for this office. Build another as soon as you can.";
+  if (!s.farms) return "Every bit of power our homes use, we’ve had to buy. A wind farm of our own would change that.";
+  if (s.farms === 1) return "That wind farm’s doing us proud. Build another as soon as you can, and give it some company.";
   if (!has(s, "desk")) return "Every penny we make depends on the price on the day. I’d like someone to do something about that.";
-  if (covered(s) > 1.05) return "You’ve promised more wind than we’ll have. If the price goes up, that’s our problem.";
+  if (covered(s) > 1.05) return "You’ve promised more power than we’ll have. If the price goes up, that’s our problem.";
   if (s.day > 120 && covered(s) < 0.35) return "Winter’s coming and we’ve sold hardly any of it. What if the price falls?";
   if (!has(s, "office")) return "Who’s checking these deals? Nobody seems to know.";
   if (!has(s, "risk")) return "How much could we lose in a bad week? You ought to have someone who can tell me.";
@@ -51,22 +54,22 @@ function ruthSays(s: Kelpie, m: Month): string {
   return profit > 0 ? "That’s a good month. Same again, please." : "We lost money. Have a look at where, and tell me what you’ll do about it.";
 }
 
-export function MonthSheet({ s, n, onClose }: { s: Kelpie; n: number; onClose: () => void }) {
+export function MonthSheet({ s, n, onClose }: { s: Kingsley; n: number; onClose: () => void }) {
   const m = s.months[n];
   if (!m) return null;
   return (
-    <Sheet title={`${monthName(n)} at Kelpie`} onClose={onClose}>
+    <Sheet title={`${monthName(s, n)} at Kingsley`} onClose={onClose}>
       <Table m={m} />
       <Speaker who="ruth" className="mt-5" />
       <p className="mt-2 text-[17px]">“{ruthSays(s, m)}”</p>
       <Go className="mt-5 w-full" onClick={onClose}>
-        {n < 10 ? `On to ${monthName(n + 1)}` : "See how it ended"}
+        {isLast(s, n) ? "See how it ended" : `On to ${monthName(s, n + 1)}`}
       </Go>
     </Sheet>
   );
 }
 
-export function AccountsSheet({ s, set, onClose }: { s: Kelpie; set: (next: Kelpie) => void; onClose: () => void }) {
+export function AccountsSheet({ s, set, onClose }: { s: Kingsley; set: (next: Kingsley) => void; onClose: () => void }) {
   const risk = varNow(s);
   const jump = marginFor(s, 80);
   const tone = risk > VAR_LIMIT ? "bad" : risk > VAR_LIMIT * 0.8 ? "fair" : "good";
@@ -76,6 +79,7 @@ export function AccountsSheet({ s, set, onClose }: { s: Kelpie; set: (next: Kelp
       <div className="mt-1">
         <Table m={s.month} />
       </div>
+      <Rivals s={s} />
       <h3 className="display mt-6 text-xl">What could go wrong</h3>
       {has(s, "risk") ? (
         <div className="mt-2">
@@ -89,7 +93,7 @@ export function AccountsSheet({ s, set, onClose }: { s: Kelpie; set: (next: Kelp
           </p>
           <Bar share={risk / VAR_LIMIT} tone={tone} label={`VaR is ${pct(risk / VAR_LIMIT)} of its limit`} />
           <p className="mt-2 text-[15px]">
-            {open(s) > 0 ? `${Math.round(open(s))} MW of winter wind has no price on it, so a fall would hurt.` : `You’re ${Math.round(-open(s))} MW over what the wind should make, so a rise would hurt.`} One day in twenty should be worse than this.
+            {open(s) > 0 ? `${Math.round(open(s))} MW of the winter has no price on it, so a fall would hurt.` : `You’ve promised ${Math.round(-open(s))} MW more than you have coming, so a rise would hurt.`} One day in twenty should be worse than this.
           </p>
         </div>
       ) : (
@@ -115,8 +119,8 @@ export function AccountsSheet({ s, set, onClose }: { s: Kelpie; set: (next: Kelp
           <h3 className="display mt-6 text-xl">Month by month</h3>
           <ul className="mt-1">
             {s.months.map((m, i) => (
-              <li key={monthName(i)} className="flex justify-between gap-4 py-1">
-                <span>{monthName(i)}</span>
+              <li key={monthName(s, i)} className="flex justify-between gap-4 py-1">
+                <span>{monthName(s, i)}</span>
                 <span className="font-semibold tabular-nums">{inMillions(profitOf(m), true)}</span>
               </li>
             ))}
@@ -133,25 +137,80 @@ export function AccountsSheet({ s, set, onClose }: { s: Kelpie; set: (next: Kelp
   );
 }
 
-/** What to tell people about it. */
-const boast = (s: Kelpie) =>
-  s.over === "done"
-    ? `I ran a made-up power company for a year in Spark Spread, and it’s worth £${Math.round(value(s))}m. Can you beat that?`
-    : `I ran a made-up power company in Spark Spread and ${s.over === "sold" ? "it went bust" : "got sacked"} on ${dateOf(s.day)}. Can you get it through the winter?`;
+const thousands = (n: number) => num(Math.round(n / 1000) * 1000);
 
-export function EndSheet({ s, kept, onAgain, onBack, onClose }: { s: Kelpie; kept: Kelpie | null; onAgain: () => void; onBack: () => void; onClose: () => void }) {
+/** The wind farms' own good work, for the end of the year. */
+function Good({ s }: { s: Kingsley }) {
+  const { homes, co2 } = good(s);
+  if (homes < 1000) return null;
+  return (
+    <p className="mt-4 rounded-xl bg-good-soft px-4 py-3">
+      <strong className="display block text-xl text-good">Your wind farms could power {thousands(homes)} homes</strong>
+      That’s for a whole year. If a gas plant had made it instead, there’d be {thousands(co2)} more tonnes of CO₂ in the air.
+    </p>
+  );
+}
+
+const ahead = (s: Kingsley) => Math.round(value(s)) - Math.round(rivalWorth(s));
+
+/** Kingsley beside the other company, as things stand. */
+function Rivals({ s }: { s: Kingsley }) {
+  const [us, them] = [Math.round(value(s)), Math.round(rivalWorth(s))];
+  const most = Math.max(us, them);
+  const by = Math.abs(ahead(s));
+  return (
+    <section>
+      <h3 className="display mt-6 text-xl">Who’s ahead</h3>
+      <dl className="mt-1 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5">
+        {[
+          { name: "Kingsley Power", is: us, fill: "bg-chart" },
+          { name: RIVAL, is: them, fill: "bg-muted" },
+        ].map((c) => (
+          <div key={c.name} className="contents">
+            <dt>{c.name}</dt>
+            <dd aria-hidden className="h-3 rounded-full bg-soft">
+              <div className={`h-full rounded-full ${c.fill}`} style={{ width: `${(c.is / most) * 100}%` }} />
+            </dd>
+            <dd className="text-right font-bold tabular-nums">£{c.is}m</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-1 text-[15px]">{by === 0 ? "Neck and neck." : ahead(s) > 0 ? `You’re worth £${by}m more than they are.` : `They’re worth £${by}m more than you are.`} It counts cash, what’s been built, homes and trust.</p>
+    </section>
+  );
+}
+
+/** What to tell people about it. */
+function boast(s: Kingsley) {
+  if (s.over !== "done") return `I ran a made-up power company in Spark Spread and ${s.over === "sold" ? "it went bust" : "got sacked"} on ${dateOf(s.day)}. Same weather, same prices: can you get it through the winter?`;
+  const { homes } = good(s);
+  return `My made-up power company in Spark Spread is worth £${Math.round(value(s))}m${homes >= 1000 ? `, and its wind farms could power ${thousands(homes)} homes` : ""}. Same weather, same prices: can you beat that?`;
+}
+
+/** How it compares with the score they were sent, or else with the company down the road. */
+function against(s: Kingsley) {
+  const worth = Math.round(value(s));
+  if (s.beat !== undefined) return worth > s.beat ? `You were sent £${s.beat}m to beat, and you beat it by £${worth - s.beat}m!` : worth === s.beat ? `You were sent £${s.beat}m to beat, and that’s exactly what you got.` : `You were sent £${s.beat}m to beat, and you were £${s.beat - worth}m short. It’s the same weather every time, so have another go.`;
+  const by = ahead(s);
+  return by > 0 ? `You finished £${by}m ahead of ${RIVAL}.` : by < 0 ? `${RIVAL} finished £${-by}m ahead of you.` : `You and ${RIVAL} finished dead level.`;
+}
+
+export function EndSheet({ s, kept, onAgain, onBack, onNote, onClose }: { s: Kingsley; kept: Kingsley | null; onAgain: () => void; onBack: () => void; onNote?: () => void; onClose: () => void }) {
   const { title, text } = endingOf(s);
-  const { value: best } = useStored(BEST);
+  const { value: all } = useStored(BEST);
   const { count, tally } = record(s);
-  const worth = s.over === "done" ? Math.round(value(s)) : 0;
+  const done = s.over === "done";
+  const best = all[s.start ?? "wind"];
+  const back = !done && kept;
   return (
     <Sheet title={title} onClose={onClose}>
       <p className="text-[17px]">{text}</p>
+      {done && <p className="mt-3 text-[17px] font-bold">{against(s)}</p>}
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl bg-soft px-4 py-3">
         {[
-          ["Kelpie’s worth", s.over === "done" ? `£${worth}m` : "Not much"],
+          ["Kingsley’s worth", done ? `£${Math.round(value(s))}m` : "Not much"],
+          [`${RIVAL}’s`, `£${Math.round(rivalWorth(s))}m`],
           ["Your best", best ? `£${best}m` : "–"],
-          ["Profit", inMillions(Math.round(s.profit))],
           ["Trust", String(Math.round(s.trust))],
         ].map(([name, is]) => (
           <div key={name}>
@@ -160,6 +219,7 @@ export function EndSheet({ s, kept, onAgain, onBack, onClose }: { s: Kelpie; kep
           </div>
         ))}
       </dl>
+      <Good s={s} />
       {count > 0 && (
         <div className="mt-5">
           <h3 className="display mb-2 text-xl">How you did on {count === 1 ? "one job" : `${count} jobs`}</h3>
@@ -167,9 +227,10 @@ export function EndSheet({ s, kept, onAgain, onBack, onClose }: { s: Kelpie; kep
         </div>
       )}
       <div className="mt-6 flex flex-col gap-2">
-        {s.over !== "done" && kept && <Go onClick={onBack}>Go back to 1 {monthName(kept.months.length)}</Go>}
-        {s.over === "done" ? <Go onClick={onAgain}>Another year, with different weather</Go> : <Quiet onClick={onAgain}>Start again from April</Quiet>}
-        <Share text={boast(s)} />
+        {back && <Go onClick={onBack}>Go back to 1 {monthName(back, back.months.length)}</Go>}
+        <Share text={boast(s)} url={linkTo(s)} />
+        {back ? <Quiet onClick={onAgain}>Start a new company</Quiet> : <Go onClick={onAgain}>Play again</Go>}
+        {onNote && <Quiet onClick={onNote}>Tell me what you think</Quiet>}
       </div>
     </Sheet>
   );

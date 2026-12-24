@@ -11,7 +11,7 @@ const day = (prices: number[]): Schedule => ({ prices, cost: COST, start: START,
 const MONDAY = day([88, 84, 138, 119, 172, 126]);
 const TUESDAY = day([128, 131, 124, 71, 165, 148]);
 
-/* Callum's call: one good block, then a poor one */
+/* Kris's call: one good block, then a poor one */
 const SPIKE = [190, 110];
 const spike = profit(day([0, 0, 0, 0, SPIKE[0], SPIKE[1]]), [false, false, false, false, true, true]);
 const [, , , , spikeGood, spikeBad] = margins(day([0, 0, 0, 0, SPIKE[0], SPIKE[1]]));
@@ -30,7 +30,7 @@ export const PLANT: Step = {
   title: "The plant",
   tag: "When to run, when to stop, and what to do when it rattles",
   weather: "dusk",
-  boss: "gordon",
+  boss: "mark",
   days: [
     {
       id: "p1",
@@ -43,7 +43,7 @@ export const PLANT: Step = {
           id: "p1-hello",
           kind: "scene",
           title: "Ardvane",
-          from: "gordon",
+          from: "mark",
           body: [
             `Mind your head. This is **Ardvane**: ${MW} MW, a [[ccgt|gas turbine]] with a steam turbine on the back. It could light up a city, and most days the question is whether it should.`,
             `Three things to know. It costs **${price(COST)}** a MWh to run at today’s gas and carbon. It costs **${money(START)}** to [[startcost|start from cold]]. And once it’s on it stays on for **at least eight hours**, because heating and cooling the metal is what wears it out.`,
@@ -53,7 +53,7 @@ export const PLANT: Step = {
           id: "p1-start",
           kind: "sum",
           title: "Paying for the start",
-          from: "gordon",
+          from: "mark",
           body: [`Say it runs for eight hours at **${MW} MW**. Starting it cost **${money(START)}**. How much does each MWh have to earn, over and above gas and carbon, just to pay for the start?`],
           answer: START / (MW * 8),
           unit: "£/MWh",
@@ -67,7 +67,7 @@ export const PLANT: Step = {
           id: "p1-run",
           kind: "dispatch",
           title: "Tomorrow’s plan",
-          from: "gordon",
+          from: "mark",
           body: ["The [[dayahead|day-ahead]] prices are in. Pick the blocks to run. It’s cold now, and each time you start it costs you again."],
           ...MONDAY,
           so: "Between 11:00 and 15:00 the price is a little under what it costs to run, and you should run anyway. Losing a couple of thousand for four hours beats paying to start again, or missing the evening.",
@@ -75,8 +75,8 @@ export const PLANT: Step = {
         {
           id: "p1-spike",
           kind: "choice",
-          title: "Callum wants four hours",
-          from: "callum",
+          title: "Kris wants four hours",
+          from: "kris",
           body: [`“Afternoon! Power’s gone to **£${SPIKE[0]}** for 15:00 to 19:00. It’s only **£${SPIKE[1]}** after that. Can you fire up for the four good hours?”`],
           options: [
             {
@@ -87,7 +87,7 @@ export const PLANT: Step = {
             {
               text: `“Aye, no bother. We’ll bring her up for three, take the £${SPIKE[0]} while it lasts, and have her off again by seven.”`,
               marks: { judgement: 0, people: 1 },
-              reply: "Callum’s happy. Gordon isn’t. Every short run takes hours off the turbine’s life, and the next overhaul costs millions.",
+              reply: "Kris’s happy. Mark isn’t. Every short run takes hours off the turbine’s life, and the next overhaul costs millions.",
             },
             {
               text: "“Sorry, no. It has to run for eight hours at a time, and the second four would lose money.”",
@@ -110,7 +110,7 @@ export const PLANT: Step = {
           id: "p2-night",
           kind: "dispatch",
           title: "A tempting morning",
-          from: "gordon",
+          from: "mark",
           body: [`Different shape today. The night and morning are all above the **${price(COST)}** it costs to run, then there’s a hole at midday when the wind gets up. What’s the plan?`],
           ...TUESDAY,
           so: `All three early blocks make money on every MWh, and together they still don’t cover the ${money(START)} start. It’s the commonest mistake in the control room: green numbers that add up to a loss.`,
@@ -119,7 +119,7 @@ export const PLANT: Step = {
           id: "p2-wind",
           kind: "scene",
           title: "The farm next door",
-          from: "gordon",
+          from: "mark",
           body: [
             "I keep an eye on the wind farm as well. It’s easy to run, since there’s no fuel. The hard part is that you have to sell the power **before you know how much you’ll make**.",
             "The day’s cut into half-hours, called [[settlement|settlement periods]]. If you make less than you sold in any of them, you’re [[short]], and the grid buys the difference for you at the [[systemprice|system price]]. It isn’t shy about what it charges.",
@@ -129,7 +129,7 @@ export const PLANT: Step = {
           id: "p2-short",
           kind: "sum",
           title: "Sixty short",
-          from: "gordon",
+          from: "mark",
           body: [`From 17:00 to 18:00 we’d sold **${SOLD} MWh** of wind and made **${MADE}**. The system price was **£${SYSTEM}**. What did the gap cost us, in £?`],
           answer: (SOLD - MADE) * SYSTEM,
           unit: "£",
@@ -177,7 +177,7 @@ export const PLANT: Step = {
           id: "p3-rattle",
           kind: "choice",
           title: "14:40, the control room",
-          from: "gordon",
+          from: "mark",
           body: [
             "“See that needle? Vibration on the number two bearing. It trips the plant by itself at **11**. This morning it was 4. Now it’s **8**, and climbing.”",
             `“It’s going to be **£${EVENING}** from three until eleven. Best evening of the month. What do you want to do?”`,
@@ -186,13 +186,13 @@ export const PLANT: Step = {
             {
               text: "“Bring it down now, while we’re choosing to. A bearing’s a few days. If that lets go at full speed, it’s months.”",
               marks: { judgement: 2, people: 1 },
-              reply: "Gordon’s hand was already on the phone. You’ll be asked why you gave up the best evening of the month. You’ll have an answer.",
+              reply: "Mark’s hand was already on the phone. You’ll be asked why you gave up the best evening of the month. You’ll have an answer.",
               flag: "stopped",
             },
             {
               text: "“It’s still under the trip level, and that’s what the trip’s for. Run through until eleven and look at it overnight.”",
               marks: { judgement: 0, people: 0 },
-              reply: "It got to eleven o’clock, just. The trip is there to save lives. It isn’t there to save the turbine. Gordon’s written down the time you said it.",
+              reply: "It got to eleven o’clock, just. The trip is there to save lives. It isn’t there to save the turbine. Mark’s written down the time you said it.",
               flag: "nursed",
             },
             {
@@ -207,7 +207,7 @@ export const PLANT: Step = {
           id: "p3-lost",
           kind: "sum",
           title: "What the evening’s worth",
-          from: "gordon",
+          from: "mark",
           body: [`Either way, someone will want the number. **${MW} MW**, **eight hours**, at **£${EVENING}**. Running costs **${price(COST)}**. What’s that evening worth, in £ thousands?`],
           answer: lost / 1000,
           unit: "£k",
@@ -221,17 +221,17 @@ export const PLANT: Step = {
           id: "p3-first",
           kind: "choice",
           title: "Who hears first?",
-          from: "gordon",
-          body: ["“However it’s come about, the plant’s off for a few days and the desk has already sold its power. Callum will have to buy 400 MW back, and the price will jump when people find out. Who do we tell first?”"],
+          from: "mark",
+          body: ["“However it’s come about, the plant’s off for a few days and the desk has already sold its power. Kris will have to buy 400 MW back, and the price will jump when people find out. Who do we tell first?”"],
           options: [
             {
-              text: "“Everyone at once. It goes on the public outage site, and nobody at Kelpie trades on it until it’s there.”",
+              text: "“Everyone at once. It goes on the public outage site, and nobody at Kingsley trades on it until it’s there.”",
               marks: { judgement: 2, people: 1 },
-              reply: "An unplanned 400 MW outage is [[insideinfo|inside information]]. It took four minutes to post. The price jumped before Callum could buy, and that’s how it’s meant to work.",
+              reply: "An unplanned 400 MW outage is [[insideinfo|inside information]]. It took four minutes to post. The price jumped before Kris could buy, and that’s how it’s meant to work.",
               flag: "published",
             },
             {
-              text: "“Callum, so he can cover what he’s sold. Then post it as soon as he’s done. It’s our own plant, after all.”",
+              text: "“Kris, so he can cover what he’s sold. Then post it as soon as he’s done. It’s our own plant, after all.”",
               marks: { judgement: 0, people: 1 },
               reply: "It feels like common sense, and it’s against the law. Every trade has a time on it, and so does the notice. [[remit|REMIT]] was written for exactly this.",
               flag: "tipped",
@@ -247,7 +247,7 @@ export const PLANT: Step = {
           id: "p3-who",
           kind: "sort",
           title: "Stop, or carry on?",
-          from: "gordon",
+          from: "mark",
           body: ["Before you go. A few from the logbook. What would you do with each?"],
           buckets: ["Run", "Stay off"],
           items: [

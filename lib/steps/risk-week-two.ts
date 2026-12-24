@@ -101,7 +101,7 @@ export const WEEK_TWO: DayPlan[] = [
         id: "6-leave",
         kind: "choice",
         title: "A view on the weather",
-        from: "callum",
+        from: "kris",
         body: ["“Prices are falling. I say we leave it. If the high shifts by the weekend the forecast goes back up, and if it doesn’t we buy it back cheaper. Why pay £6m today?”"],
         options: [
           {
@@ -156,7 +156,7 @@ export const WEEK_TWO: DayPlan[] = [
     date: "Tuesday 19 January",
     title: "Inside information",
     weather: "windy",
-    aim: "What to do when Kelpie knows something the market doesn’t.",
+    aim: "What to do when Kingsley knows something the market doesn’t.",
     tasks: [
       {
         id: "7-trip",
@@ -164,7 +164,7 @@ export const WEEK_TWO: DayPlan[] = [
         title: "10:12. The plant’s down",
         from: "priya",
         body: [
-          `“Our gas plant’s just tripped. ${PLANT_MW} MW, a transformer, probably five days. It isn’t on the outage site yet. The desk needs to buy ${PLANT_MW} MW to cover what we’ve sold, and Callum’s got the order ready to go.”`,
+          `“Our gas plant’s just tripped. ${PLANT_MW} MW, a transformer, probably five days. It isn’t on the outage site yet. The desk needs to buy ${PLANT_MW} MW to cover what we’ve sold, and Kris’s got the order ready to go.”`,
         ],
         options: [
           {
@@ -222,7 +222,7 @@ export const WEEK_TWO: DayPlan[] = [
         id: "7-early",
         kind: "choice",
         title: "“It was only 10 MW”",
-        from: "callum",
+        from: "kris",
         body: [
           "“I should mention. One of the juniors bought 10 MW at 10:20, before the notice went up at 10:41. Honest mistake, hadn’t seen the message. It made about four grand. I’ve had a word. No need to make a thing of it, is there?”",
         ],
@@ -230,7 +230,7 @@ export const WEEK_TWO: DayPlan[] = [
           {
             text: "“Thanks for telling me straight away. It has to go to Compliance now, with the times. They’ll decide what Ofgem hears.”",
             marks: { judgement: 2, people: 2 },
-            reply: "It isn’t about the £4,000. Whether it’s reportable is Compliance’s decision, and they can only make it if they know. Callum telling you is a good sign, so treat it as one.",
+            reply: "It isn’t about the £4,000. Whether it’s reportable is Compliance’s decision, and they can only make it if they know. Kris telling you is a good sign, so treat it as one.",
           },
           {
             text: "“If it was an honest mistake, it’s tiny and you’ve dealt with it, then let’s leave it there. Just make sure they’ve done the training.”",
@@ -325,9 +325,9 @@ export const WEEK_TWO: DayPlan[] = [
             reply: "It is standard. But “always” is a promise you can’t keep, and she asked why your report didn’t tell her.",
           },
           {
-            text: "“Trading chose to use gas and carbon for part of it. It’s within the policy, but you’d need to ask Callum why.”",
+            text: "“Trading chose to use gas and carbon for part of it. It’s within the policy, but you’d need to ask Kris why.”",
             marks: { judgement: 0, people: 0 },
-            reply: "The choice was Callum’s. The report was yours.",
+            reply: "The choice was Kris’s. The report was yours.",
           },
         ],
       },
@@ -335,7 +335,7 @@ export const WEEK_TWO: DayPlan[] = [
         id: "8-lookback",
         kind: "choice",
         title: "A tidier history",
-        from: "callum",
+        from: "kris",
         body: [
           "“One of my analysts has had a look at your VaR model. Last week’s in the price history now, and it’s going to keep our VaR high for two years. It was a freak. Take those five days out as outliers and we’re back to normal. Can you do that today?”",
         ],
@@ -471,7 +471,7 @@ export const WEEK_TWO: DayPlan[] = [
           {
             text: "Explain that this fortnight was exceptional and report 17, which is close enough to what we’d expect.",
             marks: { judgement: 0 },
-            reply: "That’s Callum’s argument from yesterday, and this time you’ve made it yourself. The days you’d leave out are the ones that matter.",
+            reply: "That’s Kris’s argument from yesterday, and this time you’ve made it yourself. The days you’d leave out are the ones that matter.",
           },
           {
             text: `Report ${EXCEPTIONS} and stop using the model until it’s been rebuilt. We can’t set limits with a measure that’s been shown to be wrong.`,
@@ -542,7 +542,7 @@ export const WEEK_TWO: DayPlan[] = [
         options: [
           { text: "“I knew that morning and didn’t tell her until Friday. That was my mistake. Breaches now go out as soon as they’re calculated.”", marks: { judgement: 2, people: 2 }, reply: "A long pause, then a nod. It costs you something, but far less than the other two answers would have." },
           { text: "“It was reported in the weekly note on Friday, in line with our normal process, and it’s been on the log since then.”", marks: { judgement: 0, people: 0 }, reply: "The policy says same day. He has it open in front of him." },
-          { text: "“Trading expected it to clear by the close, so between us we agreed to wait and see. As it turned out, it didn’t.”", marks: { judgement: 0, people: 0 }, reply: "So the desk decides when its own breaches are reported? Callum’s looking at the table." },
+          { text: "“Trading expected it to clear by the close, so between us we agreed to wait and see. As it turned out, it didn’t.”", marks: { judgement: 0, people: 0 }, reply: "So the desk decides when its own breaches are reported? Kris’s looking at the table." },
         ],
       },
       {

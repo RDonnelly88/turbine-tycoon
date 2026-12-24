@@ -7,12 +7,12 @@ import { Sheet, Text } from "@/components/rich";
 import { TaskBody } from "@/components/tasks/task-body";
 import { Badge, Go } from "@/components/ui";
 import { effectsOf } from "@/lib/company";
-import type { Kelpie } from "@/lib/kelpie/company";
-import { job, rewardFor, scoreOf, settle, taskFor } from "@/lib/kelpie/jobs";
-import { reach } from "@/lib/kelpie/goals";
+import type { Kingsley } from "@/lib/kingsley/company";
+import { job, rewardFor, scoreOf, settle, taskFor } from "@/lib/kingsley/jobs";
+import { reach } from "@/lib/kingsley/goals";
 
 /** A job off somebody's desk. The clock's stopped while it's open. */
-export function JobSheet({ s, id, set, onClose }: { s: Kelpie; id: string; set: (next: Kelpie) => void; onClose: () => void }) {
+export function JobSheet({ s, id, set, onClose }: { s: Kingsley; id: string; set: (next: Kingsley) => void; onClose: () => void }) {
   const [policy, setPolicy] = useState(false);
   const task = taskFor(s, id);
   const who = job(id)?.who;

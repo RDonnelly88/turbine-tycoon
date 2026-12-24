@@ -1,18 +1,18 @@
-import { blocked, has, type Kelpie } from "@/lib/kelpie/company";
-import { WINTER } from "@/lib/kelpie/year";
+import { blocked, has, type Kingsley } from "@/lib/kingsley/company";
+import { WINTER } from "@/lib/kingsley/year";
 
 /** The part of the screen a step of the tutorial is about. */
 export type Spot = "today" | "winter" | "build" | "trade" | "goal";
 type Lesson = {
   title: string;
-  text: (s: Kelpie) => string;
+  text: (s: Kingsley) => string;
   spot?: Spot;
   /** Shown over the page, with the winter to try out */
   demo?: boolean;
   /** Something to do, instead of a button to press: what to say once they've opened the sheet, and once it's done */
   task?: { inside: string; after: string };
   /** Left out if it's been done already, or can't be */
-  skip?: (s: Kelpie) => boolean;
+  skip?: (s: Kingsley) => boolean;
 };
 
 /** The way round for a new player, on the real thing with the clock stopped. */
@@ -21,6 +21,7 @@ export const LESSONS: Lesson[] = [
     title: "You make power, and you sell it",
     text: () => "The wind’s turning your turbines, and the power’s sold at today’s price. That’s what you’re earning now. It happens by itself, every day.",
     spot: "today",
+    skip: (s) => s.farms === 0,
   },
   {
     title: "The winter’s sold ahead",
@@ -40,7 +41,7 @@ export const LESSONS: Lesson[] = [
     text: () => "Tap **Trade** and sell **20 MW** of the winter.",
     spot: "trade",
     task: { inside: "Sell **20 MW**. Watch what it does to the two numbers above the button.", after: "Sold. A change in the price matters less to you now. That’s a [[hedge]]. Close this to carry on." },
-    skip: (s) => s.sold > 0 || !has(s, "desk"),
+    skip: (s) => s.sold !== 0 || !has(s, "desk") || s.farms === 0,
   },
   {
     title: "What to do next",
@@ -54,7 +55,7 @@ export const LESSONS: Lesson[] = [
 ];
 
 /** Which step they're on, or null if they aren't being shown round. */
-export function lessonAt(s: Kelpie): number | null {
+export function lessonAt(s: Kingsley): number | null {
   if (typeof s.lesson !== "number") return null;
   let i = s.lesson;
   while (LESSONS[i]?.skip?.(s)) i++;
@@ -62,7 +63,7 @@ export function lessonAt(s: Kelpie): number | null {
 }
 
 /** What to say at the top of a sheet that a step has sent them to. */
-export function tipFor(s: Kelpie, sheet: Spot): string | undefined {
+export function tipFor(s: Kingsley, sheet: Spot): string | undefined {
   const at = lessonAt(s);
   if (at === null) return undefined;
   if (LESSONS[at].spot === sheet) return LESSONS[at].task?.inside;

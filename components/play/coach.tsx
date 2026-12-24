@@ -2,8 +2,8 @@
 
 import { Rich } from "@/components/rich";
 import { Go } from "@/components/ui";
-import { LESSONS } from "@/lib/kelpie/lesson";
-import type { Kelpie } from "@/lib/kelpie/company";
+import { LESSONS } from "@/lib/kingsley/lesson";
+import type { Kingsley } from "@/lib/kingsley/company";
 
 /** What to do on a sheet the tutorial's sent someone to. */
 export const Tip = ({ children }: { children: string }) => (
@@ -13,7 +13,7 @@ export const Tip = ({ children }: { children: string }) => (
 );
 
 /** One step of the tutorial, over the game itself. */
-export function Coach({ s, at, onNext, onSkip }: { s: Kelpie; at: number; onNext: () => void; onSkip: () => void }) {
+export function Coach({ s, at, onNext, onSkip }: { s: Kingsley; at: number; onNext: () => void; onSkip: () => void }) {
   const { title, text, task } = LESSONS[at];
   const last = at === LESSONS.length - 1;
   return (

@@ -1,15 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
-import { buy, deal, newKelpie, type Buy, type Kelpie } from "../lib/kelpie/company";
-import { taskFor } from "../lib/kelpie/jobs";
-import { nextDay } from "../lib/kelpie/run";
-import { FREEZE } from "../lib/kelpie/year";
+import { buy, deal, newKingsley, type Buy, type Kingsley } from "../lib/kingsley/company";
+import { taskFor } from "../lib/kingsley/jobs";
+import { nextDay } from "../lib/kingsley/run";
+import { FREEZE } from "../lib/kingsley/year";
 import { doTask } from "./play";
 
 const KEY = "spark-spread.kelpie";
-const saved = (page: Page): Promise<Kelpie> => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), KEY);
+const saved = (page: Page): Promise<Kingsley> => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), KEY);
 
 /** Opens the game as it would be for someone who's already been playing. */
-async function openAt(page: Page, s: Kelpie, kept: Kelpie | null = null) {
+async function openAt(page: Page, s: Kingsley, kept: Kingsley | null = null) {
   await page.clock.install();
   await page.goto("/about");
   await page.evaluate(([a, b]) => {
@@ -17,12 +17,12 @@ async function openAt(page: Page, s: Kelpie, kept: Kelpie | null = null) {
     localStorage.setItem("spark-spread.kept", b);
   }, [JSON.stringify(s), JSON.stringify(kept)]);
   await page.goto("/play");
-  await expect(page.getByLabel("How Kelpie stands")).toBeVisible();
+  await expect(page.getByLabel("How Kingsley stands")).toBeVisible();
 }
 
 /** A well-built company on some day of the year, with nobody waiting. */
-function grown(day: number, cash = 40): Kelpie {
-  let s: Kelpie = { ...newKelpie(1), cash: 500 };
+function grown(day: number, cash = 40): Kingsley {
+  let s: Kingsley = { ...newKingsley(1), cash: 500 };
   for (const what of ["farm", "farm", "desk", "office", "risk", "board", "plant", "homes", "homes"] as Buy[]) s = buy(s, what);
   s = deal(s, 50);
   while (s.day < day) s = { ...nextDay(s), live: [], trust: 80, cash, notices: [] };
@@ -33,7 +33,7 @@ test("a new company: help someone, build, sell some winter, and come back to it 
   await page.clock.install();
   await page.goto("/");
   await page.getByRole("link", { name: "Play", exact: true }).last().click();
-  await expect(page.getByRole("dialog", { name: "Welcome to Kelpie" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toBeVisible();
   // Nothing moves until they're ready
   await page.clock.runFor(5000);
   expect((await saved(page)).day).toBe(0);
@@ -122,7 +122,7 @@ test("the tutorial leads to a first sale, with the clock stopped", async ({ page
 test("the month ends with the accounts, and the clock waits for them to be read", async ({ page }) => {
   await openAt(page, grown(90));
   await page.clock.runFor(1600);
-  await expect(page.getByRole("dialog", { name: "June at Kelpie" })).toContainText("Change in cash");
+  await expect(page.getByRole("dialog", { name: "June at Kingsley" })).toContainText("Change in cash");
   await page.clock.runFor(8000);
   expect((await saved(page)).day).toBe(91);
   await page.getByRole("button", { name: "On to July" }).click();
@@ -151,25 +151,28 @@ test("the freeze, played well, all the way to the end", async ({ page }) => {
     await expect(async () => expect((await saved(page)).notices.length === 0 || (await page.getByRole("dialog").count()) > 0).toBe(true)).toPass();
   }
   expect(answered).toBeGreaterThan(7);
-  await expect(page.getByRole("dialog", { name: /^Kelpie came through/ })).toBeVisible();
-  await expect(page.getByRole("dialog")).toContainText("Kelpie’s worth");
+  await expect(page.getByRole("dialog", { name: /^Kingsley came through/ })).toBeVisible();
+  await expect(page.getByRole("dialog")).toContainText("Kingsley’s worth");
   expect(errors).toEqual([]);
-  await page.getByRole("button", { name: "Another year, with different weather" }).click();
-  await expect(page.getByRole("dialog", { name: "Welcome to Kelpie" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toContainText("Your wind farms could power");
+  await page.getByRole("button", { name: "Play again" }).click();
+  await page.getByRole("button", { name: "A new one" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toBeVisible();
 });
 
 test("running out of cash can be taken back to the start of the month", async ({ page }) => {
   const kept = grown(153);
   await openAt(page, { ...grown(160), cash: -1, ideas: [] }, kept);
   await page.clock.runFor(1600);
-  await expect(page.getByRole("dialog", { name: "Kelpie has been sold" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Kingsley has been sold" })).toBeVisible();
   await page.getByRole("button", { name: "Go back to 1 September" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(await saved(page)).toMatchObject({ day: 153, over: null });
 });
 
 test("everything in the menus opens, and says what’s missing", async ({ page }) => {
-  await openAt(page, { ...newKelpie(2), notices: [], cash: 0.5 });
+  await openAt(page, { ...newKingsley(2), notices: [], cash: 0.5 });
   await page.getByRole("button", { name: "Pause" }).click();
   await page.getByRole("button", { name: /^Ideas/ }).click();
   await expect(page.getByRole("dialog", { name: "Ideas" })).toContainText("0 know-how");
@@ -184,4 +187,85 @@ test("everything in the menus opens, and says what’s missing", async ({ page }
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: /^Practise/ }).click();
   await expect(page.getByRole("heading", { name: "Practice", level: 1 })).toBeVisible();
+});
+
+test("a link gives everyone the same year, and asks before taking the place of one", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/play?year=abc&start=breezy&beat=156");
+  await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toContainText("They finished on £156m");
+  await expect(page).toHaveURL(/\/play$/);
+  expect(await saved(page)).toMatchObject({ seed: Number.parseInt("abc", 36), start: "breezy", beat: 156, farms: 3 });
+
+  const mine = { ...grown(100), beat: undefined };
+  await openAt(page, mine);
+  await page.goto("/play?year=xyz&beat=99");
+  const sent = page.getByRole("dialog", { name: "Can you beat £99m?" });
+  await expect(sent).toBeVisible();
+  await page.clock.runFor(5000);
+  expect((await saved(page)).day).toBe(100);
+  await sent.getByRole("button", { name: "Carry on with mine" }).click();
+  await expect(sent).toBeHidden();
+  expect((await saved(page)).seed).toBe(mine.seed);
+  await page.goto("/play?year=xyz&beat=99");
+  await sent.getByRole("button", { name: "Take it on" }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toBeVisible();
+  expect(await saved(page)).toMatchObject({ seed: Number.parseInt("xyz", 36), day: 0, beat: 99 });
+});
+
+test("the five-minute game starts at New Year, straight from the front page", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  await page.getByRole("link", { name: /five minutes/ }).click();
+  await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toContainText("Happy New Year");
+  expect(await saved(page)).toMatchObject({ day: 275, start: "winter", farms: 2 });
+  await page.getByRole("button", { name: "Skip that and start work" }).click();
+  await expect(page.getByRole("button", { name: /help Isla/ })).toBeVisible();
+});
+
+test("a company with no power stations can buy the winter, and isn’t taught to sell it", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/play?start=homes");
+  const hello = page.getByRole("dialog", { name: "Welcome to Kingsley" });
+  await expect(hello).toContainText("You’re short");
+  await expect(hello.getByRole("button", { name: "Show me how" })).toHaveCount(0);
+  await hello.getByRole("button", { name: "Start work" }).click();
+  await page.getByRole("button", { name: "Trade", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("so you’re a buyer");
+  await expect(page.getByRole("dialog")).toContainText("Far too much");
+  await page.getByRole("button", { name: "Buy 50 MW", exact: true }).click();
+  await expect(page.getByRole("dialog")).toContainText("Bought 50 MW");
+  await expect(page.getByRole("dialog")).not.toContainText(/NaN|Infinity/);
+});
+
+test("the sound’s off until it’s asked for, and stays how it’s left", async ({ page }) => {
+  await openAt(page, grown(100));
+  await page.getByRole("button", { name: "Menu" }).click();
+  const sound = page.getByRole("switch", { name: "Sound" });
+  await expect(sound).not.toBeChecked();
+  await sound.click();
+  await expect(sound).toBeChecked();
+  await page.reload();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(sound).toBeChecked();
+});
+
+test("a note can be sent, and isn’t lost if it doesn’t get there", async ({ page }) => {
+  let answer = 503;
+  const notes: unknown[] = [];
+  await page.route("**/api/feedback", (route) => {
+    notes.push(route.request().postDataJSON());
+    return route.fulfill({ status: answer });
+  });
+  await page.goto("/about");
+  await page.getByRole("button", { name: "Tell me what you think" }).click();
+  const send = page.getByRole("button", { name: "Send" });
+  await expect(send).toBeDisabled();
+  await page.getByRole("textbox").fill("More sheep, please");
+  await send.click();
+  await expect(page.getByText("That didn’t send")).toBeVisible();
+  await expect(page.getByRole("textbox")).toHaveValue("More sheep, please");
+  answer = 204;
+  await send.click();
+  await expect(page.getByText("Sent. Thank you!")).toBeVisible();
+  expect(notes).toEqual([{ text: "More sheep, please", page: "/about" }, { text: "More sheep, please", page: "/about" }]);
 });

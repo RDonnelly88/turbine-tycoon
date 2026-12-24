@@ -46,10 +46,10 @@ export const OFFICE: Step = {
           from: "priya",
           body: ["This is off the recorded line. Fill in the [[dealticket|ticket]] from **our** side."],
           chat: [
-            { who: "Broker", says: "Morning Callum. Win-27 baseload, I’ve got 134 bid, 134.60 offered." },
-            { who: "Callum", says: "Who’s the bid?" },
+            { who: "Broker", says: "Morning Kris. Win-27 baseload, I’ve got 134 bid, 134.60 offered." },
+            { who: "Kris", says: "Who’s the bid?" },
             { who: "Broker", says: "Corran, for 30 meg." },
-            { who: "Callum", says: "OK, hit it. I’ll do the 30." },
+            { who: "Kris", says: "OK, hit it. I’ll do the 30." },
             { who: "Broker", says: "Done. Thirty Win-27, thanks both." },
           ],
           fields: [
@@ -68,10 +68,10 @@ export const OFFICE: Step = {
           from: "priya",
           body: ["Same again. Listen to the end before you write anything down."],
           chat: [
-            { who: "Broker", says: "Callum, Halden’s offering Feb gas at 171. Fifty thousand a day." },
-            { who: "Callum", says: "Too rich. I’d pay 170 for it." },
+            { who: "Broker", says: "Kris, Halden’s offering Feb gas at 171. Fifty thousand a day." },
+            { who: "Kris", says: "Too rich. I’d pay 170 for it." },
             { who: "Broker", says: "Let me ask… He’ll meet you at 170 and a half, but only for twenty-five." },
-            { who: "Callum", says: "Go on then. Mine." },
+            { who: "Kris", says: "Go on then. Mine." },
             { who: "Broker", says: "You’re done. Twenty-five at seventy and a half." },
           ],
           fields: [
@@ -87,7 +87,7 @@ export const OFFICE: Step = {
           id: "o1-late",
           kind: "choice",
           title: "A small favour",
-          from: "callum",
+          from: "kris",
           body: ["“I forgot to book one yesterday. Sold 20 MW at ten past four. Can you put it in with this morning’s time on it? Saves us both the late-booking report.”"],
           options: [
             {
@@ -166,15 +166,15 @@ export const OFFICE: Step = {
           kind: "choice",
           title: "Who’s wrong?",
           from: "priya",
-          body: ["“Northgate’s confirmation says £118.40. We’ve got £118.60. Callum’s certain it was .60, and their trader’s certain it was .40. What do we do?”"],
+          body: ["“Northgate’s confirmation says £118.40. We’ve got £118.60. Kris’s certain it was .60, and their trader’s certain it was .40. What do we do?”"],
           options: [
             {
               text: "“Play back the call and look at the broker’s recap. Then whoever’s wrong changes theirs.”",
               marks: { judgement: 2, people: 1 },
-              reply: "It was .40. Callum bought the biscuits. That’s why the lines are recorded: nobody has to be called a liar.",
+              reply: "It was .40. Kris bought the biscuits. That’s why the lines are recorded: nobody has to be called a liar.",
             },
             {
-              text: "“Go with ours. Callum did the deal and he’s sure, so ask Northgate to send us a corrected one.”",
+              text: "“Go with ours. Kris did the deal and he’s sure, so ask Northgate to send us a corrected one.”",
               marks: { judgement: 0, people: 0 },
               reply: "Everyone’s sure. That’s what makes it a dispute and not a typo.",
             },
@@ -216,7 +216,7 @@ export const OFFICE: Step = {
           kind: "sum",
           title: "Both ways at once",
           from: "priya",
-          body: [`November’s bills. Kelpie owes Halden **£${OWED}m** for power it bought. Halden owes us **£${OWING}m** for gas. We’ve a [[netting]] agreement. How much do we actually pay, in £ millions?`],
+          body: [`November’s bills. Kingsley owes Halden **£${OWED}m** for power it bought. Halden owes us **£${OWING}m** for gas. We’ve a [[netting]] agreement. How much do we actually pay, in £ millions?`],
           answer: OWED - OWING,
           unit: "£m",
           dp: 1,

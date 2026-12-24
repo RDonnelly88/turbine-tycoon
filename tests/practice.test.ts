@@ -59,8 +59,8 @@ function play(answer: (t: Task) => Answer): Run {
 const choose = (run: Run, id: string, flag: string): Run => ({ ...run, answers: { ...run.answers, [id]: { picks: [setsOf(find(id))[0].findIndex((o) => o.flag === flag)] } } });
 
 describe("the steps", () => {
-  it("has four questions and six seats, each day with something to do and three things learned", () => {
-    expect(STEPS.map((s) => s.days.length)).toEqual([4, 3, 3, 4, 3, 10, 3]);
+  it("has five questions and six seats, each day with something to do and three things learned", () => {
+    expect(STEPS.map((s) => s.days.length)).toEqual([5, 3, 3, 4, 3, 10, 3]);
     for (const d of DAYS) {
       expect(d.tasks.length, d.title).toBeGreaterThanOrEqual(2);
       expect(d.learned).toHaveLength(3);

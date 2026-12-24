@@ -11,7 +11,7 @@ const spark = cleanSpark(POWER, GAS, UKA);
 const newer = Math.round(fuel + carbon);
 
 /** GB's plants from cheapest to dearest, with rounded sizes. Only the wind changes from hour to hour. */
-const fleet = (wind: number): Plant[] => [
+export const fleet = (wind: number): Plant[] => [
   { name: "Wind", gw: wind, cost: 0 },
   { name: "Nuclear", gw: 4, cost: 10 },
   { name: "Imports", gw: 5, cost: 85 },
@@ -45,9 +45,9 @@ export const MARKET: Step = {
           kind: "scene",
           title: "Six seats",
           from: "isla",
-          people: ["isla", "gordon", "callum", "priya", "morag", "ruth"],
+          people: ["isla", "mark", "kris", "priya", "morag", "ruth"],
           body: [
-            "Welcome to **Kelpie Energy**. We make power from wind, water and gas, and sell it to homes and businesses. In between, a surprising number of people try not to lose money on it.",
+            "Welcome to **Kingsley Power**. We make power from wind, water and gas, and sell it to homes and businesses. In between, a surprising number of people try not to lose money on it.",
             "You’re going to sit with each of us in turn. You’ll follow the power from here to the gas plant, the trading desk, the back office and the risk team, and end up in the boardroom. What you decide in one seat has a way of turning up in another.",
             "Tap any underlined word to see what it means, like [[baseload]]. There’s a sheet of conversions at the top of the page.",
           ],
@@ -73,7 +73,7 @@ export const MARKET: Step = {
           body: ["The wind’s dropped to 3 GW and everyone’s home with the kettle on. Demand’s **34 GW**. Which plant sets the price now?"],
           plants: fleet(3),
           demand: 34,
-          so: "Every newer gas plant is flat out and it isn’t enough, so an older one has to start. It burns more gas for each MWh, and it won’t run for less than **£164**. Demand hardly changed. The wind did.",
+          so: "Every newer gas plant is flat out and it isn’t enough, so an older one has to start. It burns more gas for each MWh, and it won’t run for less than **£164**. Demand hardly changed. The wind did, and you can see how much it had been saving everyone.",
         },
         {
           id: "m1-cousin",
@@ -89,7 +89,7 @@ export const MARKET: Step = {
             {
               text: "“Wind isn’t really free. The turbines cost a fortune to build, so wind farms put their prices up whenever gas goes up.”",
               marks: { judgement: 0, people: 1 },
-              reply: "They do cost a fortune, but that isn’t why. A wind farm doesn’t choose its price. It’s paid whatever the last plant needed is paid.",
+              reply: "They do cost a lot to put up, but that isn’t why. A wind farm doesn’t choose its price. It’s paid whatever the last plant needed is paid.",
             },
             {
               text: "“It’s the merit order. The clearing price is determined by the short-run marginal cost of the last unit dispatched.”",

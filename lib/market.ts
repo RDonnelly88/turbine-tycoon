@@ -1,6 +1,6 @@
 import { CPS, carbonLeg, cleanSpark, gasLeg, SEASON_HOURS } from "@/lib/units";
 
-/** What Kelpie trades: next month and the three seasons after it. */
+/** What Kingsley trades: next month and the three seasons after it. */
 export const PERIODS = {
   feb: { name: "Feb-27", hours: 672, support: CPS },
   s27: { name: "Sum-27", hours: SEASON_HOURS, support: CPS },

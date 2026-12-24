@@ -14,7 +14,7 @@ export type Skill = keyof typeof SKILLS;
 export const SKILL_KEYS = Object.keys(SKILLS) as Skill[];
 export type Marks = Partial<Record<Skill, number>>;
 
-/** How Kelpie's doing, once the player's in the boardroom. */
+/** How Kingsley's doing, once the player's in the boardroom. */
 export const GAUGES = {
   cash: { name: "Cash", what: "In the bank, £m" },
   profit: { name: "Profit", what: "Forecast for the winter, £m" },

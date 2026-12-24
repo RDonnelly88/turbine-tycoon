@@ -97,14 +97,14 @@ test("the short answers lead to their puzzles", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Why’s power so expensive?", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: /^Ofgem/ })).toHaveAttribute("href", /ofgem\.gov\.uk/);
   await page.getByRole("link", { name: "Clear the wires" }).click();
-  await expect(page.getByRole("heading", { name: "Why pay wind farms to stop?", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Why’s good wind going to waste?", level: 1 })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("heading", { name: "Why pay wind farms to stop?", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Why’s good wind going to waste?", level: 1 })).toBeVisible();
 });
 
 test("the grid can’t be left out of balance, or use the same water twice", async ({ page }) => {
   await openStep(page, "why");
-  await openDay(page, step("why").days[2]);
+  await openDay(page, step("why").days[3]);
   await next(page);
   const send = page.getByRole("button", { name: "Send the orders" });
   await expect(send).toBeDisabled();

@@ -26,7 +26,7 @@ export const DESK: Step = {
   title: "The trading desk",
   tag: "Hedge a wind farm, lock in the plant, then run your own book",
   weather: "windy",
-  boss: "callum",
+  boss: "kris",
   days: [
     {
       id: "t1",
@@ -39,7 +39,7 @@ export const DESK: Step = {
           id: "t1-hello",
           kind: "scene",
           title: "Welcome to the noisy end",
-          from: "callum",
+          from: "kris",
           body: [
             "Pull up a chair! Two kinds of trading go on here. Most of it’s **[[hedge|hedging]]**: selling what our wind and gas will make before we make it. A little of it’s **[[prop|taking a view]]**: buying because we think a price will go up. Never mix up which one you’re doing.",
             "Every price is really two. The **bid** is what you’ll get if you sell. The **offer** is what you’ll pay if you buy. The gap’s how the [[broker|brokers]] and [[liquidity|market makers]] eat.",
@@ -50,7 +50,7 @@ export const DESK: Step = {
           id: "t1-round",
           kind: "sum",
           title: "Changed my mind",
-          from: "callum",
+          from: "kris",
           body: [`Win-27 power is **${price(BID)} bid, ${price(OFFER)} offered**. You buy **${ROUND} MW** and, a second later, wish you hadn’t. You sell it straight back. It’s ${HOURS} hours. What did that second cost, in £ thousands?`],
           answer: roundTrip / 1000,
           unit: "£k",
@@ -64,7 +64,7 @@ export const DESK: Step = {
           id: "t1-sides",
           kind: "sort",
           title: "Which way round are they?",
-          from: "callum",
+          from: "kris",
           body: ["If you gain when the price goes up, you’re [[long]]. If you gain when it falls, you’re [[short]]. If you don’t care, you’re [[flat]].", "Stuck? The price has just gone up. Would they be pleased, annoyed, or not bothered?"],
           buckets: ["Long", "Short", "Flat"],
           items: [
@@ -80,7 +80,7 @@ export const DESK: Step = {
           id: "t1-gain",
           kind: "sum",
           title: "How’s it doing?",
-          from: "callum",
+          from: "kris",
           body: [`We [[short|sold]] **${SOLD} MW** of Win-27 at **${price(SOLD_AT)}**. It’s now **${price(NOW)}**. What’s that trade made so far, in £ thousands? It’s a gain if we’re up.`],
           answer: gain / 1000,
           unit: "£k",
@@ -94,7 +94,7 @@ export const DESK: Step = {
           id: "t1-ten",
           kind: "choice",
           title: "Ten seconds",
-          from: "callum",
+          from: "kris",
           body: ["“Broker’s on the line. There’s a buyer for **50 MW** of Win-27 at a good price, but they want an answer now. You’re only signed off for **25**. I’m in the lift. What do you do?”"],
           options: [
             {
@@ -124,18 +124,18 @@ export const DESK: Step = {
       weather: "windy",
       aim: "Building a hedge up a bit at a time.",
       tasks: [
-        { id: "t2-game", kind: "game", scenario: "wind", title: SCENARIOS.wind.title, from: "callum", body: ["Right, the simulator. It squeezes a year into ten minutes.", ...SCENARIOS.wind.brief] },
+        { id: "t2-game", kind: "game", scenario: "wind", title: SCENARIOS.wind.title, from: "kris", body: ["Right, the simulator. It squeezes a year into ten minutes.", ...SCENARIOS.wind.brief] },
         {
           id: "t2-top",
           kind: "choice",
           title: "Wise after the event",
-          from: "gordon",
+          from: "mark",
           body: ["“I had a look at your year. There was one month when the price was far higher than the rest. Why didn’t you just sell the lot then?”"],
           options: [
             {
               text: "“Because it only looks like the top from here. Selling a bit each month means never needing to guess.”",
               marks: { judgement: 2, people: 2 },
-              reply: "Gordon thinks about it. “So you’re not trying to win.” No. You’re trying not to lose. That’s what a [[glidepath|glide path]]’s for.",
+              reply: "Mark thinks about it. “So you’re not trying to win.” No. You’re trying not to lose. That’s what a [[glidepath|glide path]]’s for.",
             },
             {
               text: "“Fair point. Next time I’ll keep more back and wait for a month like that before I sell the bulk of it.”",
@@ -163,7 +163,7 @@ export const DESK: Step = {
           id: "t3-therms",
           kind: "sum",
           title: "How much gas?",
-          from: "callum",
+          from: "kris",
           body: [`To lock in Ardvane’s margin you sell power, and buy the gas and carbon to make it. For **100 MW**, all day, how much gas is that? In **thousands of therms a day**.`],
           answer: daily / 1000,
           unit: "k therms",
@@ -173,7 +173,7 @@ export const DESK: Step = {
           steps: [`100 × 24 = 2,400 MWh of power`, `2,400 ÷ ${EFFICIENCY} = ${num(2400 / EFFICIENCY)} MWh of gas`, `${num(2400 / EFFICIENCY)} ÷ ${MWH_PER_THERM} = ${num(daily)} therms`],
           so: `And ${num(100 * 24 * POWER_CO2)} tonnes of carbon a day. The screen does this for you, but it’s a good way to catch it when it’s wrong.`,
         },
-        { id: "t3-game", kind: "game", scenario: "plant", title: SCENARIOS.plant.title, from: "callum", body: SCENARIOS.plant.brief },
+        { id: "t3-game", kind: "game", scenario: "plant", title: SCENARIOS.plant.title, from: "kris", body: SCENARIOS.plant.brief },
         {
           id: "t3-leg",
           kind: "choice",
@@ -208,12 +208,12 @@ export const DESK: Step = {
       weather: "calm",
       aim: "Trading on a view, with a limit watching you back.",
       tasks: [
-        { id: "t4-game", kind: "game", scenario: "desk", title: "Twenty days", from: "callum", body: ["Last one. No wind and no plant, only you. **Whatever you do with this, people will remember it.**", ...SCENARIOS.desk.brief] },
+        { id: "t4-game", kind: "game", scenario: "desk", title: "Twenty days", from: "kris", body: ["Last one. No wind and no plant, only you. **Whatever you do with this, people will remember it.**", ...SCENARIOS.desk.brief] },
         {
           id: "t4-again",
           kind: "choice",
           title: "A bad week",
-          from: "callum",
+          from: "kris",
           body: ["“True story. Good trader, four losing days in a row. On the fifth morning he’s sure he’s right this time. He asks me if he can double his size to win it back. What did I say?”"],
           options: [
             {

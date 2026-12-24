@@ -14,7 +14,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 
 const CARDS = [
   { file: "app/opengraph-image.png", title: "Spark<br>Spread", size: 112, line: "Run a power company.<br>Get it through the winter." },
-  { file: "app/why/opengraph-image.png", title: "Why’s<br>power so<br>expensive?", size: 88, line: "Four puzzles about<br>your energy bill." },
+  { file: "app/why/opengraph-image.png", title: "Why’s<br>power so<br>expensive?", size: 88, line: "Five puzzles about<br>your energy bill." },
 ];
 for (const card of CARDS) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, colorScheme: "light" });

@@ -1,10 +1,10 @@
 import { memo, type ReactNode } from "react";
-import type { Seat } from "@/lib/kelpie/company";
+import type { Seat } from "@/lib/kingsley/company";
 import type { Person as Name } from "@/lib/people";
 import { cn } from "@/lib/cn";
 import { random } from "@/lib/random";
-import type { Season } from "@/lib/kelpie/goals";
-import { FRAME, onMap, sx, sy, type At } from "@/lib/kelpie/map";
+import type { Season } from "@/lib/kingsley/goals";
+import { FRAME, onMap, sx, sy, type At } from "@/lib/kingsley/map";
 
 /* Things are drawn from the back to the front, a tile at a time. */
 const pts = (...ps: [number, number, number?][]) => ps.map(([x, y, z]) => `${sx(x, y).toFixed(1)},${sy(x, y, z).toFixed(1)}`).join(" ");
@@ -129,7 +129,7 @@ const Turbine = ({ x, y, s = 1, delay = 0, spin }: At & { s?: number; delay?: nu
 const SKIN = { a: "#f3c9a5", b: "#8d5a3a", c: "#c98d62", d: "#e9b48c" };
 const L: Record<string, Look> = {
   isla: { shirt: "#17a398", skin: SKIN.a, hair: "#c8552b", long: true },
-  callum: { shirt: "#ff7a45", skin: SKIN.a, hair: "#5b3a24" },
+  kris: { shirt: "#ff7a45", skin: SKIN.a, hair: "#5b3a24" },
   priya: { shirt: "#3b86d6", skin: SKIN.c, hair: "#2a1f1d", long: true },
   dev: { shirt: "#2bb3c9", skin: SKIN.b, hair: "#231a17" },
   morag: { shirt: "#a35cc4", skin: SKIN.d, hair: "#d9d4cc", long: true },
@@ -139,7 +139,7 @@ const L: Record<string, Look> = {
   catriona: { shirt: "#c98a12", skin: SKIN.d, hair: "#6b2f1c", long: true },
   euan: { shirt: "#7fa650", skin: SKIN.a, hair: "#4a3323" },
   fiona: { shirt: "#d4527e", skin: SKIN.d, hair: "#231a17", long: true },
-  gordon: { shirt: "#ff7a36", skin: SKIN.a, hair: "#8a8178" },
+  mark: { shirt: "#ff7a36", skin: SKIN.a, hair: "#8a8178" },
   t1: { shirt: "#7ccf9b", skin: SKIN.b, hair: "#1d1614" },
   t2: { shirt: "#f4f1e4", skin: SKIN.d, hair: "#8a5a2c", long: true },
   t3: { shirt: "#e8637d", skin: SKIN.c, hair: "#33241d" },
@@ -197,7 +197,7 @@ type Put = (id: string, key: number, art: ReactNode) => void;
 
 function trading(put: Put) {
   // Two rows, facing each other
-  for (const [i, who] of (["callum", "t1", "t2"] as const).entries()) put(`tr-b${i}`, 12.2 + i * 1.7, <Person x={8.3 + i * 1.75} y={5.15} look={L[who]} delay={-i * 0.4} />);
+  for (const [i, who] of (["kris", "t1", "t2"] as const).entries()) put(`tr-b${i}`, 12.2 + i * 1.7, <Person x={8.3 + i * 1.75} y={5.15} look={L[who]} delay={-i * 0.4} />);
   for (let i = 0; i < 3; i++)
     put(`tr-d${i}`, 13.4 + i * 1.75, (
       <g>
@@ -345,7 +345,7 @@ function Office({ seats }: { seats: readonly Seat[] }) {
   );
 }
 
-/** The gas plant: a turbine hall, a boiler house, two stacks, a tank and Gordon. */
+/** The gas plant: a turbine hall, a boiler house, two stacks, a tank and Mark. */
 function Ardvane({ on }: { on: boolean }) {
   return (
     <g>
@@ -370,7 +370,7 @@ function Ardvane({ on }: { on: boolean }) {
       {[0, 1, 2, 3].map((i) => (
         <polygon key={i} points={pts([1.4 + i * 1.05, 5.3, 0], [1.6 + i * 1.05, 5.3, 0], [1.6 + i * 1.05, 5.3, 3], [1.4 + i * 1.05, 5.3, 3])} fill="#2c7f87" />
       ))}
-      <Person x={7.2} y={6.7} look={L.gordon} stand hat="#ffffff" />
+      <Person x={7.2} y={6.7} look={L.mark} stand hat="#ffffff" />
     </g>
   );
 }
@@ -429,6 +429,15 @@ const Sheep = ({ x, y }: At) => (
   </g>
 );
 
+const THISTLES = [onMap(-248, -78), onMap(-60, -92), onMap(-46, -84), onMap(118, -72), onMap(246, 62), onMap(-276, 96), onMap(-262, 104), onMap(150, 330), onMap(-268, 480), onMap(118, 560), onMap(134, 568)];
+const Thistle = ({ x, y }: At) => (
+  <g transform={`translate(${sx(x, y)} ${sy(x, y)})`}>
+    <path d="M0 0V-15M0 -4L-7 -10M0 -5L7 -11M0 -9L-5 -14" stroke="#2f7a58" strokeWidth="2" strokeLinecap="round" fill="none" />
+    <path d="M-5 -20L-6 -27L-2.500 -24L0 -29L2.500 -24L6 -27L5 -20Z" fill="#9b5fc0" />
+    <ellipse cx="0" cy="-18" rx="4.8" ry="4.2" fill="#3f8f69" />
+  </g>
+);
+
 const LAND: Record<Season, { grass: string; hill: string; low: string; water: string; road: string }> = {
   spring: { grass: "#6db795", hill: "#7fc6a1", low: "#62aa8a", water: "#8fd3d4", road: "#b8bfae" },
   summer: { grass: "#83bd7c", hill: "#97cb88", low: "#74ae72", water: "#86d2dc", road: "#c6c3a6" },
@@ -440,7 +449,7 @@ const FLAKES = Array.from({ length: 40 }, (_, i) => ({ x: ((i * 397) % 620) - 31
 
 export type Built = { farms: number; plant: boolean; plantOn: boolean; battery: boolean; homes: number; seats: readonly Seat[] };
 
-/** Kelpie from above: what's been built, who works there, and what the weather's up to. `wind` is still, light or strong. */
+/** Kingsley from above: what's been built, who works there, and what the weather's up to. `wind` is still, light or strong. */
 export const World = memo(function World({ farms, plant, plantOn, battery, homes, seats, season, wind, bare, className }: Omit<Built, "seats"> & { seats: string; season: Season; wind: 0 | 1 | 2; /** Leaves the land to the left empty, for words to go on */ bare?: boolean; className?: string }) {
   const land = LAND[season];
   const snow = season === "freeze";
@@ -469,6 +478,7 @@ export const World = memo(function World({ farms, plant, plantOn, battery, homes
         .map((t, i) => (
           <Turbine key={t.x} {...t} s={0.86 + (i % 3) * 0.07} delay={-i * 1.3} spin={spin} />
         ))}
+      {!snow && THISTLES.slice(0, 7).map((t) => <Thistle key={t.x} {...t} />)}
       <Office seats={rooms} />
       {VILLAGE.slice(0, homes).map((v, i) => (
         <g key={v.x}>
@@ -483,6 +493,7 @@ export const World = memo(function World({ farms, plant, plantOn, battery, homes
       {TREES.slice(7).map((t, i) => (
         <Tree key={t.x} {...t} s={0.75 + (i % 3) * 0.14} snow={snow} />
       ))}
+      {!snow && THISTLES.slice(7).map((t) => <Thistle key={t.x} {...t} />)}
       {snow && FLAKES.map((f) => <circle key={f.x} className="flake" cx={f.x} cy={-330} r={f.r} fill="#ffffff" style={{ animationDelay: `${f.delay}s`, "--fall": "1080px" } as React.CSSProperties} />)}
     </svg>
   );
@@ -491,6 +502,6 @@ export const World = memo(function World({ farms, plant, plantOn, battery, homes
 /** Someone's face, for beside what they're saying. */
 export const Portrait = ({ who, className }: { who: Name; className?: string }) => (
   <svg viewBox="-13 -44 26 26" aria-hidden className={cn("shrink-0 rounded-full bg-soft", className)}>
-    <Person x={0} y={0} look={L[who]} stand={who === "gordon"} hat={who === "gordon" ? "#ffcb2e" : undefined} />
+    <Person x={0} y={0} look={L[who]} stand={who === "mark"} hat={who === "mark" ? "#ffcb2e" : undefined} />
   </svg>
 );

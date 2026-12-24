@@ -2,13 +2,15 @@ import type { Answer } from "@/lib/marking";
 import { hash, random } from "@/lib/random";
 import { simpleVar, DAILY_VOL } from "@/lib/risk";
 import type { Effect } from "@/lib/tasks";
-import { pct } from "@/lib/units";
-import { DAYS, FREEZE, THAW, WINTER, hoursLeft, isFirst, monthOf, year } from "@/lib/kelpie/year";
+import { CAP } from "@/lib/today";
+import { POWER_CO2, pct } from "@/lib/units";
+import { isStart, startOf, type StartKey } from "@/lib/kingsley/starts";
+import { DAYS, FREEZE, THAW, WINTER, hoursLeft, isFirst, monthOf, year } from "@/lib/kingsley/year";
 
-/* Kelpie Energy, run a day at a time. All money is in £ million unless it says otherwise. */
+/* Kingsley Power, run a day at a time. All money is in £ million unless it says otherwise. */
 
 export const SEATS = {
-  desk: { name: "Trading desk", who: "Callum and his traders", cost: 1, wage: 0.01, why: "Sells next winter’s wind before it’s blown, at a price you know, so a fall can’t sink you.", term: "hedge" },
+  desk: { name: "Trading desk", who: "Kris and his traders", cost: 1, wage: 0.01, why: "Sells next winter’s wind before it’s blown, at a price you know, so a fall can’t sink you.", term: "hedge" },
   office: { name: "Middle office", who: "Priya", cost: 1, wage: 0.008, why: "Checks every deal against the other side’s record. Without it, mistakes cost you money.", term: "middleoffice" },
   risk: { name: "Risk team", who: "Morag and Dev", cost: 1.5, wage: 0.01, why: "Shows how much you could lose, and whether you’ve sold too much or too little.", term: "var" },
   board: { name: "Boardroom", who: "Ruth, Catriona, Euan and Alasdair", cost: 2, wage: 0.012, why: "Banks and big investors start to take you seriously. Needed for a loan.", term: "facility" },
@@ -32,8 +34,9 @@ export type Idea = keyof typeof IDEAS;
 export const IDEA_KEYS = Object.keys(IDEAS) as Idea[];
 export const FACILITY = 40;
 
-const FARM_COSTS = [9, 11, 13];
-export const MAX_FARMS = FARM_COSTS.length + 1;
+/** The best hills go first, so each one costs more than the last */
+const FARM_COSTS = [8, 9, 11, 13];
+export const MAX_FARMS = FARM_COSTS.length;
 export const FARM_MW = 120;
 const PLANT_COST = 14;
 export const PLANT_MW = 400;
@@ -63,7 +66,7 @@ const EMPTY: Month = { wind: 0, plant: 0, battery: 0, homes: 0, hedge: 0, costs:
 export const profitOf = (m: Month) => LINE_KEYS.reduce((s, k) => s + m[k], 0);
 
 type Live = { id: string; due: number | null };
-export type Kelpie = {
+export type Kingsley = {
   v: 1;
   seed: number;
   day: number;
@@ -103,13 +106,21 @@ export type Kelpie = {
   /** The step of the tutorial they're on, if they're being shown round */
   lesson?: number | null;
   over: "sold" | "sacked" | "done" | null;
+  /** What they were given on the first day, and a score somebody's sent them to beat, in £m */
+  start?: StartKey;
+  beat?: number;
+  /** Everything the wind farms have made, in MWh */
+  blown?: number;
+  /** What the other company's been allowed to have */
+  rival?: { farms: number; homes: number };
 };
 
-export function newKelpie(seed: number): Kelpie {
+export function newKingsley(seed: number, start: StartKey = "wind", beat?: number): Kingsley {
+  const { day, news, set } = startOf({ start });
+  const { winter } = year(seed)[day];
   return {
     v: 1,
     seed,
-    day: 0,
     cash: 20,
     profit: 0,
     trust: 50,
@@ -124,11 +135,11 @@ export function newKelpie(seed: number): Kelpie {
     ideas: [],
     sold: 0,
     soldAt: 0,
-    mark: year(seed)[0].winter,
+    mark: winter,
     traded: 0,
     loan: 0,
     live: [],
-    nextJob: 2,
+    nextJob: day + 2,
     answers: {},
     missed: [],
     facts: {},
@@ -136,58 +147,69 @@ export function newKelpie(seed: number): Kelpie {
     later: [],
     month: EMPTY,
     months: [],
-    news: [{ day: 0, text: "Your first day at Kelpie. One wind farm, one analyst and £20m." }],
+    news: [{ day, text: news }],
     notices: ["hello"],
     goal: 0,
     lesson: null,
     over: null,
+    blown: 0,
+    ...set,
+    ...(set.sold && { soldAt: winter }),
+    day,
+    start,
+    beat,
   };
 }
 
-export function readKelpie(value: unknown): Kelpie | null {
-  const s = value as Kelpie | null;
-  return s && s.v === 1 && Number.isInteger(s.day) && Number.isFinite(s.cash) && Array.isArray(s.live) && Array.isArray(s.notices) ? s : null;
+export function readKingsley(value: unknown): Kingsley | null {
+  const s = value as Kingsley | null;
+  return s && s.v === 1 && Number.isInteger(s.day) && Number.isFinite(s.cash) && Array.isArray(s.live) && Array.isArray(s.notices) && (s.start === undefined || isStart(s.start)) ? s : null;
 }
 
-export const has = (s: Kelpie, what: Seat | Idea | "plant") => (what === "plant" ? s.plant : (s.seats as string[]).includes(what) || (s.ideas as string[]).includes(what));
-export const today = (s: Kelpie) => year(s.seed)[s.day];
+export const has = (s: Kingsley, what: Seat | Idea | "plant") => (what === "plant" ? s.plant : (s.seats as string[]).includes(what) || (s.ideas as string[]).includes(what));
+export const today = (s: Kingsley) => year(s.seed)[s.day];
 
 const NEWS_KEPT = 12;
-export const tell = (s: Kelpie, text: string): Kelpie => ({ ...s, news: [{ day: s.day, text }, ...s.news].slice(0, NEWS_KEPT) });
+export const tell = (s: Kingsley, text: string): Kingsley => ({ ...s, news: [{ day: s.day, text }, ...s.news].slice(0, NEWS_KEPT) });
 const trusted = (n: number) => Math.min(100, Math.max(0, n));
 
 /** Money made or lost, on one line of the accounts. */
-function book(s: Kelpie, line: Line, amount: number): Kelpie {
+function book(s: Kingsley, line: Line, amount: number): Kingsley {
   return { ...s, cash: s.cash + amount, profit: s.profit + amount, month: { ...s.month, [line]: s.month[line] + amount } };
 }
-const spend = (s: Kelpie, amount: number): Kelpie => ({ ...s, cash: s.cash - amount, month: { ...s.month, spent: s.month.spent - amount } });
+const spend = (s: Kingsley, amount: number): Kingsley => ({ ...s, cash: s.cash - amount, month: { ...s.month, spent: s.month.spent - amount } });
 
 /** The better people already think of you, the harder it is to go up. */
-const swayed = (s: Kelpie, by: number) => trusted(s.trust + (by > 0 ? (by * (110 - s.trust)) / 55 : by));
+const swayed = (s: Kingsley, by: number) => trusted(s.trust + (by > 0 ? (by * (110 - s.trust)) / 55 : by));
 
 /** An effect as the written tasks have them: profit is cash too, but cash isn't always profit. */
-export function apply(s: Kelpie, e: Effect): Kelpie {
+export function apply(s: Kingsley, e: Effect): Kingsley {
   const after = e.profit ? book(s, "other", e.profit) : s;
   return { ...after, cash: after.cash + (e.cash ?? 0), month: { ...after.month, margin: after.month.margin + (e.cash ?? 0) }, trust: swayed(s, e.trust ?? 0) };
 }
 
 /* What there is to sell, and how much is spoken for */
 
-const reach = (s: Kelpie) => FARM_MW * (has(s, "hub") ? 1.06 : 1);
+const reach = (s: Kingsley) => FARM_MW * (has(s, "hub") ? 1.06 : 1);
 /** What the wind farms should average over the winter, in MW. */
-export const windAhead = (s: Kelpie) => s.farms * reach(s) * 0.43;
+export const windAhead = (s: Kingsley) => s.farms * reach(s) * 0.43;
 /** What the homes should use over the winter, in MW. */
-export const homesAhead = (s: Kelpie) => s.homes * HOMES_MW * 1.24;
+export const homesAhead = (s: Kingsley) => s.homes * HOMES_MW * 1.24;
 /** Wind that nobody's promised to buy yet, in MW. Below nothing means more's been promised than the wind should make. */
-export const open = (s: Kelpie) => windAhead(s) - homesAhead(s) - s.sold;
-/** The share of the winter's wind that's spoken for. */
-export const covered = (s: Kelpie) => (homesAhead(s) + s.sold) / windAhead(s);
+export const open = (s: Kingsley) => windAhead(s) - homesAhead(s) - s.sold;
+/** Power promised for the winter, and power that's coming: wind, and anything bought. In MW. */
+const owed = (s: Kingsley) => homesAhead(s) + Math.max(0, s.sold);
+export const coming = (s: Kingsley) => windAhead(s) + Math.max(0, -s.sold);
+/** Promised, with nothing at all to keep the promise with */
+export const NOTHING = 9.99;
+/** The share of what's coming that's spoken for. */
+export const covered = (s: Kingsley) => (coming(s) > 0 ? Math.min(NOTHING, owed(s) / coming(s)) : owed(s) > 0 ? NOTHING : 0);
 /** What tomorrow could take off the value of the winter, on the worst day in twenty. */
-export const varNow = (s: Kelpie) => simpleVar(open(s) * hoursLeft(s.day), today(s).winter, DAILY_VOL.power) / 1e6;
+export const varNow = (s: Kingsley) => simpleVar(open(s) * hoursLeft(s.day), today(s).winter, DAILY_VOL.power) / 1e6;
 export const VAR_LIMIT = 4;
 /** What the exchange would ask for if the price rose by this much. */
-export const marginFor = (s: Kelpie, rise: number) => Math.max(0, (s.sold * hoursLeft(s.day) * rise) / 1e6);
-export const soldGain = (s: Kelpie) => ((s.soldAt - today(s).winter) * s.sold * hoursLeft(s.day)) / 1e6;
+export const marginFor = (s: Kingsley, rise: number) => Math.max(0, (s.sold * hoursLeft(s.day) * rise) / 1e6);
+export const soldGain = (s: Kingsley) => ((s.soldAt - today(s).winter) * s.sold * hoursLeft(s.day)) / 1e6;
 /** Where the glide path says the cover should be: nothing in April, 70% by October. */
 export function band(day: number): [number, number] {
   const along = Math.min(1, day / WINTER);
@@ -196,12 +218,12 @@ export function band(day: number): [number, number] {
 
 /* What the player can do */
 
-const canBuy = (s: Kelpie, cost: number) => s.cash >= cost;
-export const gap = (s: Kelpie) => (has(s, "proxy") ? 0.3 : 0.6);
+const canBuy = (s: Kingsley, cost: number) => s.cash >= cost;
+export const gap = (s: Kingsley) => (has(s, "proxy") ? 0.3 : 0.6);
 
 const WINTER_MOST = 600;
 /** Sells winter power, or buys it if `mw` is below nothing. It starts out worth what it cost, less half the gap between the prices. */
-export function deal(s: Kelpie, mw: number): Kelpie {
+export function deal(s: Kingsley, mw: number): Kingsley {
   if (!has(s, "desk") || Math.abs(s.sold + mw) > WINTER_MOST) return s;
   const price = today(s).winter;
   const hours = hoursLeft(s.day);
@@ -218,11 +240,11 @@ export function deal(s: Kelpie, mw: number): Kelpie {
 }
 
 export type Buy = Seat | Idea | "farm" | "plant" | "battery" | "homes";
-export const costOf = (s: Kelpie, what: Buy): number =>
-  what === "farm" ? (FARM_COSTS[s.farms - 1] ?? 0) : what === "plant" ? PLANT_COST : what === "battery" ? BATTERY_COST : what === "homes" ? HOMES_COST : what in SEATS ? SEATS[what as Seat].cost : what === "facility" ? IDEAS.facility.fee : 0;
+export const costOf = (s: Kingsley, what: Buy): number =>
+  what === "farm" ? (FARM_COSTS[s.farms] ?? 0) : what === "plant" ? PLANT_COST : what === "battery" ? BATTERY_COST : what === "homes" ? HOMES_COST : what in SEATS ? SEATS[what as Seat].cost : what === "facility" ? IDEAS.facility.fee : 0;
 
 /** Why it can't be bought, or null if it can. */
-export function blocked(s: Kelpie, what: Buy): string | null {
+export function blocked(s: Kingsley, what: Buy): string | null {
   if (what === "farm" && s.farms >= MAX_FARMS) return "All built";
   if ((what === "plant" && s.plant) || (what === "battery" && s.battery) || (what in SEATS && has(s, what as Seat)) || (what in IDEAS && has(s, what as Idea))) return "Done";
   if (what === "homes" && s.homes >= MAX_HOMES) return "That’s as many as you can look after";
@@ -232,21 +254,22 @@ export function blocked(s: Kelpie, what: Buy): string | null {
     if (needs && !has(s, needs)) return `Needs the ${needs === "plant" ? "gas plant" : SEATS[needs].name.toLowerCase()}`;
     if (s.know < know) return `Needs ${know} know-how`;
   }
+  if (what === "facility" && s.loan > 0) return "You owe a bank already";
   return canBuy(s, costOf(s, what)) ? null : "Not enough cash";
 }
 
 const OPENED: Record<Exclude<Buy, Idea>, string> = {
   farm: "A new wind farm’s turning.",
-  plant: "Ardvane is yours. Gordon Laird comes with it, and will tell you what it costs to run.",
+  plant: "Ardvane is yours. Mark Doolan comes with it, and will tell you what it costs to run.",
   battery: "The battery’s switched on. It fills up when power’s cheap and empties when it’s dear.",
-  homes: "Another 50,000 homes have joined Kelpie.",
-  desk: "Callum Reid and his traders have moved in. You can sell the winter ahead now.",
+  homes: "Another 50,000 homes have joined Kingsley.",
+  desk: "Kris Wilson and his traders have moved in. You can sell the winter ahead now.",
   office: "Priya Nair has started in the middle office. She’s already found something.",
   risk: "Morag Sinclair and Dev Okafor have started. You can see what you could lose now.",
   board: "The boardroom’s open. Euan Baxter has the banks’ phone numbers.",
 };
 
-export function buy(s: Kelpie, what: Buy): Kelpie {
+export function buy(s: Kingsley, what: Buy): Kingsley {
   if (blocked(s, what)) return s;
   const paid = spend(s, costOf(s, what));
   if (what in IDEAS) {
@@ -259,9 +282,12 @@ export function buy(s: Kelpie, what: Buy): Kelpie {
   return tell({ ...paid, ...built }, OPENED[place]);
 }
 
-export function draw(s: Kelpie): Kelpie {
+/** A wind farm that was bought at a price of its own. */
+export const addFarm = (s: Kingsley, cost: number): Kingsley => ({ ...spend(s, cost), farms: s.farms + 1 });
+
+export function draw(s: Kingsley): Kingsley {
   if (!has(s, "facility") || s.loan > 0) return s;
-  return tell({ ...s, cash: s.cash + FACILITY, loan: FACILITY, month: { ...s.month, margin: s.month.margin + FACILITY } }, `Kelpie has drawn £${FACILITY}m from its banks.`);
+  return tell({ ...s, cash: s.cash + FACILITY, loan: FACILITY, month: { ...s.month, margin: s.month.margin + FACILITY } }, `Kingsley has drawn £${FACILITY}m from its banks.`);
 }
 
 /* The day itself */
@@ -271,7 +297,7 @@ const COMES_OF: Record<string, { days: number; text: string; effect: Effect; out
   stopped: { days: 3, text: "The gas plant’s bearing has been changed. It took three days and £0.3m.", effect: { profit: -0.3, trust: 3 } },
   nursed: { days: 24, text: "The bearing you ran on has gone, and taken the shaft with it. Insurance paid for some. £9m wasn’t covered.", effect: { profit: -9 }, out: 40 },
   published: { days: 9, text: "The regulator looked at how the outage was announced, and had no questions.", effect: { trust: 3 } },
-  tipped: { days: 14, text: "The regulator has fined Kelpie £2m. The desk traded on the outage before the market knew.", effect: { trust: -12, profit: -2 } },
+  tipped: { days: 14, text: "The regulator has fined Kingsley £2m. The desk traded on the outage before the market knew.", effect: { trust: -12, profit: -2 } },
   "checked-bank": { days: 2, text: "The new bank details were a fraud. The £4.2m stayed where it was.", effect: { trust: 3 } },
   "paid-fraud": { days: 2, text: "The £4.2m went to a fraudster, and it isn’t coming back.", effect: { profit: -4.2, trust: -6 } },
   reported: { days: 3, text: "Catriona says she likes hearing bad news early. She’s told the board so.", effect: { trust: 5 } },
@@ -279,7 +305,7 @@ const COMES_OF: Record<string, { days: number; text: string; effect: Effect; out
   copied: { days: 20, text: "The desk’s own figure was wrong for three weeks, and Risk had been copying it.", effect: { trust: -5, profit: -0.6 } },
   independent: { days: 20, text: "The risk team’s own sums caught an error in the desk’s position. It was put right by lunch.", effect: { trust: 3 } },
 };
-export const remember = (s: Kelpie, flag: string): Kelpie => ({
+export const remember = (s: Kingsley, flag: string): Kingsley => ({
   ...s,
   flags: [...s.flags, flag],
   plantBack: flag === "stopped" ? s.day + COMES_OF.stopped.days : s.plantBack,
@@ -287,27 +313,30 @@ export const remember = (s: Kelpie, flag: string): Kelpie => ({
 });
 
 const HEADLINES: Record<number, string> = {
+  14: "Morton say they’ll be twice our size by February. We’ll see.",
   60: "Mild and calm. Forecasters expect a quiet summer for prices.",
+  88: "Wragg the office cat has been found asleep on the server. It’s the warmest seat in the building.",
   120: "Norway starts its summer maintenance. Gas is a bit dearer.",
   150: "Hedging season: big suppliers are buying their winter power now.",
   [WINTER]: "Winter’s here. What you’ve sold ahead is being delivered, a day at a time.",
+  205: "Everyone’s in red and yellow today. Ruth says it’s to do with a cup final in 1971, and you’d best not ask who lost.",
   232: "The wind’s dropped right across Britain, and could stay down for a week.",
-  239: "The wind’s back.",
+  239: "The wind’s back, and power’s cheaper already.",
   245: "Shops are busy, turbines are turning, and nobody’s talking about power prices.",
   275: "Happy New Year! Forecasters are watching the cold air over Scandinavia.",
   292: "Gas stores in Europe are down to two-fifths full, which is low for January.",
   [FREEZE - 8]: "Snow showers in Aberdeen, and supermarkets are out of de-icer.",
   [FREEZE]: "The freeze is here. The wind’s gone, and power’s dearer by the hour.",
   [FREEZE + 5]: "Day six of the freeze. The grid’s asked big factories to use less this evening.",
-  [THAW]: "The wind’s back, and power prices are tumbling.",
+  [THAW]: "The wind’s back! Turbines are flat out from Shetland to Cornwall, and prices are tumbling.",
 };
 
 /** They're paid about what they'd have made, so it's the same day's money either way. */
-const FULL = "A gale, and the wires south are full. The grid’s paying your turbines to stop.";
+const FULL = "What a wind! But the wires south are full, so your turbines have to wait their turn.";
 
 const START_COST = 0.04;
 /** One day's trading, and everything that happens overnight. */
-export function tick(was: Kelpie): Kelpie {
+export function tick(was: Kingsley): Kingsley {
   if (was.over) return was;
   let s = was;
   const y = year(s.seed);
@@ -317,6 +346,7 @@ export function tick(was: Kelpie): Kelpie {
 
   // Power
   const windMw = s.farms * reach(s) * now.wind;
+  s = { ...s, blown: (s.blown ?? 0) + windMw * 24 };
   s = book(s, "wind", worth(windMw, now.power) - worth(windMw, 1) * (has(s, "forecast") ? 1.7 : 3.4));
   const spark = now.spark + 4 + (has(s, "quick") ? 3 : 0);
   const on = s.plant && s.day >= s.plantBack && spark > 0;
@@ -354,7 +384,7 @@ export function tick(was: Kelpie): Kelpie {
     s = tell(book(s, "other", -lost), `A deal was booked the wrong way round, and it cost £${lost.toFixed(1)}m to put right. A middle office would have caught it.`);
   }
   if (has(s, "risk") && s.day % 14 === 0 && s.day < FREEZE && varNow(s) > VAR_LIMIT) s = tell({ ...s, trust: trusted(s.trust - 1) }, `Morag has reported you over your VaR limit: £${varNow(s).toFixed(1)}m against £${VAR_LIMIT}m.`);
-  if (y[s.day].full) s = tell(s, FULL);
+  if (y[s.day].full && s.farms) s = tell(s, FULL);
   if (HEADLINES[s.day]) s = tell(s, HEADLINES[s.day]);
 
   if (s.cash < 0 && has(s, "facility") && !s.loan) s = draw(s);
@@ -363,28 +393,33 @@ export function tick(was: Kelpie): Kelpie {
   if (isFirst(s.day) && has(s, "desk") && s.day > 100 && s.day < FREEZE) {
     const [low, high] = band(s.day);
     const cover = covered(s);
-    if (cover < low || cover > Math.max(1, high)) s = tell({ ...s, trust: trusted(s.trust - 3) }, cover < low ? `Ruth’s asking why only ${pct(cover)} of the winter’s covered. The banks have been asking her.` : `Ruth’s asking why you’ve promised ${pct(cover)} of the wind. That’s more than there’ll be.`);
+    if (cover < low || cover > Math.max(1, high)) s = tell({ ...s, trust: trusted(s.trust - 3) }, cover < low ? `Ruth’s asking why only ${pct(cover)} of the winter’s covered. The banks have been asking her.` : cover >= NOTHING ? "Ruth’s asking where the homes’ winter power is coming from. You haven’t bought any, and you don’t make any." : `Ruth’s asking why you’ve promised ${pct(cover)} of the power you’ve got coming. That’s more than there’ll be.`);
   }
   if (isFirst(s.day)) s = { ...s, months: [...s.months, s.month], month: EMPTY, notices: [...s.notices, `month:${s.months.length}`] };
   if (s.day >= DAYS) return { ...s, over: "done", live: [], notices: [...s.notices, "end"] };
   return s;
 }
 
-/** The name of a month that's been and gone: 0 is April. */
-export const monthName = (n: number) => monthOf([0, 30, 61, 91, 122, 153, 183, 214, 244, 275, 306][n]);
+const MONTHS = [0, 30, 61, 91, 122, 153, 183, 214, 244, 275, 306];
+/** The name of a company's nth month, and whether there's another after it. */
+export const monthName = (s: Kingsley, n: number) => monthOf(MONTHS[MONTHS.indexOf(startOf(s).day) + n]);
+export const isLast = (s: Kingsley, n: number) => MONTHS.indexOf(startOf(s).day) + n >= MONTHS.length - 1;
+
+/** What the wind farms did for everyone else: homes they'd have kept going for a year, and tonnes of CO2 a gas plant would have made instead. */
+export const good = (s: Kingsley) => ({ homes: ((s.blown ?? 0) * 1000) / CAP.kwh, co2: (s.blown ?? 0) * POWER_CO2 });
 
 /* How it ends */
 
-/** What Kelpie would fetch, in £m. */
-export const value = (s: Kelpie) => Math.max(0, s.cash - s.loan) + s.farms * 12 + (s.plant ? 15 : 0) + (s.battery ? 6 : 0) + s.homes * 2 + s.trust * 0.4;
+/** What Kingsley would fetch, in £m. */
+export const value = (s: Kingsley) => Math.max(0, s.cash - s.loan) + s.farms * 12 + (s.plant ? 15 : 0) + (s.battery ? 6 : 0) + s.homes * 2 + s.trust * 0.4;
 
-export function endingOf(s: Kelpie): { title: string; text: string } {
+export function endingOf(s: Kingsley): { title: string; text: string } {
   if (s.over === "sold") {
     const why = s.sold > 0 && s.day >= FREEZE - 4 ? "The hedges would have come good in the end. But the exchange wanted its money by noon, and there wasn’t any." : "The bills came in faster than the money did.";
-    return { title: "Kelpie has been sold", text: `${why} A bigger company has bought it for a pound and its debts. They’re keeping the name on the vans.` };
+    return { title: "Kingsley has been sold", text: `${why} A bigger company has bought it for a pound and its debts. They’re keeping the name on the vans.` };
   }
   if (s.over === "sacked") return { title: "Ruth’s taken the keys back", text: "The customers, the banks and the regulator had all stopped returning your calls. Ruth’s going to run it herself for a while. She was very nice about it, which was worse." };
-  if (s.trust < 45) return { title: "The lights stayed on", text: "Kelpie got through the winter with money in the bank and very few friends. The regulator’s letter runs to nine pages, and Ruth would like you to draft the reply." };
-  if (value(s) < 150 || s.trust < 75) return { title: "Kelpie came through", text: "The wind picked up, prices fell by a third, and everyone was paid. The customers barely noticed, which is what a power company’s for." };
-  return { title: "Kelpie came through, and people noticed", text: "Two of the banks have rung with better terms. Ofgem has asked if you’d write up how it was done. Ruth has said you would." };
+  if (s.trust < 45) return { title: "The lights stayed on", text: "Kingsley got through the winter with money in the bank and very few friends. The regulator’s letter runs to nine pages, and Ruth would like you to draft the reply." };
+  if (value(s) < 150 || s.trust < 75) return { title: "Kingsley came through", text: "The wind picked up, prices fell by a third because of it, and everyone was paid. The customers barely noticed, which is what a power company’s for." };
+  return { title: "Kingsley came through, and people noticed", text: "Two of the banks have rung with better terms. Ofgem has asked if you’d write up how it was done. Ruth has said you would." };
 }

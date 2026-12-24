@@ -18,12 +18,12 @@ test("what happens in one seat turns up in the boardroom", async ({ page }) => {
   await openStep(page, "board");
   await openDay(page, step("board").days[0]);
   await expect(page.getByText("Nothing yet.")).toBeVisible();
-  await expect(page.getByLabel("How Kelpie stands")).toContainText("Trust60");
+  await expect(page.getByLabel("How Kingsley stands")).toContainText("Trust60");
   await playStep(page, "plant");
   await openStep(page, "board");
   await openDay(page, step("board").days[0]);
   await expect(page.getByLabel("What you bring with you").getByRole("listitem").first()).toBeVisible();
-  await expect(page.getByLabel("How Kelpie stands")).toContainText("Trust66");
+  await expect(page.getByLabel("How Kingsley stands")).toContainText("Trust66");
 });
 
 test("picks up where it was left, and only opens the next day once this one’s done", async ({ page }) => {

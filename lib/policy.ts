@@ -1,7 +1,7 @@
 import { LIMITS } from "@/lib/book";
 import { money, pct } from "@/lib/units";
 
-/** Kelpie's rules, on hand all through the game. Made up, but built the way these policies usually are. */
+/** Kingsley's rules, on hand all through the game. Made up, but built the way these policies usually are. */
 export const POLICY: { title: string; rules: string[] }[] = [
   {
     title: "Limits",

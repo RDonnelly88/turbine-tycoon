@@ -3,20 +3,20 @@
 import { Rich, Sheet } from "@/components/rich";
 import { Tip } from "@/components/play/coach";
 import { Go } from "@/components/ui";
-import { IDEAS, IDEA_KEYS, MAX_FARMS, MAX_HOMES, SEATS, SEAT_KEYS, blocked, buy, costOf, type Buy, type Kelpie } from "@/lib/kelpie/company";
-import { reach } from "@/lib/kelpie/goals";
+import { IDEAS, IDEA_KEYS, MAX_FARMS, MAX_HOMES, SEATS, SEAT_KEYS, blocked, buy, costOf, type Buy, type Kingsley } from "@/lib/kingsley/company";
+import { reach } from "@/lib/kingsley/goals";
 import { term } from "@/lib/terms";
 
-const THINGS: { key: Buy; name: string; why: string; count?: (s: Kelpie) => string }[] = [
-  { key: "farm", name: "Wind farm", why: "Makes about 50 MW on average, and nothing at all on a still day. This is your share of the cost. A lender pays the rest, and you pay them back every day.", count: (s) => `${s.farms} of ${MAX_FARMS}` },
+const THINGS: { key: Buy; name: string; why: string; count?: (s: Kingsley) => string }[] = [
+  { key: "farm", name: "Wind farm", why: "Makes about 50 MW on average, enough for 150,000 homes, and never has to buy any fuel. This is your share of the cost. A lender pays the rest, and you pay them back every day.", count: (s) => `${s.farms} of ${MAX_FARMS}` },
   { key: "homes", name: "50,000 homes", why: "They pay a fixed price for whatever they use. It’s good money while power’s cheap.", count: (s) => `${s.homes} of ${MAX_HOMES}` },
   ...SEAT_KEYS.map((k) => ({ key: k, name: SEATS[k].name, why: SEATS[k].why })),
-  { key: "plant", name: "Ardvane gas plant", why: "400 MW that runs whenever power’s worth more than its gas and carbon. It earns most when the wind drops." },
+  { key: "plant", name: "Ardvane gas plant", why: "400 MW that runs whenever power’s worth more than its gas and carbon. Handy cover for a still day." },
   { key: "battery", name: "Battery", why: "Fills up when power’s cheap and sells it back when it’s dear. The wilder the day, the more it makes." },
 ];
 const cash = (m: number) => `£${m}m`;
 
-function Row({ s, what, name, why, price, count, onBuy }: { s: Kelpie; what: Buy; name: string; why: string; price: string; count?: string; onBuy: () => void }) {
+function Row({ s, what, name, why, price, count, onBuy }: { s: Kingsley; what: Buy; name: string; why: string; price: string; count?: string; onBuy: () => void }) {
   const no = blocked(s, what);
   const done = no === "Done" || no === "All built";
   return (
@@ -41,7 +41,7 @@ function Row({ s, what, name, why, price, count, onBuy }: { s: Kelpie; what: Buy
   );
 }
 
-type Props = { s: Kelpie; set: (next: Kelpie) => void; onClose: () => void; tip?: string };
+type Props = { s: Kingsley; set: (next: Kingsley) => void; onClose: () => void; tip?: string };
 
 export function BuildSheet({ s, set, onClose, tip }: Props) {
   return (
