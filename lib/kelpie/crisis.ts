@@ -75,7 +75,7 @@ export const CRISIS: Moment[] = [
         kind: "choice",
         body: [
           "“Minus nine, and not a breath of wind.”",
-          `“Tomorrow we’ve promised **${num(owed)} MW** and we’ll make **${num(made)}**. So we’re **${num(short)} MW short**, and that’s ${num(mwh)} MWh over the day. Day-ahead’s at **£${at}**, and I’ve never seen it that high. The auction shuts in twenty minutes. Do we pay it?”`,
+          `“Tomorrow we’ve promised **${num(owed)} MW** and we’ll make **${num(made)}**. So we’re **${num(short)} MW [[short]]**, and that’s ${num(mwh)} MWh over the day. Day-ahead’s at **£${at}**, and I’ve never seen it that high. The auction shuts in twenty minutes. Do we pay it?”`,
         ],
         options: [
           { text: `“Yes, all of it. ${money(mwh * at)} is a bad day. Being short in this could be a bad year.”`, marks: { judgement: 2 }, reply: `The [[systemprice|system price]] touched £${num(SYSTEM)} the next evening. You weren’t there to see it.` },
@@ -111,7 +111,7 @@ export const CRISIS: Moment[] = [
       kind: "sum",
       title: "The ten o’clock call",
       from: "euan",
-      body: [`“The exchange has been on. We’ve sold **${mw} MW** of what’s left of winter, **${num(hours)} hours** of it, and it’s up **£${rise}** since Sunday. That’s what’s been leaving the account. How much is it, in **£ millions**?”`],
+      body: [`“The exchange has been on. We’ve [[short|sold]] **${mw} MW** of what’s left of winter, **${num(hours)} hours** of it, and it’s up **£${rise}** since Sunday. That’s what’s been leaving the account. How much is it, in **£ millions**?”`],
       answer: (mw * hours * rise) / 1e6,
       unit: "£m",
       dp: 1,

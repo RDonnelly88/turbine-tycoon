@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { Quiet } from "@/components/ui";
+import { LongShort, isSide } from "@/components/long-short";
 import { CATEGORIES, term } from "@/lib/terms";
 
 const Open = createContext<(id: string) => void>(() => {});
@@ -48,11 +50,22 @@ export function Glossary({ children }: { children: ReactNode }) {
           <p className="mt-2 text-[17px]">{t.is}</p>
           <p className="mt-3 rounded-xl bg-soft px-4 py-3">
             <strong>Why it matters: </strong>
-            {t.why}
+            <Rich>{t.why}</Rich>
           </p>
+          {isSide(t.id) && <LongShort id={t.id} />}
         </Sheet>
       )}
     </Open.Provider>
+  );
+}
+
+/** Opens a word's page in the glossary, for when a line of text isn't enough. */
+export function ShowMe({ id, children }: { id: string; children: ReactNode }) {
+  const open = useContext(Open);
+  return (
+    <Quiet className="mt-2" onClick={() => open(id)}>
+      {children}
+    </Quiet>
   );
 }
 

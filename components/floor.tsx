@@ -147,6 +147,8 @@ function Ticket({ game, now, onDeal, onUndo }: { game: Game; now: Move; onDeal: 
   const mw = Number(size);
   const today = game.trades.filter((t) => t.step === game.step);
   const position = held(game.trades);
+  // What the farm should make, less what's been sold of it, in power or in gas and carbon
+  const wind = s.band && s.asset && game.trades.length ? Math.round(s.asset.mw * (1 - cover(game).total)) : null;
   const legs = LEG_KEYS.filter((l) => product.legs[l]);
   return (
     <Card>
@@ -167,8 +169,19 @@ function Ticket({ game, now, onDeal, onUndo }: { game: Game; now: Move; onDeal: 
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[15px]">
-            <strong>You hold:</strong> {LEG_KEYS.filter((l) => position[l]).map((l) => `${LEGS[l].name.toLowerCase()} ${num(position[l])} MW`).join(", ") || "nothing"}
+            <strong>You hold:</strong> {LEG_KEYS.filter((l) => position[l]).map((l, i) => (
+              <span key={l}>
+                {i > 0 && ", "}
+                <Rich>{`${position[l] > 0 ? "[[long]]" : "[[short]]"} ${num(Math.abs(position[l]))} MW of ${LEGS[l].name.toLowerCase()}`}</Rich>
+              </span>
+            ))}
+            {!LEG_KEYS.some((l) => position[l]) && "nothing"}
           </p>
+          {wind !== null && (
+            <p className="w-full text-[15px] text-muted">
+              <Rich>{`With the wind farm as well, you’re ${wind > 0 ? `[[long]] about ${num(wind)} MW, so a higher price is still good for you` : wind < 0 ? `[[short]] about ${num(-wind)} MW, so a higher price now hurts` : "about [[flat]], so the price hardly matters"}.`}</Rich>
+            </p>
+          )}
           {today.length > 0 && (
             <button type="button" onClick={onUndo} className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-3">
               <Undo2 className="size-4" aria-hidden /> Undo last deal

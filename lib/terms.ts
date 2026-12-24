@@ -49,9 +49,10 @@ export const TERMS: Term[] = [
   t("capacitymarket", "Capacity Market", "market", "Pays plants for being available when the system is short, whether or not they run.", "Steady income for gas plants, with penalties for failing to turn up."),
 
   // Trading
-  t("long", "Long", "trading", "Owning, or due to receive, more than you’ve sold. You gain when the price rises.", "A wind farm is naturally long power."),
-  t("short", "Short", "trading", "Having sold, or needing to buy, more than you own. You gain when the price falls.", "A supply business is naturally short: it has promised customers power it hasn’t bought yet."),
-  t("position", "Position", "trading", "The net of everything bought and sold for one product and period.", "The first number in any risk report, and the first to reconcile."),
+  t("long", "Long", "trading", "You gain when the price goes up. You own it, make it or have bought it, and you haven’t sold it yet.", "It’s how a wind farm starts out, without doing a thing. Every MWh it hasn’t sold is worth more if the price climbs."),
+  t("short", "Short", "trading", "You gain when the price goes down. You’ve sold or promised something you don’t have yet, so you still have to buy it.", "A supplier that’s promised homes a fixed price is in this position until it buys their power. If the price jumps first, it pays."),
+  t("flat", "Flat", "trading", "The price can do what it likes and you neither gain nor lose. What you have and what you’ve promised cancel out.", "Traders with no strong view go home like this. It’s the one position that lets you sleep."),
+  t("position", "Position", "trading", "The net of everything bought and sold for one product and period.", "It’s [[long]], [[short]] or [[flat]]. The first number in any risk report, and the first to reconcile."),
   t("broker", "Broker", "trading", "Someone who finds a buyer for a seller, and is paid a small fee by each. They never own what’s traded.", "Their recap of the deal is a good second source when two traders disagree."),
   t("hitlift", "Hit and lift", "trading", "What a trader does to deal at someone else’s price: the first sells to a buyer, the second buys from a seller.", "Mix them up on a ticket and the position is wrong by twice the size of the deal."),
   t("dealticket", "Deal ticket", "trading", "The record of one trade: which way, how much, what, when for, the price and who with.", "Everything after it is built on it, from the profit to the payment."),
@@ -133,11 +134,11 @@ export const TERMS: Term[] = [
   t("credit", "Credit limit", "finance", "The most you’ll let one counterparty owe you, unsecured.", "Exposure grows as prices move your way, so a limit can be broken by good news."),
 
   // Plant and the grid
-  t("ccgt", "CCGT", "plant", "A Combined Cycle Gas Turbine: an efficient gas power station.", "Long power, short gas and carbon. The one plant that usually sets the price."),
+  t("ccgt", "CCGT", "plant", "A Combined Cycle Gas Turbine: an efficient gas power station.", "[[long|Long]] power, [[short]] gas and carbon. The one plant that usually sets the price."),
   t("loadfactor", "Load factor", "plant", "Output as a share of what the plant would make flat out.", "Turns MW into expected MWh. Offshore wind manages roughly 40% to 50%, onshore less."),
   t("pumped", "Pumped storage", "plant", "Pumps water uphill when power is cheap and runs it back down when it’s dear.", "Earns from the spread within the day, so average prices say little about its value."),
   t("startcost", "Start cost", "plant", "What it takes in fuel and wear to bring a cold plant up to speed.", "It’s why a plant will run at a small loss for a few hours when stopping would mean doing it again."),
-  t("systemprice", "System price", "plant", "What the grid charges, or pays, for any difference between what a firm sold and what it made.", "It’s only known afterwards, and it’s at its worst when everyone’s short."),
+  t("systemprice", "System price", "plant", "What the grid charges, or pays, for any difference between what a firm sold and what it made.", "It’s only known afterwards, and it’s at its worst when everyone’s [[short]]."),
   t("imbalance", "Imbalance", "plant", "The gap between what you told the system you’d deliver and what you did, settled each half hour.", "Charged at the system price, which can reach thousands of pounds a MWh in a tight hour."),
   t("neso", "NESO", "plant", "The National Energy System Operator, which keeps GB supply and demand matched.", "Runs the Balancing Mechanism, where plants are paid to turn up or down at short notice."),
   t("settlement", "Settlement period", "plant", "The half hour that GB power is measured and paid for in. There are 48 on a normal day.", "Clock-change days have 46 or 50, which catches out spreadsheets every year."),

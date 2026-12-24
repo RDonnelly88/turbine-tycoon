@@ -44,7 +44,7 @@ const SUMS: Record<string, (next: Next) => Omit<SumQuestion, "kind" | "key">> = 
     const value = mw * HOURS * (now - at) * (sold ? -1 : 1);
     return {
       title: "Mark-to-market",
-      ask: `You ${sold ? "sold" : "bought"} ${mw} MW for a season (${num(HOURS)} hours) at £${at}. It’s now £${now}. What’s it worth, in £ millions? Use a minus for a loss.`,
+      ask: `You ${sold ? "[[short|sold]]" : "[[long|bought]]"} ${mw} MW for a season (${num(HOURS)} hours) at £${at}. It’s now £${now}. What’s it worth, in £ millions? Use a minus for a loss.`,
       answer: value / 1e6,
       unit: "£m",
       dp: 2,
@@ -75,7 +75,7 @@ const SUMS: Record<string, (next: Next) => Omit<SumQuestion, "kind" | "key">> = 
   margin: (n) => {
     const mw = between(n, 50, 300, 10);
     const rise = between(n, 3, 25);
-    return { title: "Margin call", ask: `You’ve sold ${mw} MW on exchange for a season (${num(HOURS)} hours). The price rises by £${rise}/MWh. How much variation margin do you pay, in £ millions?`, answer: (mw * HOURS * rise) / 1e6, unit: "£m", dp: 1, help: ["season", "million"], steps: [`${mw} × ${num(HOURS)} × £${rise} = £${num((mw * HOURS * rise) / 1e6, 1)}m`] };
+    return { title: "Margin call", ask: `You’ve [[short|sold]] ${mw} MW on exchange for a season (${num(HOURS)} hours). The price rises by £${rise}/MWh. How much variation margin do you pay, in £ millions?`, answer: (mw * HOURS * rise) / 1e6, unit: "£m", dp: 1, help: ["season", "million"], steps: [`${mw} × ${num(HOURS)} × £${rise} = £${num((mw * HOURS * rise) / 1e6, 1)}m`] };
   },
   imbalance: (n) => {
     const sold = between(n, 100, 400, 10);

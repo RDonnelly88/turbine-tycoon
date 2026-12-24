@@ -122,7 +122,7 @@ export const PLANT: Step = {
           from: "gordon",
           body: [
             "I keep an eye on the wind farm as well. It’s easy to run, since there’s no fuel. The hard part is that you have to sell the power **before you know how much you’ll make**.",
-            "The day’s cut into half-hours, called [[settlement|settlement periods]]. If you make less than you sold in any of them, you’re short, and the grid buys the difference for you at the [[systemprice|system price]]. It isn’t shy about what it charges.",
+            "The day’s cut into half-hours, called [[settlement|settlement periods]]. If you make less than you sold in any of them, you’re [[short]], and the grid buys the difference for you at the [[systemprice|system price]]. It isn’t shy about what it charges.",
           ],
         },
         {
@@ -144,7 +144,7 @@ export const PLANT: Step = {
           kind: "choice",
           title: "Ten in the morning",
           from: "isla",
-          body: ["“New forecast. The wind’s dying early: you’ll be **100 MW** short from four until eight. You can buy it back now in the [[intraday]] market at **£142**. Or wait, and pay the system price, whatever that turns out to be.”"],
+          body: ["“New forecast. The wind’s dying early: you’ll be **100 MW** [[short]] from four until eight. You can buy it back now in the [[intraday]] market at **£142**. Or wait, and pay the system price, whatever that turns out to be.”"],
           options: [
             {
               text: "“Buy it now. £142’s a price I know. The rest of the country’s wind is dying too, so the system price won’t be kind.”",

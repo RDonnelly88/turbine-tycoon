@@ -435,7 +435,7 @@ export const WEEK_ONE: DayPlan[] = [
         title: "Rework the VaR",
         from: "dev",
         body: [
-          `The desk hasn’t traded: still long **${DESK_MW} MW** of Sum-27, **${num(deskMwh)} MWh**. But the price is now **${price(powerOn(4, "s27"))}**, and daily [[volatility]] has gone from ${pct(VOL.before, 1)} to **${pct(VOL.after, 1)}**. What’s the one-day 95% [[var|VaR]], in £ millions?`,
+          `The desk hasn’t traded: still [[long]] **${DESK_MW} MW** of Sum-27, **${num(deskMwh)} MWh**. But the price is now **${price(powerOn(4, "s27"))}**, and daily [[volatility]] has gone from ${pct(VOL.before, 1)} to **${pct(VOL.after, 1)}**. What’s the one-day 95% [[var|VaR]], in £ millions?`,
         ],
         answer: m(var4),
         unit: "£m",
@@ -545,7 +545,7 @@ export const WEEK_ONE: DayPlan[] = [
         title: "The margin call",
         from: "euan",
         body: [
-          `“We’ve sold **${CLEARED} MW** of Sum-27 on the [[exchange]] as a hedge for the wind farms. It was **${price(powerOn(3, "s27"))}** on Wednesday morning’s screen and it’s **${price(powerOn(5, "s27"))}** now. How much cash have we had to hand over in [[variationmargin|variation margin]]?” In £ millions, over ${HOURS} hours.`,
+          `“We’ve [[short|sold]] **${CLEARED} MW** of Sum-27 on the [[exchange]] as a hedge for the wind farms. It was **${price(powerOn(3, "s27"))}** on Wednesday morning’s screen and it’s **${price(powerOn(5, "s27"))}** now. How much cash have we had to hand over in [[variationmargin|variation margin]]?” In £ millions, over ${HOURS} hours.`,
         ],
         answer: m(marginCall),
         unit: "£m",

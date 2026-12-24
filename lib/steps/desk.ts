@@ -65,7 +65,7 @@ export const DESK: Step = {
           kind: "sort",
           title: "Which way round are they?",
           from: "callum",
-          body: ["If you gain when the price goes up, you’re [[long]]. If you gain when it falls, you’re [[short]]. If you don’t care, you’re flat. What are these?"],
+          body: ["If you gain when the price goes up, you’re [[long]]. If you gain when it falls, you’re [[short]]. If you don’t care, you’re [[flat]].", "Stuck? The price has just gone up. Would they be pleased, annoyed, or not bothered?"],
           buckets: ["Long", "Short", "Flat"],
           items: [
             { id: "wind", text: "A wind farm that hasn’t sold any of next year’s power", answer: "Long", why: "Higher prices, more income. It never did a trade, and it still has a position." },
@@ -81,7 +81,7 @@ export const DESK: Step = {
           kind: "sum",
           title: "How’s it doing?",
           from: "callum",
-          body: [`We sold **${SOLD} MW** of Win-27 at **${price(SOLD_AT)}**. It’s now **${price(NOW)}**. What’s that trade made so far, in £ thousands? It’s a gain if we’re up.`],
+          body: [`We [[short|sold]] **${SOLD} MW** of Win-27 at **${price(SOLD_AT)}**. It’s now **${price(NOW)}**. What’s that trade made so far, in £ thousands? It’s a gain if we’re up.`],
           answer: gain / 1000,
           unit: "£k",
           dp: 0,

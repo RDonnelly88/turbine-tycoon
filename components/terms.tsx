@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Check, Search } from "lucide-react";
+import { isSide } from "@/components/long-short";
+import { Rich, ShowMe } from "@/components/rich";
 import { Card, MAIN, PageHead, Pick } from "@/components/ui";
 import { useStored } from "@/hooks/use-stored";
 import { KNOWN_AT } from "@/lib/drills";
@@ -10,14 +12,16 @@ import { CATEGORIES, TERMS, type Category } from "@/lib/terms";
 
 const ALL = "all";
 
+/** The word itself first, then a match on the name, then one in the meaning. */
+const match = (name: string, words: string) => (name.toLowerCase() === words ? 2 : Number(name.toLowerCase().includes(words)));
+
 export function Terms() {
   const { value: known } = useStored(KNOWN);
   const [find, setFind] = useState("");
   const [cat, setCat] = useState<Category | typeof ALL>(ALL);
   const words = find.trim().toLowerCase().replaceAll("'", "’");
   const shown = TERMS.filter((t) => (cat === ALL || t.cat === cat) && (!words || `${t.name} ${t.is}`.toLowerCase().includes(words)))
-    // A match on the name before one in the meaning
-    .toSorted((a, b) => (words ? Number(b.name.toLowerCase().includes(words)) - Number(a.name.toLowerCase().includes(words)) : 0) || a.name.localeCompare(b.name));
+    .toSorted((a, b) => (words ? match(b.name, words) - match(a.name, words) : 0) || a.name.localeCompare(b.name));
   return (
     <main className={MAIN}>
       <PageHead title="Glossary" help={`${TERMS.length} words from the trading floor, what they mean and why they matter.`} />
@@ -45,8 +49,13 @@ export function Terms() {
               <dd className="mt-1 max-w-[66ch]">{t.is}</dd>
               <dd className="mt-1.5 max-w-[66ch] text-muted">
                 <strong className="text-text">Why it matters: </strong>
-                {t.why}
+                <Rich>{t.why}</Rich>
               </dd>
+              {isSide(t.id) && (
+                <dd>
+                  <ShowMe id={t.id}>Long, short and flat, explained</ShowMe>
+                </dd>
+              )}
             </div>
           ))}
         </dl>

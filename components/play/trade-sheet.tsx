@@ -43,6 +43,7 @@ function Cover({ s }: { s: Kelpie }) {
   const at = (n: number) => `${Math.min(100, Math.max(0, (n / most) * 100))}%`;
   const [low, high] = band(s.day);
   const over = covered(s) > 1;
+  const left = Math.round(open(s));
   return (
     <section className="mb-5">
       <h3 className="flex items-baseline justify-between gap-2">
@@ -76,7 +77,9 @@ function Cover({ s }: { s: Kelpie }) {
         )}
       </p>
       <p className="mt-1 text-[15px] text-muted">
-        {over ? `The wind should make ${Math.round(wind)} MW, so you’ve promised ${Math.round(-open(s))} MW you may not have.` : `The wind should make ${Math.round(wind)} MW. ${Math.round(open(s))} MW still depends on the price.`}
+        <Rich>
+          {`The wind should make ${Math.round(wind)} MW. ${left > 0 ? `${left} MW isn’t promised to anyone, so you’re [[long]]: if the price goes up, you gain.` : left < 0 ? `You’ve promised ${-left} MW more than that, so you’re [[short]]: if the price goes up, you lose.` : "You’ve promised all of it, so you’re [[flat]]."}`}
+        </Rich>
       </p>
     </section>
   );

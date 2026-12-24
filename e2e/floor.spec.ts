@@ -25,7 +25,7 @@ test("a deal shows up in the book, and can be undone", async ({ page }) => {
   await page.getByRole("button", { name: /^Sell at/ }).click();
   await expect(page.getByText("0% power, 10% gas and carbon")).toBeVisible();
   await page.reload();
-  await expect(page.getByText("You hold: gas −25 MW, carbon −25 MW")).toBeVisible();
+  await expect(page.getByText("You hold: short 25 MW of gas, short 25 MW of carbon")).toBeVisible();
   await page.getByRole("button", { name: "Undo last deal" }).click();
   await expect(page.getByText("You hold: nothing")).toBeVisible();
 });

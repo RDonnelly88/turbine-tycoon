@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { Rich } from "@/components/rich";
 import { SumTask } from "@/components/tasks/sum-task";
 import { Bar, Card, Go, MAIN, PageHead, Pick, Verdict } from "@/components/ui";
 import { useStored } from "@/hooks/use-stored";
@@ -32,7 +33,9 @@ function WhichTerm({ q, picked, onPick }: { q: TermQuestion; picked: string | nu
       {picked && (
         <div className="mt-4">
           <Verdict tone={right ? "good" : "bad"} title={right ? "Yes" : `No, it’s ${q.term.name}`}>
-            <p>{q.term.why}</p>
+            <p>
+              <Rich>{q.term.why}</Rich>
+            </p>
             {!right && (
               <p>
                 <strong>{q.choices.find((c) => c.id === picked)?.name}: </strong>
@@ -116,7 +119,9 @@ export function Drills() {
         ) : (
           <>
             <h2 className="display text-2xl">{q.title}</h2>
-            <p className="mt-2 mb-4 max-w-[62ch] text-lg">{q.ask}</p>
+            <p className="mt-2 mb-4 max-w-[62ch] text-lg">
+              <Rich>{q.ask}</Rich>
+            </p>
             <SumTask key={at} task={q} answer={answer && typeof answer !== "string" ? answer : undefined} onAnswer={settle} />
           </>
         )}

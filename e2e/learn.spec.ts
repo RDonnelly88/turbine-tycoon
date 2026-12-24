@@ -42,3 +42,20 @@ for (const path of ["/", "/play", "/practice", "/floor", "/drills", "/terms", "/
     await expect(page.getByRole("main")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   });
+
+test("long and short are explained, with something to try", async ({ page }) => {
+  await page.goto("/terms");
+  await page.getByRole("searchbox").fill("short");
+  await expect(page.locator("dt").first()).toHaveText("Short");
+  await page.getByRole("button", { name: "Long, short and flat, explained" }).first().click();
+  const sheet = page.getByRole("dialog", { name: "Short" });
+  await expect(sheet.getByText("You’re short 100 MWh")).toBeVisible();
+  await expect(sheet.getByText("£2k worse off")).toBeVisible();
+  const have = sheet.getByRole("group", { name: "You own, make or have bought" });
+  await have.getByRole("button", { name: "100" }).click();
+  await expect(sheet.getByText("You’re flat", { exact: true })).toBeVisible();
+  await have.getByRole("button", { name: "150" }).click();
+  await expect(sheet.getByText("You’re long 50 MWh")).toBeVisible();
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await expect(sheet).toBeHidden();
+});
