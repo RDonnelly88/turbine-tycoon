@@ -20,7 +20,7 @@ export const SEAT_KEYS = Object.keys(SEATS) as Seat[];
 
 export const IDEAS = {
   forecast: { name: "A better wind forecast", know: 6, needs: null, does: "See a week ahead instead of three days, and halve what you pay for getting the wind wrong.", term: "imbalance" },
-  hub: { name: "Longer blades", know: 8, needs: null, does: "Your wind farms make 6% more.", term: "loadfactor" },
+  hub: { name: "Wake steering", know: 8, needs: null, does: "Turn the front turbines slightly, so the slow air behind them misses the rest. Your wind farms make 6% more.", term: "wakesteering" },
   calls: { name: "Pick up the phone", know: 7, needs: null, does: "Answer customers in a minute. Trust goes up by 6 and gets easier to win.", term: null },
   bands: { name: "A glide path", know: 6, needs: "desk", does: "Ruth warns you a week before she checks how much of the winter’s covered, if you’re not where she wants you.", term: "glidepath" },
   proxy: { name: "Proxy hedging", know: 8, needs: "desk", does: "Use gas and carbon where power’s thinly traded. Dealing costs you half as much.", term: "proxy" },
