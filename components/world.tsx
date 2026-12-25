@@ -435,6 +435,18 @@ const Battery = () => (
   </g>
 );
 
+/** Out past the shore, so they're small. Each one stands on a yellow post. */
+const AtSea = ({ delay, spin, ...at }: At & { delay: number; spin: string }) => (
+  <g>
+    <g transform={`translate(${sx(at.x, at.y)} ${sy(at.x, at.y)})`}>
+      <ellipse rx="9" ry="3" fill="#ffffff" opacity="0.7" />
+      <path d="M-2.200 0V-9H2.200V0Z" fill="#ffcb2e" />
+    </g>
+    <Turbine {...onMap(sx(at.x, at.y), sy(at.x, at.y) - 8)} s={0.4} delay={delay} spin={spin} />
+  </g>
+);
+const OFFSHORE = [onMap(196, -262), onMap(264, -258), onMap(98, -256), onMap(146, -248), onMap(228, -238)];
+
 /** Land that nothing's been built on yet. */
 const Plot = ({ x, y, w, d }: At & { w: number; d: number }) => <polygon points={pts([x, y], [x + w, y], [x + w, y + d], [x, y + d])} fill="#ffffff" fillOpacity="0.14" stroke="#ffffff" strokeWidth="1.8" strokeDasharray="8 7" />;
 
@@ -479,10 +491,10 @@ const LAND: Record<Season, { grass: string; hill: string; low: string; water: st
 };
 const FLAKES = Array.from({ length: 40 }, (_, i) => ({ x: ((i * 397) % 620) - 310, r: 1.6 + (i % 3), delay: -((i * 0.73) % 7) }));
 
-export type Built = { farms: number; plant: boolean; plantOn: boolean; battery: boolean; homes: number; seats: readonly Seat[] };
+export type Built = { farms: number; plant: boolean; plantOn: boolean; battery: boolean; homes: number; seats: readonly Seat[]; /** The share of the one at sea, and the battery park */ sea?: boolean; park?: boolean };
 
 /** Kingsley from above: what's been built, who works there, and what the weather's up to. `wind` is still, light or strong. */
-export const World = memo(function World({ farms, plant, plantOn, battery, homes, seats, season, wind, flock, bare, className }: Omit<Built, "seats"> & { seats: string; season: Season; wind: 0 | 1 | 2; /** Sheep in the road */ flock?: boolean; /** Leaves the land to the left empty, for words to go on */ bare?: boolean; className?: string }) {
+export const World = memo(function World({ farms, plant, plantOn, battery, sea, park, homes, seats, season, wind, flock, bare, className }: Omit<Built, "seats"> & { seats: string; season: Season; wind: 0 | 1 | 2; /** Sheep in the road */ flock?: boolean; /** Leaves the land to the left empty, for words to go on */ bare?: boolean; className?: string }) {
   const land = LAND[season];
   const snow = season === "freeze";
   const spin = ["26s", "8s", "3.6s"][wind];
@@ -490,8 +502,9 @@ export const World = memo(function World({ farms, plant, plantOn, battery, homes
   return (
     <svg viewBox={`${FRAME.x} ${FRAME.y} ${FRAME.w} ${FRAME.h}`} aria-hidden className={className}>
       <rect x="-2400" y="-1400" width="4800" height="3400" fill={land.grass} />
-      <path d="M-2400 -1400H2400V-250Q900 -205 520 -262Q300 -290 120 -246Q-60 -206 -260 -236Q-700 -300 -2400 -220Z" fill={land.water} />
-      <path d="M-2400 -220Q-700 -300 -260 -236Q-60 -206 120 -246Q300 -290 520 -262Q900 -205 2400 -250" fill="none" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="5" />
+      <path d="M-2400 -1400H2400V-250Q900 -205 520 -262Q300 -186 120 -246Q-60 -206 -260 -236Q-700 -300 -2400 -220Z" fill={land.water} />
+      {sea && OFFSHORE.map((t, i) => <AtSea key={t.x} {...t} delay={-i * 1.7} spin={spin} />)}
+      <path d="M-2400 -220Q-700 -300 -260 -236Q-60 -206 120 -246Q300 -186 520 -262Q900 -205 2400 -250" fill="none" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="5" />
       <path d="M-420 -30Q-230 -210 -20 -120Q60 -200 260 -170Q420 -140 520 -20Q200 60 -420 -30Z" fill={land.hill} />
       <path d="M-2400 420Q-300 330 -200 470Q-60 640 500 520L2400 480V2000H-2400Z" fill={land.low} />
       <polygon points={pts([14, 9.4], [60, 9.4], [60, 10.8], [14, 10.8])} fill={land.road} />
@@ -522,6 +535,8 @@ export const World = memo(function World({ farms, plant, plantOn, battery, homes
       ))}
       {!homes && <Plot x={VILLAGE[1].x - 2.2} y={VILLAGE[1].y} w={4.4} d={2} />}
       <g transform="translate(205 392)">{battery ? <Battery /> : <Plot x={0} y={0} w={4} d={3} />}</g>
+      {park && <g transform="translate(222 488)"><Battery /></g>}
+      {park && <g transform="translate(150 524)"><Battery /></g>}
       <Pylon {...onMap(122, 392)} />
       <g transform="translate(-30 432)">{plant ? <Firehill on={plantOn} /> : <Plot x={0} y={0} w={11} d={8} />}</g>
       {TREES.slice(7).map((t, i) => (

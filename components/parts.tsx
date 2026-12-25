@@ -6,7 +6,7 @@ import { share, type Tally } from "@/lib/marking";
 import { PEOPLE, type Person } from "@/lib/people";
 import { CRIB, POLICY } from "@/lib/policy";
 import { GAUGES, GAUGE_KEYS, SKILLS, SKILL_KEYS, type Effect } from "@/lib/tasks";
-import { money } from "@/lib/units";
+import { inMillions, money } from "@/lib/units";
 
 /* Pieces that the game and the practice steps both use. */
 
@@ -75,7 +75,6 @@ export function PolicySheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-export const inMillions = (n: number, plus = false) => `${n < 0 ? "−" : plus ? "+" : ""}£${Math.abs(n).toLocaleString("en-GB", { maximumFractionDigits: 1 })}m`;
 
 /** What something did to them. */
 export function Effects({ effects }: { effects: Effect[] }) {

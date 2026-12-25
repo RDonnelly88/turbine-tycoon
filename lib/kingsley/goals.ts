@@ -19,6 +19,8 @@ const G = {
   half: { text: "Get half the winter’s wind sold", why: "Sold ahead or promised to homes, it all counts. More than 100% is too much, as you’d have to buy the rest.", where: "trade", met: (s) => covered(s) >= 0.5 && covered(s) <= 1 },
   board: { text: "Open the boardroom", why: "You’ll want a bank on your side before the cold comes, and you can’t build your last wind farm without it.", where: "build", met: (s) => has(s, "board") },
   facility: { text: "Agree a bank facility", why: "Hedges can ask for cash at the worst moment. Set this up before you need it.", where: "ideas", met: (s) => has(s, "facility") || s.loan > 0 },
+  big: { text: "Save up for something big", why: "A share of an offshore wind farm is £30m, and a battery park’s £22m. Or keep the cash for the winter. That’s the question, really.", where: "build", met: (s) => !!s.sea || !!s.park },
+  ready: { text: "Get two things ready for a freeze", why: "From October you’ll be asked once a month. Rules, in the menu, says how you’d do on a still day.", met: (s) => (s.ready?.length ?? 0) >= 2 },
   end: { text: "Get through February", why: "Cash first, then trust, then profit.", met: (s) => s.over === "done" },
   cover: { text: "Find power for half your homes", why: "They’ll need it whatever it costs. Build a wind farm, or buy some of the winter ahead.", where: "trade", met: (s) => coming(s) >= homesAhead(s) / 2 },
   first: { text: "Build a wind farm", why: "Power you make is power you don’t have to buy.", where: "build", met: (s) => s.farms >= 1 },
@@ -30,11 +32,11 @@ const G = {
 } satisfies Record<string, Goal>;
 
 const GOALS: Record<StartKey, Goal[]> = {
-  wind: [G.help, G.second, G.desk, G.sell, G.idea, G.office, G.homes, G.risk, G.still, G.half, G.board, G.facility, G.end],
+  wind: [G.help, G.second, G.desk, G.sell, G.idea, G.office, G.homes, G.risk, G.still, G.half, G.board, G.facility, G.big, G.ready, G.end],
   winter: [G.help, G.spend, G.board, G.facility, G.end],
-  breezy: [G.help, G.desk, G.sell, G.idea, G.office, G.homes, G.risk, G.battery, G.half, G.board, G.all, G.end],
-  green: [G.help, G.second, G.desk, G.sell, G.windy, G.idea, G.office, G.homes, G.risk, G.half, G.board, G.facility, G.end],
-  homes: [G.help, G.cover, G.first, G.idea, G.office, G.second, G.whole, G.risk, G.board, G.facility, G.end],
+  breezy: [G.help, G.desk, G.sell, G.idea, G.office, G.homes, G.risk, G.battery, G.half, G.board, G.all, G.big, G.ready, G.end],
+  green: [G.help, G.second, G.desk, G.sell, G.windy, G.idea, G.office, G.homes, G.risk, G.half, G.board, G.facility, G.big, G.ready, G.end],
+  homes: [G.help, G.cover, G.first, G.idea, G.office, G.second, G.whole, G.risk, G.board, G.facility, G.big, G.ready, G.end],
 };
 export const goalsOf = (s: Kingsley) => GOALS[s.start ?? "wind"];
 export const GOAL_KNOW = 2;

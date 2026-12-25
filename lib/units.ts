@@ -42,6 +42,8 @@ export function money(n: number, plus = false) {
   if (a >= 1000) return `${s}£${grouped(a / 1000, 0)}k`;
   return `${s}£${grouped(a, 0)}`;
 }
+/** An amount that’s in £m already. */
+export const inMillions = (n: number, plus = false) => `${n < 0 ? "−" : plus ? "+" : ""}£${Math.abs(n).toLocaleString("en-GB", { maximumFractionDigits: 1 })}m`;
 export const pct = (n: number, dp = 0) => `${num(n * 100, dp)}%`;
 
 /** An answer the way it's said: £150k, £58.01/MWh, 43%, 2.1 m therms. */

@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
-import { Speaker, inMillions } from "@/components/parts";
+import { Speaker } from "@/components/parts";
 import { Rich, Sheet } from "@/components/rich";
 import { Go, Quiet, type Tone } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { NOTHING, SACKED, VAR_LIMIT, badDay, covered, cushion, has, least, lenders, moragLooks, open, putRight, ruthLooks, value, varNow, wellCovered, type Kingsley } from "@/lib/kingsley/company";
+import { NOTHING, SACKED, VAR_LIMIT, badDay, covered, cushion, has, least, lenders, moragLooks, open, putRight, ruthLooks, stillDay, value, varNow, wellCovered, type Kingsley } from "@/lib/kingsley/company";
+import { readiness } from "@/lib/kingsley/freeze";
 import { startOf } from "@/lib/kingsley/starts";
 import { DAYS, dateOf, hoursLeft } from "@/lib/kingsley/year";
-import { num, pct, price } from "@/lib/units";
+import { inMillions, num, pct, price } from "@/lib/units";
 
 const inLimit = (s: Kingsley) => varNow(s) <= VAR_LIMIT;
 
@@ -147,6 +148,7 @@ function Rule({ name, now, tone, children }: { name: string; /** How it's going,
 export function RulesSheet({ s, onClose }: { s: Kingsley; onClose: () => void }) {
   const wants = ruthWants(s);
   const risk = varNow(s);
+  const ready = stillDay(s).short;
   return (
     <Sheet title="The rules" onClose={onClose}>
       <ol>
@@ -164,8 +166,11 @@ export function RulesSheet({ s, onClose }: { s: Kingsley; onClose: () => void })
           <Said>{`[[var|Value at Risk]], or VaR, is what one bad day for the price would cost you. The more of the winter that’s neither sold nor bought, the bigger it is.`}</Said>
           <Said>{has(s, "risk") ? moragWants(s) : `Nobody’s counting it yet. Once you’ve a risk team, the limit’s £${VAR_LIMIT}m, and it costs you 1 trust each fortnight that you’re over.`}</Said>
         </Rule>
+        <Rule name="Be ready for a still, freezing day" now={s.cold ? undefined : ready > 0 ? `${num(ready)} MW short` : "Ready"} tone={ready > 0 ? "fair" : "good"}>
+          <Said>{s.cold ? "You’ve had it. It’s in the results, with what it cost." : `${readiness(s)} There’s a freeze most winters. From October you can get one thing ready for it each month.`}</Said>
+        </Rule>
         <Rule name="Get to the end of February" now={`£${Math.round(value(s))}m`}>
-          <Said>{`You have **${DAYS - s.day} days** to go. Your score’s what Kingsley’s worth: its cash less any loan, what you’ve built, your homes and your trust. For the best ending, finish on **£${startOf(s).best}m** with trust of **75**.`}</Said>
+          <Said>{`You have **${DAYS - s.day} days** to go. Your score’s what Kingsley’s worth: its cash less any loan, what you’ve built, your homes and your trust. For a good ending, finish on **£${startOf(s).best}m** with trust of **75**. There’s a better one at **£${startOf(s).legend}m**, and hardly anyone gets it.`}</Said>
         </Rule>
       </ol>
       <Go className="mt-2 w-full" onClick={onClose}>

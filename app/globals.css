@@ -21,6 +21,11 @@
   --fair-soft: #ffefc4;
   --bad: #c22d17;
   --bad-soft: #ffe2da;
+  /* Where a day’s power came from */
+  --from-wind: #00897b;
+  --from-gas: #b57b00;
+  --from-spare: #7c5bd6;
+  --from-short: #d8452c;
 }
 
 :root:not([data-theme="light"]) {
@@ -40,6 +45,10 @@
     --fair-soft: #4b4116;
     --bad: #ffa08c;
     --bad-soft: #5a2620;
+    --from-wind: #17a398;
+    --from-gas: #c98f00;
+    --from-spare: #a184f0;
+    --from-short: #e8502f;
   }
 }
 
@@ -59,6 +68,18 @@
   --fair-soft: #4b4116;
   --bad: #ffa08c;
   --bad-soft: #5a2620;
+  --from-wind: #17a398;
+  --from-gas: #c98f00;
+  --from-spare: #a184f0;
+  --from-short: #e8502f;
+}
+
+/* On the ink, whatever the theme */
+.on-ink {
+  --from-wind: #17a398;
+  --from-gas: #c98f00;
+  --from-spare: #a184f0;
+  --from-short: #e8502f;
 }
 
 /* The same under both themes */

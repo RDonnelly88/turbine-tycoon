@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { LineChart } from "@/components/line-chart";
-import { inMillions } from "@/components/parts";
 import { Tip } from "@/components/play/coach";
 import { ruthWants } from "@/components/play/rules";
 import { SellAhead } from "@/components/play/sell-ahead";
@@ -13,7 +12,7 @@ import { NOTHING, coming, covered, cushion, deal, fixedAhead, gap, has, homesAhe
 import { reach } from "@/lib/kingsley/goals";
 import { DAYS, WINTER, dateOf, hoursLeft, year } from "@/lib/kingsley/year";
 import { normal, random, hash } from "@/lib/random";
-import { money, pct, price } from "@/lib/units";
+import { inMillions, money, pct, price } from "@/lib/units";
 
 /** What the weather might do. Good for tomorrow, and worse with each day after. */
 function Ahead({ s }: { s: Kingsley }) {

@@ -1,19 +1,21 @@
 "use client";
 
 import { Rich, Sheet, ShowMe } from "@/components/rich";
-import { inMillions } from "@/components/parts";
 import { Tip } from "@/components/play/coach";
 import { Go } from "@/components/ui";
-import { IDEAS, IDEA_KEYS, MAX_FARMS, MAX_HOMES, SEATS, TARIFF, SEAT_KEYS, blocked, buy, costOf, cushion, type Buy, type Kingsley } from "@/lib/kingsley/company";
+import { IDEAS, IDEA_KEYS, MAX_FARMS, MAX_HOMES, PARK, RATION, SEA, SEATS, TARIFF, SEAT_KEYS, blocked, buy, costOf, cushion, type Buy, type Kingsley } from "@/lib/kingsley/company";
 import { reach } from "@/lib/kingsley/goals";
 import { term } from "@/lib/terms";
+import { inMillions, num, pct } from "@/lib/units";
 
 const THINGS: { key: Buy; name: string; why: string; count?: (s: Kingsley) => string }[] = [
   { key: "farm", name: "Wind farm", why: "Makes about 50 MW on average, enough for 150,000 homes, and never has to buy any fuel. This is your share of the cost. A lender pays the rest, and you pay them back every day. The last one needs the boardroom.", count: (s) => `${s.farms} of ${MAX_FARMS}` },
   { key: "homes", name: "50,000 homes", why: `You promise them a fixed **£${TARIFF}** a MWh, then find whatever power they use. You make money when it costs less than that, and lose it when it costs more.`, count: (s) => `${s.homes} of ${MAX_HOMES}` },
   ...SEAT_KEYS.map((k) => ({ key: k, name: SEATS[k].name, why: SEATS[k].why })),
-  { key: "plant", name: "Firehill gas plant", why: "400 MW that runs whenever power’s worth more than its gas and carbon. Handy cover for a still day, and dear to look after." },
+  { key: "plant", name: "Firehill gas plant", why: `400 MW that runs whenever power’s worth more than its gas and carbon. Handy cover for a still day, though in a freeze there’s only enough gas to run at **${pct(RATION)}**. Dear to look after.` },
   { key: "battery", name: "Battery", why: "Fills up when power’s cheap and sells it back when it’s dear. The wilder the day, the more it makes." },
+  { key: "sea", name: "Share of an offshore wind farm", why: `**${SEA.mw} MW** of Thistle Bank, twelve miles out. It’s windier at [[offshore|sea]] and it’s never quite still, so it’s worth the most on the worst days. It takes most of a year to pay for itself. Needs the boardroom.` },
+  { key: "park", name: "Battery park", why: `**${num(PARK.mwh)} MWh** of batteries, about three times the first one. Slow to pay for itself in a quiet month, and very quick in a wild one.` },
 ];
 const cash = (m: number) => `£${m}m`;
 

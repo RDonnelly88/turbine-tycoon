@@ -1,8 +1,9 @@
 import { MarginTry } from "@/components/cash-or-value";
-import { Speaker, inMillions } from "@/components/parts";
+import { Speaker } from "@/components/parts";
 import { Rich, Sheet } from "@/components/rich";
 import { Go } from "@/components/ui";
 import { cushion, dealsCash, type Kingsley } from "@/lib/kingsley/company";
+import { inMillions } from "@/lib/units";
 
 /** The first time the exchange takes a noticeable amount, the clock stops and somebody says why. */
 export function CashSheet({ s, onClose }: { s: Kingsley; onClose: () => void }) {

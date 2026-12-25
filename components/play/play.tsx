@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeftRight, ChartNoAxesColumn, ChevronRight, FastForward, Hammer, Lightbulb, Megaphone, Menu, Pause, Play as PlayIcon, Plus, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeftRight, ChartNoAxesColumn, ChevronRight, FastForward, Hammer, Lightbulb, Megaphone, Menu, Pause, Play as PlayIcon, Plus, SkipForward, Volume2, VolumeX } from "lucide-react";
 import { AccountsSheet, EndSheet, MonthSheet } from "@/components/play/accounts";
 import { BuildSheet, IdeasSheet } from "@/components/play/build-sheet";
 import { CashSheet } from "@/components/play/cash-sheet";
 import { Coach } from "@/components/play/coach";
+import { FreezeCard, PlanSheet, ThawedSheet } from "@/components/play/freeze";
 import { JobSheet } from "@/components/play/job-sheet";
 import { Hello, NewCompany, Sent } from "@/components/play/new-company";
 import { CoverSheet, RulesSheet, VarSheet } from "@/components/play/rules";
@@ -31,21 +32,24 @@ import { LESSONS, lessonAt, tipFor, type Spot } from "@/lib/kingsley/lesson";
 import { FARM_PLOTS, PLOTS, headOf, pin } from "@/lib/kingsley/map";
 import { nextDay } from "@/lib/kingsley/run";
 import { startOf } from "@/lib/kingsley/starts";
-import { WINTER, dateOf, isFirst } from "@/lib/kingsley/year";
+import { WINTER, cold, dateOf, isFirst } from "@/lib/kingsley/year";
 import { NOISES } from "@/lib/sound";
 import { load, save } from "@/lib/store";
 import { BEST, KINGSLEY, KEPT, SENT, SOUND } from "@/lib/stores";
 import { money, pct } from "@/lib/units";
 
-/** Milliseconds a day takes, stopped, at a walk and at a run */
-const PACE = [0, 1500, 400] as const;
-type Speed = 0 | 1 | 2;
+/** Milliseconds a day takes: stopped, at a walk, at a run, and skipping to the next thing */
+const PACE = [0, 1500, 400, 70] as const;
+/** There's more to look at in the freeze, so its days are longer */
+const COLD_PACE = [0, 2600, 900, 900] as const;
+const SKIP = 3;
+type Speed = 0 | 1 | 2 | typeof SKIP;
 type Open = { is: "job"; id: string } | { is: "trade" | "build" | "ideas" | "accounts" | "goal" | "menu" | "rules" | "new" | "note" } | null;
 
-/** Moves the company on by a day, and keeps a copy at the start of each month. */
-function passDay() {
+/** Moves the company on by a day, and keeps a copy at the start of each month. Says whether anything’s turned up. */
+function passDay(): boolean {
   const was = load(KINGSLEY);
-  if (!was || was.over) return;
+  if (!was || was.over) return true;
   const s = nextDay(was);
   save(KINGSLEY, s);
   if (s.over === "done") {
@@ -54,10 +58,12 @@ function passDay() {
     save(BEST, { ...best, [start]: Math.max(best[start] ?? 0, Math.round(value(s))) });
   }
   else if (!s.over && isFirst(s.day)) save(KEPT, s);
+  return !!s.over || s.notices.length > 0 || s.live.some((l) => !was.live.some((w) => w.id === l.id));
 }
 
 const RING = "ring-4 ring-sun";
-const tenths = (m: number) => `${m <= -0.05 ? "−" : ""}£${Math.abs(m).toFixed(1)}m`;
+/** To a tenth, until there’s so much that there’s no room for one */
+const tenths = (m: number) => `${m <= -0.05 ? "−" : ""}£${Math.abs(m).toFixed(Math.abs(m) < 99.95 ? 1 : 0)}m`;
 
 const Gauge = ({ name, children, warn }: { name: string; children: string; warn?: boolean }) => (
   <div>
@@ -93,6 +99,7 @@ function Top({ s, speed, setSpeed, open, spot }: { spot?: Spot; s: Kingsley; spe
     { name: "Pause", icon: Pause },
     { name: "Play", icon: PlayIcon },
     { name: "Fast", icon: FastForward },
+    { name: "Skip to the next thing", icon: SkipForward },
   ];
   const goal = goalsOf(s)[s.goal];
   return (
@@ -105,7 +112,7 @@ function Top({ s, speed, setSpeed, open, spot }: { spot?: Spot; s: Kingsley; spe
           <h1 className="mr-auto font-bold tabular-nums">{dateOf(s.day)}</h1>
           <div role="group" aria-label="Speed" className="flex gap-1">
             {speeds.map(({ name, icon: Icon }, i) => (
-              <button key={name} type="button" aria-label={name} aria-pressed={speed === i} onClick={() => setSpeed(i as Speed)} className={cn("grid h-10 w-11 place-items-center rounded-lg", speed === i ? "bg-sun text-ink" : "bg-soft")}>
+              <button key={name} type="button" aria-label={name} aria-pressed={speed === i} onClick={() => setSpeed(i as Speed)} className={cn("grid h-10 w-10 place-items-center rounded-lg sm:w-11", speed === i ? "bg-sun text-ink" : "bg-soft")}>
                 <Icon className="size-4.5" fill="currentColor" aria-hidden />
               </button>
             ))}
@@ -139,6 +146,8 @@ function Pins({ s, open }: { s: Kingsley; open: (o: Open) => void }) {
     { what: "plant", at: PLOTS.plant, name: "the gas plant" },
     { what: "battery", at: PLOTS.battery, name: "a battery" },
     { what: "homes", at: PLOTS.homes, name: "homes" },
+    { what: "sea", at: PLOTS.sea, name: "a share of an offshore wind farm" },
+    { what: "park", at: PLOTS.park, name: "a battery park" },
   ];
   // Two jobs can be waiting on the same desk
   const seen = new Map<string, number>();
@@ -206,6 +215,7 @@ function Ticker({ s, spot }: { s: Kingsley; spot?: Spot }) {
           s.news[0]?.text
         )}
       </p>
+      <FreezeCard s={s} />
     </div>
   );
 }
@@ -299,12 +309,14 @@ export function Play() {
   const at = s && !s.over ? lessonAt(s) : null;
   const lesson = at === null ? undefined : LESSONS[at];
   const running = !!s && !s.over && !open && !sent && !notice && !lesson;
-  const pace = running ? PACE[speed] : 0;
+  const pace = running ? (cold(s.day) ? COLD_PACE : PACE)[speed] : 0;
   useEffect(() => {
     if (!pace) return;
-    const timer = setInterval(() => !document.hidden && passDay(), pace);
+    const timer = setInterval(() => {
+      if (!document.hidden && passDay() && speed === SKIP) setSpeed(1);
+    }, pace);
     return () => clearInterval(timer);
-  }, [pace]);
+  }, [pace, speed]);
 
   useNoises(s, sound, pace > 0);
 
@@ -359,9 +371,9 @@ export function Play() {
           ))}
         </nav>
       </div>
-      {/* It's behind everything else, but it comes last for anyone on a keyboard */}
-      <div className="absolute inset-0 top-28 bottom-24" style={{ containerType: "size" }}>
-        <World farms={s.farms} plant={s.plant} plantOn={s.plantOn} battery={s.battery} homes={s.homes} seats={s.seats.join(" ")} season={seasonOf(s.day)} wind={wind} flock={s.live.some((l) => l.id === "s-sheep")} className="absolute inset-0 size-full overflow-visible" />
+      {/* It's behind everything else, but it comes last for anyone on a keyboard. With turbines at sea there's more sky to fit in */}
+      <div className={cn("absolute inset-0 bottom-24", s.sea ? "top-36" : "top-28")} style={{ containerType: "size" }}>
+        <World farms={s.farms} plant={s.plant} plantOn={s.plantOn} battery={s.battery} sea={s.sea} park={s.park} homes={s.homes} seats={s.seats.join(" ")} season={seasonOf(s.day)} wind={wind} flock={s.live.some((l) => l.id === "s-sheep")} className="absolute inset-0 size-full overflow-visible" />
         {pins && <Pins s={s} open={setOpen} />}
         {pins && <Thoughts s={s} onPat={pat} />}
       </div>
@@ -400,6 +412,8 @@ export function Play() {
       {(kind === "cover" || kind === "warned") && <CoverSheet s={s} again={kind === "warned"} onClose={seen} onTrade={toTrade} />}
       {kind === "meet" && isMet(which) && <MeetSheet key={which} s={s} what={which} onClose={seen} onOpen={to} />}
       {kind === "var" && <VarSheet s={s} onClose={seen} onTrade={toTrade} />}
+      {kind === "plan" && <PlanSheet s={s} set={set} onClose={seen} />}
+      {kind === "thawed" && <ThawedSheet s={s} onClose={seen} />}
       {kind === "month" && <MonthSheet key={which} s={s} n={Number(which)} onClose={seen} />}
       {kind === "job" && <JobSheet key={which} s={s} id={which} set={(next) => set(reach(next))} onClose={seen} />}
       {kind === "end" && (

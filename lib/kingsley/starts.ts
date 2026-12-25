@@ -15,6 +15,8 @@ type Start = {
   day: number;
   /** What Kingsley has to be worth at the end for the best ending, in £m */
   best: number;
+  /** And for the one above that, which hardly anybody gets */
+  legend: number;
   /** How much the other company grows by before the end, in £m, at the least and the most */
   rival: [number, number];
   set: Partial<Kingsley>;
@@ -29,24 +31,26 @@ export const STARTS = {
     news: "Your first day at Kingsley Power. One wind farm, one analyst and £20m.",
     hello: ["“I’ve got one wind farm, one very good analyst and £20m. I’d like you to turn it into a proper power company.”", "“You’ve got until the end of February. The last few winters have been easy. I don’t think this one will be.”"],
     day: 0,
-    best: 140,
-    rival: [58, 108],
+    best: 150,
+    legend: 200,
+    rival: [72, 122],
     set: {},
   },
   winter: {
     name: "Just the winter",
-    text: "About five minutes. It’s New Year’s Day, the company’s built, and there’s £24m to spend before the cold.",
-    news: "New Year’s Day at Kingsley Power. Two wind farms, 100,000 homes and £24m.",
-    hello: ["“Happy New Year! You’ve got two wind farms, 100,000 homes and a good team. You’ve also got £24m, and about a month to decide what to do with it.”", "“The forecasters don’t like the look of February. Get us to the end of it.”"],
+    text: "About five minutes. It’s New Year’s Day, you’ve promised more than you can make, and there’s £26m to fix it before the cold.",
+    news: "New Year’s Day at Kingsley Power. Two wind farms, 150,000 homes and £26m.",
+    hello: ["“Happy New Year! You’ve got two wind farms, 150,000 homes and a good team. You’ve also got £26m, and about a month to decide what to do with it.”", "“Whoever had your desk before you sold a lot of this winter ahead. If the wind drops, we’ll be buying it back at any price. The forecasters don’t like the look of February.”"],
     points: [
       ["You make power and sell it.", "Your homes pay a fixed price, and use more when it’s cold."],
-      ["Spend some of that money, but not all of it.", "Another wind farm, a battery, a gas plant, or a boardroom so that the banks will lend to you."],
+      ["You’ve promised too much for a still day.", "Buy some back in Trade, or build something that’ll help: a wind farm, a battery or a gas plant."],
       ["Keep some cash back.", "Whatever’s coming, it’ll cost money before it makes any."],
     ],
     day: JANUARY,
-    best: 88,
-    rival: [12, 21],
-    set: { cash: 24, farms: 2, homes: 2, seats: ["desk", "office", "risk"], ideas: ["bands"], sold: 30, know: 9, trust: 62 },
+    best: 97,
+    legend: 107,
+    rival: [15, 25],
+    set: { cash: 26, farms: 2, homes: 3, seats: ["desk", "office", "risk"], ideas: ["bands"], sold: 80, know: 9, trust: 62 },
   },
   breezy: {
     name: "All wind",
@@ -59,8 +63,9 @@ export const STARTS = {
       ["Sell some of the winter ahead.", "With this much wind, a fall in the price hurts more than anything."],
     ],
     day: 0,
-    best: 148,
-    rival: [66, 114],
+    best: 175,
+    legend: 225,
+    rival: [92, 144],
     set: { cash: 22, farms: 3, loan: 30, trust: 52 },
   },
   green: {
@@ -74,8 +79,9 @@ export const STARTS = {
       ["People need convincing.", "Get your jobs right and they’ll start to trust you."],
     ],
     day: 0,
-    best: 140,
-    rival: [60, 98],
+    best: 150,
+    legend: 185,
+    rival: [80, 120],
     set: { cash: 13, plant: true, trust: 40 },
   },
   homes: {
@@ -89,8 +95,9 @@ export const STARTS = {
       ["Or make your own.", "Every wind farm you build is power you don’t have to buy."],
     ],
     day: 0,
-    best: 146,
-    rival: [64, 114],
+    best: 150,
+    legend: 195,
+    rival: [70, 120],
     set: { cash: 22, farms: 0, homes: 3, seats: ["desk"], trust: 55 },
   },
 } as const satisfies Record<string, Start>;

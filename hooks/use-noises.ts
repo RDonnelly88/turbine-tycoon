@@ -8,7 +8,7 @@ function heard(was: Kingsley, now: Kingsley): Noise | null {
   if (was.seed !== now.seed || was.start !== now.start || now.day < was.day) return null;
   if (now.over && !was.over) return now.over === "done" ? "won" : "lost";
   if (now.day === FREEZE && was.day < FREEZE) return "cold";
-  const things = (s: Kingsley) => s.farms + s.homes + s.seats.length + s.ideas.length + Number(s.plant) + Number(s.battery);
+  const things = (s: Kingsley) => s.farms + s.homes + s.seats.length + s.ideas.length + Number(s.plant) + Number(s.battery) + Number(!!s.sea) + Number(!!s.park) + (s.ready?.length ?? 0);
   if (things(now) > things(was)) return "built";
   if (now.sold !== was.sold) return "deal";
   if (now.goal > was.goal || now.months.length > was.months.length) return "chime";

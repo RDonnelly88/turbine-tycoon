@@ -1,20 +1,21 @@
 "use client";
 
 import { Rich, Sheet, ShowMe } from "@/components/rich";
-import { Skills, Speaker, inMillions } from "@/components/parts";
+import { Skills, Speaker } from "@/components/parts";
+import { FreezeStory } from "@/components/play/freeze";
 import { moragWants } from "@/components/play/rules";
 import { Share } from "@/components/share";
 import { Trophy } from "lucide-react";
 import { Bar, Go, Quiet } from "@/components/ui";
 import { useStored } from "@/hooks/use-stored";
 import { awardsOf } from "@/lib/kingsley/awards";
-import { FACILITY, LINES, LINE_KEYS, TARIFF, VAR_LIMIT, changeOf, covered, cushion, dealsCash, draw, endingOf, good, has, homesMw, isLast, marginFor, monthName, open, profitOf, runningOf, swing, today, value, varNow, type Kingsley, type Month } from "@/lib/kingsley/company";
+import { FACILITY, LINES, LINE_KEYS, TARIFF, VAR_LIMIT, canRepay, changeOf, covered, cushion, dealsCash, draw, endingOf, good, has, homesMw, isLast, marginFor, monthName, open, profitOf, repay, runningOf, swing, today, value, varNow, type Kingsley, type Month } from "@/lib/kingsley/company";
 import { linkTo } from "@/lib/kingsley/challenge";
 import { record } from "@/lib/kingsley/jobs";
 import { RIVAL, RIVAL_IN_FULL, rivalWorth } from "@/lib/kingsley/rival";
 import { FREEZE, dateOf } from "@/lib/kingsley/year";
 import { BEST } from "@/lib/stores";
-import { money, num, pct } from "@/lib/units";
+import { inMillions, money, num, pct } from "@/lib/units";
 
 /** The month's cash in a sentence, with whatever moved it most. */
 function story(m: Month) {
@@ -180,7 +181,14 @@ export function AccountsSheet({ s, set, onClose }: { s: Kingsley; set: (next: Ki
             <strong>Bank facility: </strong>
             {s.loan ? `£${s.loan}m drawn` : `£${FACILITY}m, ready when you need it`}
           </p>
-          {!s.loan && <Quiet onClick={() => set(draw(s))}>Draw it</Quiet>}
+          {s.loan ? (
+            <Quiet disabled={!canRepay(s)} onClick={() => set(repay(s))}>
+              Pay it back
+            </Quiet>
+          ) : (
+            <Quiet onClick={() => set(draw(s))}>Draw it</Quiet>
+          )}
+          <p className="w-full text-[15px]">It’s for getting through a bad week. You can’t build anything big while you owe it.</p>
         </div>
       )}
       {s.months.length > 0 && (
@@ -305,6 +313,7 @@ export function EndSheet({ s, kept, onAgain, onBack, onNote, onClose }: { s: Kin
           ))}
         </ul>
       </section>
+      <FreezeStory s={s} />
       <Good s={s} />
       {count > 0 && (
         <div className="mt-5">

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Check, ChevronLeft, Lock, RotateCcw, ScrollText } from "lucide-react";
 import { Landscape } from "@/components/landscape";
 import { MarketScreen } from "@/components/market-screen";
-import { Effects, PolicySheet, Skills, Speaker, inMillions, percent } from "@/components/parts";
+import { Effects, PolicySheet, Skills, Speaker, percent } from "@/components/parts";
 import { Text } from "@/components/rich";
 import { Sources } from "@/components/sources";
 import { GameTask } from "@/components/tasks/game-task";
@@ -20,6 +20,7 @@ import { goTo, place, watchPlace } from "@/lib/place";
 import { RUN } from "@/lib/stores";
 import { STEPS } from "@/lib/steps";
 import { GAUGES, GAUGE_KEYS, SKILL_KEYS, type Gauge, type Skill, type Step, type Task } from "@/lib/tasks";
+import { inMillions } from "@/lib/units";
 
 const reading = (k: Gauge, n: number) => (k === "trust" ? String(Math.round(n)) : inMillions(Math.round(n)));
 

@@ -1,7 +1,8 @@
-import { Speaker, inMillions } from "@/components/parts";
+import { Speaker } from "@/components/parts";
 import { Rich, Sheet } from "@/components/rich";
 import { Go, Quiet } from "@/components/ui";
 import { cushion, has, putRight, swing, type Kingsley } from "@/lib/kingsley/company";
+import { inMillions } from "@/lib/units";
 
 /** What would make the money go further, for the company as it stands. */
 function advice(s: Kingsley): { tips: string[]; trade: boolean } {

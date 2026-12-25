@@ -1,5 +1,5 @@
 import type { Job } from "@/lib/kingsley/jobs";
-import { apply, borrow, FACILITY, PLANT_MW, covered, deal, draw, has, homesMw, marginFor, soldGain, tell, today, windMw, type Kingsley } from "@/lib/kingsley/company";
+import { apply, borrow, FACILITY, covered, deal, draw, gasOn, has, homesOn, marginFor, soldGain, spareOn, stillDay, tell, today, windOn, type Kingsley } from "@/lib/kingsley/company";
 import { FREEZE, hoursLeft, year } from "@/lib/kingsley/year";
 import { STEPS } from "@/lib/steps";
 import { money, num, price } from "@/lib/units";
@@ -38,8 +38,8 @@ export const CRISIS: Moment[] = [
     who: "isla",
     label: "It’s coming",
     rush: 8,
-    facts: (s) => [Math.round(marginFor(s, 80) * 10) / 10, Math.round(spareRoom(s) * 10) / 10, Math.round(covered(s) * 100), has(s, "facility") ? 1 : 0],
-    task: ([margin, cash, share, bank]) => ({
+    facts: (s) => [Math.round(marginFor(s, 80) * 10) / 10, Math.round(spareRoom(s) * 10) / 10, Math.round(covered(s) * 100), has(s, "facility") ? 1 : 0, Math.round(stillDay(s).short)],
+    task: ([margin, cash, share, bank, short]) => ({
       id: "z-warning",
       kind: "scene",
       title: "It’s coming",
@@ -48,6 +48,7 @@ export const CRISIS: Moment[] = [
         "You’ll want to see this. All the forecasts agree now: a big high, sitting right over us from **Monday 1 February**. Hard frost, no wind, and everyone in Europe wanting the same gas.",
         margin > 0 ? `If the winter price jumps **£80**, the exchange will want **£${margin}m** from us for what we’ve sold. We can lay hands on **£${cash}m**${bank ? ", counting the bank" : ""}. ${margin > cash ? "**That isn’t enough.** You’ve got a week to buy some back, or find a bank." : "So we’d get through that."}` : "We haven’t sold any of the winter ahead, so nobody can ask us for margin. But every home we supply will cost us a fortune that week.",
         share >= 500 ? "And the homes will want **far more** than we’ve got coming. We’ll be buying it on the worst days of the year." : share > 100 ? `And **${share}%** of our power is promised. That’s more than we’ll make even in a normal week.` : `**${share}%** of our wind is promised. In a normal week that’s comfortable. This won’t be a normal week.`,
+        ...(short === undefined ? [] : [short > 0 ? `On a day with no wind we’d be **${num(short)} MW short**. You can still buy some back in Trade.` : "On a day with no wind we’d **still have enough of our own**. I’ve checked it three times, because I didn’t believe it either."]),
       ],
     }),
   },
@@ -59,8 +60,8 @@ export const CRISIS: Moment[] = [
     rush: 1,
     facts: (s) => {
       const next = year(s.seed)[s.day + 1];
-      const owed = Math.round(homesMw(s, next.need) + Math.max(0, s.sold));
-      const made = Math.round(windMw(s, next.wind)) + (s.plant && s.day >= s.plantBack ? PLANT_MW : 0);
+      const owed = Math.round(homesOn(s, s.day + 1) + Math.max(0, s.sold));
+      const made = Math.round(windOn(s, s.day + 1) + gasOn(s, s.day + 1) + spareOn(s, s.day + 1) + Math.max(0, -s.sold));
       return [owed, made, Math.round(next.power)];
     },
     // Nobody said to buy it, so nobody did
@@ -194,7 +195,7 @@ export const CRISIS: Moment[] = [
     },
   },
   from("b2-next", FREEZE + 5, "morag", "Who’s next?", { needs: "risk", also: (s) => has(s, "risk") }),
-  from("b2-homes", FREEZE + 6, "ruth", "70,000 homes", { also: (s) => s.cash > 25 }),
+  from("b2-homes", FREEZE + 6, "ruth", "70,000 homes", { also: (s) => s.cash > 25, does: (s, picked) => (picked.effect?.cash ? { ...s, back: -picked.effect.cash } : s) }),
   from("b3-hold", FREEZE + 7, "kris", "An idea", { also: (s) => s.plant && has(s, "desk") }),
   from("b3-paper", FREEZE + 8, "ruth", "The papers"),
   from("b3-never", FREEZE + 9, "alasdair", "“Never again”", { also: (s) => s.sold > 0 }),

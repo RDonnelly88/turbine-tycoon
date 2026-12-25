@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { buy, deal, newKingsley, type Buy, type Kingsley } from "../lib/kingsley/company";
+import { buy, deal, newKingsley, tick, type Buy, type Kingsley } from "../lib/kingsley/company";
 import { DATED, taskFor } from "../lib/kingsley/jobs";
 import { nextDay } from "../lib/kingsley/run";
 import { FREEZE } from "../lib/kingsley/year";
@@ -148,21 +148,67 @@ test("the freeze, played well, all the way to the end", async ({ page }) => {
       await doTask(page, task);
       await page.getByRole("dialog").getByRole("button", { name: task.kind === "scene" ? "Right" : "Back to work" }).click();
       answered++;
-    } else if (["cash", "cover", "var", "warned"].includes(kind)) await page.getByRole("button", { name: "Back to work" }).click();
+    } else if (["cash", "cover", "var", "warned", "thawed", "low", "rescued"].includes(kind)) await page.getByRole("button", { name: "Back to work" }).click();
     else if (kind === "month") await page.getByRole("button", { name: /^On to|^See how it ended/ }).click();
     else await page.clock.runFor(400);
     await expect(async () => expect((await saved(page)).notices.length === 0 || (await page.getByRole("dialog").count()) > 0).toBe(true)).toPass({ timeout: 5000 });
     expect(errors).toEqual([]);
   }
   expect(answered).toBeGreaterThan(7);
-  await expect(page.getByRole("dialog", { name: /^Kingsley came through/ })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /^Kingsley came through|singing about this one/ })).toBeVisible();
   await expect(page.getByRole("dialog")).toContainText("Kingsley’s worth");
+  await expect(page.getByRole("dialog")).toContainText("How you got through the freeze");
+  await expect(page.getByRole("dialog")).toContainText("What saved you");
   expect(errors).toEqual([]);
   await expect(page.getByRole("dialog")).toContainText("Your wind farms could power");
   await page.getByRole("button", { name: "Play again" }).click();
   await page.getByRole("button", { name: "A new one" }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toBeVisible();
+});
+
+test("getting ready for the freeze, a month at a time", async ({ page }) => {
+  await openAt(page, { ...grown(185, 30), notices: ["plan"] });
+  const plan = page.getByRole("dialog", { name: "What if it freezes?" });
+  await expect(plan).toContainText("On a freezing, still day");
+  const before = await saved(page);
+  await plan.getByRole("button", { name: /, £[\d.]+m$/ }).first().click();
+  await expect(plan).toBeHidden();
+  const after = await saved(page);
+  expect(after.ready).toHaveLength(1);
+  expect(after.cash).toBeLessThan(before.cash);
+  // It's in the rules, whenever they want to know how they'd do
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: /^The rules/ }).click();
+  await expect(page.getByRole("dialog", { name: "The rules" })).toContainText("On a freezing day with no wind");
+});
+
+test("each day of the freeze says what was promised, what it was made of and what it cost", async ({ page }) => {
+  await openAt(page, { ...grown(FREEZE - 4, 60), sold: 150, live: [] });
+  await expect(page.getByRole("heading", { name: "4 days until the freeze" })).toBeVisible();
+  let s = { ...grown(FREEZE - 4, 60), sold: 150 };
+  while (s.day < FREEZE + 3) s = tick({ ...s, notices: [], live: [] });
+  await openAt(page, { ...s, notices: [], live: [] });
+  await expect(page.getByRole("heading", { name: /^How day 3 of the freeze went/ })).toBeVisible();
+  await expect(page.getByText("Promised", { exact: true })).toBeVisible();
+  while (s.day < 320) s = tick({ ...s, notices: [], live: [] });
+  await openAt(page, { ...s, live: [], notices: ["thawed"] });
+  const talk = page.getByRole("dialog");
+  await expect(talk).toContainText("What saved you");
+  await expect(talk).toContainText("What would have sunk you");
+  await talk.getByText(/^Where the .* came from$/).click();
+  await expect(talk).toContainText("Your wind farms");
+});
+
+test("the days can be skipped until something turns up", async ({ page }) => {
+  await openAt(page, { ...grown(63), live: [], nextJob: 75 });
+  const skip = page.getByRole("button", { name: "Skip to the next thing" });
+  await skip.click();
+  await page.clock.runFor(4000);
+  const s = await saved(page);
+  expect(s.day).toBeGreaterThan(63);
+  expect(s.live.length + s.notices.length).toBeGreaterThan(0);
+  await expect(skip).toHaveAttribute("aria-pressed", "false");
 });
 
 test("running out of cash can be taken back to the start of the month", async ({ page }) => {

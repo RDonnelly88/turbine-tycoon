@@ -56,7 +56,7 @@ export const NEAR_SHEEP = [
 ];
 
 /** Where each thing would go, for the plus sign on its plot. */
-export const PLOTS: Record<Seat | "plant" | "battery" | "homes", [number, number]> = {
+export const PLOTS: Record<Seat | "plant" | "battery" | "homes" | "sea" | "park", [number, number]> = {
   desk: [sx(10.7, 6), sy(10.7, 6)],
   office: [sx(2.9, 7.2), sy(2.9, 7.2)],
   risk: [sx(4.1, 11.7), sy(4.1, 11.7)],
@@ -64,6 +64,8 @@ export const PLOTS: Record<Seat | "plant" | "battery" | "homes", [number, number
   plant: [0, 527],
   battery: [215, 427],
   homes: [-200, 380],
+  sea: [200, -238],
+  park: [225, 520],
 };
 export const FARM_PLOTS: [number, number][] = [
   [-170, -136],

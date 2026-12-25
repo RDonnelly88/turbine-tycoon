@@ -1,4 +1,4 @@
-import { MAX_FARMS, addFarm, costOf, has, needsBoard, newKingsley, tell, value, type Kingsley } from "@/lib/kingsley/company";
+import { MAX_FARMS, addFarm, costOf, drawn, has, needsBoard, newKingsley, tell, value, type Kingsley } from "@/lib/kingsley/company";
 import type { Moment } from "@/lib/kingsley/crisis";
 import { startOf } from "@/lib/kingsley/starts";
 import { DAYS, FREEZE, THAW, dateOf, year } from "@/lib/kingsley/year";
@@ -52,7 +52,7 @@ const m = (n: number) => `£${n.toFixed(1)}m`;
 
 const CARD = 1;
 const NOTICE = 21;
-const canBid = (s: Kingsley) => s.farms < MAX_FARMS && !needsBoard(s) && !s.ruth && s.cash >= costOf(s, "farm") + CARD;
+const canBid = (s: Kingsley) => s.farms < MAX_FARMS && !needsBoard(s) && !s.ruth && !drawn(s) && s.cash >= costOf(s, "farm") + CARD;
 /** Word that a site's coming up, in time to have the money ready. */
 const warning = (id: string, day: number, name: string): Moment => ({
   id: `${id}-soon`,

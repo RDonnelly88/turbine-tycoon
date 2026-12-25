@@ -1,6 +1,7 @@
 import type { Person } from "@/lib/people";
-import { FACILITY, IDEAS, PLANT_UPKEEP, TARIFF, has, type Buy, type Idea, type Kingsley } from "@/lib/kingsley/company";
+import { FACILITY, IDEAS, PARK, PLANT_UPKEEP, RATION, SEA, TARIFF, has, type Buy, type Idea, type Kingsley } from "@/lib/kingsley/company";
 import { WINTER } from "@/lib/kingsley/year";
+import { pct } from "@/lib/units";
 
 /** Something to buy that comes with somebody. Morag has a sheet of her own, as she's got VaR to explain. */
 export type Met = Exclude<Buy, Idea | "risk">;
@@ -38,7 +39,7 @@ export const INTROS: Record<Met, Intro> = {
   plant: {
     who: "mark",
     title: "Meet Mark",
-    says: () => ["“Mark Doolan. Welcome to **Firehill**. Mind your head. And that. And that.”", "“When the wind drops, we’re your cover. We run when power’s worth more than the gas and carbon it takes to make it, and sit quiet when it isn’t. A quiet day here means your turbines are busy, and that’s fine by me.”"],
+    says: () => ["“Mark Doolan. Welcome to **Firehill**. Mind your head. And that. And that.”", "“When the wind drops, we’re your cover. We run when power’s worth more than the gas and carbon it takes to make it, and sit quiet when it isn’t. A quiet day here means your turbines are busy, and that’s fine by me.”", `“One thing. In a proper freeze **everybody** wants gas. We’d get enough to run at about **${pct(RATION)}**, unless somebody books it. I’m not saying who.”`],
     next: () => ({ text: `It runs itself. If there’s steam coming off the chimneys, it’s on. Looking after it costs about **£${Math.round(PLANT_UPKEEP * 1000)}k** a day either way.` }),
   },
   battery: {
@@ -46,6 +47,18 @@ export const INTROS: Record<Met, Intro> = {
     title: "The battery’s in",
     says: () => ["“I’ve wanted one of these since my first day. Can I name it?”", "“It fills up when power’s cheap, which is often when it’s windy, and sells it back when it’s dear. The bigger the gap between the two, the more it makes.”"],
     next: () => ({ text: "It runs itself. What it makes is in Accounts, on its own line." }),
+  },
+  sea: {
+    who: "skye",
+    title: "Thistle Bank",
+    says: () => [`“We’ve bought **${SEA.mw} MW** of a wind farm twelve miles out to [[offshore|sea]]. I went to see it. I was sick twice and I’d go back tomorrow.”`, "“It blows harder out there, and it’s hardly ever still. When ours are standing about on a calm day, that one’s usually turning. The seals don’t seem to mind.”"],
+    next: (s) => (has(s, "desk") ? { text: "That’s a lot more of the winter to sell. Have a look at how much is covered.", open: "trade" } : { text: "To sell its winter power ahead you’d need a trading desk.", open: "build" }),
+  },
+  park: {
+    who: "isla",
+    title: "The battery park’s in",
+    says: () => [`“**${PARK.mwh.toLocaleString("en-GB")} MWh**. That’s every kettle in Glasgow, for an evening. I’ve named them all after left backs.”`, "“It’s the same trick as the first one, only more of it. It does best when prices are all over the place, so it’s the one thing here that’s looking forward to the cold.”"],
+    next: () => ({ text: "It runs itself, and there’s nobody left on the site who can hear properly." }),
   },
   homes: {
     who: "fiona",
