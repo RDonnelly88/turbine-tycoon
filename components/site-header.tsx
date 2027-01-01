@@ -1,9 +1,11 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/cn";
+import { SLIDE } from "@/lib/motion";
 import { PAGES } from "@/lib/pages";
 
 export function SiteHeader() {
@@ -35,19 +37,27 @@ export function SiteHeader() {
         <nav aria-label="Pages" className="-mr-2 flex sm:-mr-3 sm:gap-1">
           {PAGES.map(({ href, name, has }) => {
             const inside = (has as readonly string[]).includes(path);
+            const here = path === href || inside;
             return (
               <Link
                 key={href}
                 href={href}
                 aria-current={path === href ? "page" : inside ? "true" : undefined}
                 className={cn(
-                  "flex min-h-14 items-center border-b-4 px-2 pt-1 font-semibold sm:px-3",
-                  path === href || inside
-                    ? "border-sun"
-                    : "border-transparent hover:border-white/40",
+                  "relative flex min-h-14 items-center border-y-4 border-transparent px-2 font-semibold sm:px-3",
+                  !here && "hover:border-b-white/40",
                 )}
               >
                 {name}
+                {/* One line for them all, so it slides from page to page */}
+                {here && (
+                  <motion.span
+                    layoutId="here"
+                    aria-hidden
+                    className="absolute inset-x-0 -bottom-1 h-1 bg-sun"
+                    transition={SLIDE}
+                  />
+                )}
               </Link>
             );
           })}

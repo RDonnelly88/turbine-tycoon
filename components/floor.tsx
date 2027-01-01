@@ -5,6 +5,7 @@ import { useRef, useState, type ReactNode } from "react";
 
 import { Landscape } from "@/components/landscape";
 import { LineChart } from "@/components/line-chart";
+import { Fill } from "@/components/moving";
 import { Rich, Text } from "@/components/rich";
 import {
   Badge,
@@ -469,10 +470,7 @@ function Debrief({ game, children }: { game: Game; children: ReactNode }) {
                 <span className="font-bold tabular-nums">{money(x.value)}</span>
               </dt>
               <dd className="h-3 rounded-full bg-soft">
-                <div
-                  className={i ? "h-full rounded-full bg-muted" : "h-full rounded-full bg-chart"}
-                  style={{ width: `${(Math.max(0, x.value) / most) * 100}%` }}
-                />
+                <Fill share={x.value / most} className={i ? "bg-muted" : "bg-chart"} />
               </dd>
             </div>
           ))}

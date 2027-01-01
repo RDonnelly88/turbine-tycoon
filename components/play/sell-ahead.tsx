@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
+import { Fill } from "@/components/moving";
 import { Rich, Sheet } from "@/components/rich";
 import { Go, Pick } from "@/components/ui";
-import { cn } from "@/lib/cn";
 
 const SHARES = ["none", "half", "all"] as const;
 type Share = (typeof SHARES)[number];
@@ -66,12 +66,9 @@ export function SellAhead({
                 <dd className="font-bold tabular-nums">£{income(share, price).toFixed(1)}m</dd>
               </div>
               <div aria-hidden className="mt-1 h-2.5 overflow-hidden rounded-full bg-card">
-                <div
-                  className={cn(
-                    "h-full rounded-full transition-[width]",
-                    price < NOW ? "bg-bad" : "bg-chart",
-                  )}
-                  style={{ width: `${(income(share, price) / MOST) * 100}%` }}
+                <Fill
+                  share={income(share, price) / MOST}
+                  className={price < NOW ? "bg-bad" : "bg-chart"}
                 />
               </div>
             </div>

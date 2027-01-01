@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { Fill } from "@/components/moving";
 import { Pick } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { money, num } from "@/lib/units";
@@ -40,10 +41,7 @@ function Row({
         onChange={(v) => onChange(Number(v))}
       />
       <div aria-hidden className="mt-1.5 h-3 overflow-hidden rounded-full bg-card">
-        <div
-          className={cn("h-full rounded-full transition-[width]", colour)}
-          style={{ width: `${(value / MOST) * 100}%` }}
-        />
+        <Fill share={value / MOST} className={colour} />
       </div>
     </div>
   );

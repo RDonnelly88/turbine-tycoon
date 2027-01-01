@@ -2,6 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, Jost } from "next/font/google";
 
+import { Providers } from "@/components/providers";
 import { Glossary } from "@/components/rich";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -39,11 +40,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: PREPAINT }} />
       </head>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
-        <Glossary>
-          <SiteHeader />
-          <div className="flex-1">{children}</div>
-          <SiteFooter />
-        </Glossary>
+        <Providers>
+          <Glossary>
+            <SiteHeader />
+            <div className="flex-1">{children}</div>
+            <SiteFooter />
+          </Glossary>
+        </Providers>
         {/* Counts visits. There's nothing to count them with anywhere else */}
         {process.env.VERCEL && <Analytics />}
       </body>

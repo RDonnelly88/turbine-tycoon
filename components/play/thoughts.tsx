@@ -1,11 +1,13 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { cn } from "@/lib/cn";
 import { folk, thoughtOf, type Folk } from "@/lib/kingsley/chatter";
 import type { Kingsley } from "@/lib/kingsley/company";
 import { pin } from "@/lib/kingsley/map";
+import { POP } from "@/lib/motion";
 
 /** How long a thought stays up, in milliseconds */
 const LINGERS = 4500;
@@ -79,10 +81,18 @@ export function Thoughts({ s, onPat }: { s: Kingsley; onPat: (which: "cat" | "sh
                 below ? "pt-6" : "-translate-y-full pb-7",
               )}
             >
-              <span className="block rounded-2xl border-2 border-ink bg-white px-3 py-2 text-[15px] leading-snug font-semibold text-ink">
+              <motion.span
+                initial={{ scale: 0.6 }}
+                animate={{ scale: 1 }}
+                transition={POP}
+                className={cn(
+                  "block rounded-2xl border-2 border-ink bg-white px-3 py-2 text-[15px] leading-snug font-semibold text-ink",
+                  below ? "origin-top" : "origin-bottom",
+                )}
+              >
                 <span className="block text-[13px] font-bold text-[#46636a]">{now.f.name}</span>
                 {now.text}
-              </span>
+              </motion.span>
             </p>
             {[14, 21].map((off, i) => (
               <span

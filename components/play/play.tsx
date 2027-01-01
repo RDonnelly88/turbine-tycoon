@@ -16,6 +16,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -63,6 +64,7 @@ import { FARM_PLOTS, PLOTS, headOf, pin } from "@/lib/kingsley/map";
 import { nextDay } from "@/lib/kingsley/run";
 import { startOf } from "@/lib/kingsley/starts";
 import { WINTER, cold, dateOf, isFirst } from "@/lib/kingsley/year";
+import { SLIDE } from "@/lib/motion";
 import { NOISES } from "@/lib/sound";
 import { load, save } from "@/lib/store";
 import { BEST, KINGSLEY, KEPT, SENT, SOUND } from "@/lib/stores";
@@ -411,7 +413,7 @@ function MenuSheet({
             sound ? "justify-end bg-chart" : "bg-muted",
           )}
         >
-          <span className="size-5 rounded-full bg-card" />
+          <motion.span layout transition={SLIDE} className="size-5 rounded-full bg-card" />
         </span>
       </button>
       <ul>
