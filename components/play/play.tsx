@@ -17,6 +17,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { motion } from "motion/react";
+import type { Route } from "next";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -378,7 +379,7 @@ function MenuSheet({
   onClose: () => void;
 }) {
   const { value: sound, set: setSound } = useStored(SOUND);
-  const links = [
+  const links: { href: Route; name: string }[] = [
     { href: "/learn", name: "Learn the ropes" },
     { href: "/about", name: "About" },
     { href: "/", name: "Home" },

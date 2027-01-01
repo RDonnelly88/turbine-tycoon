@@ -447,8 +447,10 @@ function DayView({
     moved.current = true;
   }, [at]);
 
-  const task = tasks[at];
+  // With `at()`, as there isn't one once the day's over
+  const task = tasks.at(at);
   const forward = () => {
+    if (!task) return;
     const last = at + 1 >= tasks.length;
     const read =
       task.kind === "scene" && !run.read.includes(task.id) ? [...run.read, task.id] : run.read;

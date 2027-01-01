@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit --incremental false",
+    "typecheck": "next typegen && tsc --noEmit --incremental false",
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
@@ -15,7 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run knip && npm run test",
-    "e2e": "playwright test --grep-invert \"light|dark\"",
+    "e2e": "playwright test --grep-invert screenshots",
     "e2e:shots": "playwright test screenshots",
     "artifact": "tsx scripts/artifact.ts",
     "pictures": "tsx scripts/pictures.ts"
@@ -33,11 +33,13 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.4",
+    "babel-plugin-react-compiler": "^1.0.0",
     "esbuild": "^0.28.2",
     "knip": "^6.59.0",
     "oxfmt": "^0.85.0",
@@ -50,6 +52,6 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   }
 }

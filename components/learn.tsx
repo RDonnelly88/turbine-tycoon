@@ -5,13 +5,15 @@ import {
   ChartCandlestick,
   CircleQuestionMark,
   Timer,
+  type LucideIcon,
 } from "lucide-react";
+import type { Route } from "next";
 import Link from "next/link";
 
 import { MAIN, PageHead } from "@/components/ui";
 import { TERMS } from "@/lib/terms";
 
-const PARTS = [
+const PARTS: { href: Route; icon: LucideIcon; title: string; text: string }[] = [
   {
     href: "/why",
     icon: CircleQuestionMark,
