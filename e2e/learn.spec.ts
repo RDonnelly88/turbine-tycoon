@@ -183,4 +183,6 @@ test("the old address sends people on, with their game, and only once", async ({
   await keep("spark-spread.kelpie", 20);
   await visitOld(210);
   expect((await has())["spark-spread.kelpie"]).toBe('{"day":20}');
+  // Pages are still fetching ahead when it ends, which would fail it
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 });
