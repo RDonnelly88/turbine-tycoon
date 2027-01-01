@@ -12,11 +12,10 @@
 
 <p align="center">
   <a href="https://github.com/RDonnelly88/turbine-tycoon/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/RDonnelly88/turbine-tycoon/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
-  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-0b2f35?logo=nextdotjs&logoColor=white" />
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-0b2f35?logo=react&logoColor=61dafb" />
-  <img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7-0b2f35?logo=typescript&logoColor=3178c6" />
-  <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4-0b2f35?logo=tailwindcss&logoColor=38bdf8" />
-  <img alt="Node 24" src="https://img.shields.io/badge/Node-24-0b2f35?logo=nodedotjs&logoColor=5fa04e" />
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-0b2f35?logo=nextdotjs&logoColor=white" />
+  <img alt="React" src="https://img.shields.io/badge/React-0b2f35?logo=react&logoColor=61dafb" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-0b2f35?logo=typescript&logoColor=3178c6" />
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-0b2f35?logo=tailwindcss&logoColor=38bdf8" />
   <img alt="Tested with Vitest and Playwright" src="https://img.shields.io/badge/tested_with-Vitest_%26_Playwright-ffcb2e?logo=vitest&logoColor=0b2f35" />
   <a href="https://playturbinetycoon.vercel.app/why"><img alt="Figures: Ofgem, NESO and UCL" src="https://img.shields.io/badge/figures-Ofgem%2C_NESO_%26_UCL-0c4b53" /></a>
 </p>
@@ -32,15 +31,15 @@ white cat called Ron. Build it up, sell the winter before it arrives, and get ev
 ahead of Greenwatt Morton down the road.
 
 - **Play.** The clock runs, prices move, and work turns up on people's desks. Spend the money on wind farms, a gas
-  plant, homes to supply and people to run it all. There are five ways to start, and "Just the winter" takes about
-  five minutes.
+  plant, homes to supply and people to run it all. There are a few ways to start, and "Just the winter" is the
+  quickest.
 - **Challenges.** Everyone who starts in the same week gets the same weather and prices. A link carries the year, the
   start and the score to beat.
-- **Why's power so expensive?** Short answers, with who published each figure and when.
-- **Practice.** Five puzzles about the grid and your bill, then the jobs at a power company one at a time.
+- **Why's power so expensive?** Short answers, with a puzzle for each, and who published each figure and when.
+- **Practice.** The jobs at a power company, one at a time.
 - **The trading floor.** Sell a wind farm's power ahead, lock in a gas plant's margin, or run a trading book. A new
   market every time.
-- **Drills.** Ten questions at a time, words and sums. The words you know least come first.
+- **Drills.** Quick questions, words and sums. The words you know least come first.
 - **Glossary.** What each word means, and why it matters.
 
 Tap anybody on the map to see what they're thinking, the sheep included.
@@ -68,7 +67,7 @@ npm run pictures    # the link preview and the phone icons, from a running build
 |                                                      |                                                                                                                                         |
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `lib/kingsley/`                                      | The company: the year's prices and weather, money, jobs, goals and the freeze                                                           |
-| `lib/kingsley/starts.ts`, `rival.ts`, `challenge.ts` | The five starts, the other company, and links to a year                                                                                 |
+| `lib/kingsley/starts.ts`, `rival.ts`, `challenge.ts` | The ways to start, the other company, and links to a year                                                                               |
 | `lib/sound.ts`, `hooks/use-noises.ts`                | The noises, made in the browser. Off until they're turned on                                                                            |
 | `components/play/`                                   | The play screen and its sheets                                                                                                          |
 | `components/world.tsx`, `lib/kingsley/map.ts`        | The company seen from above, and where things are in it                                                                                 |
