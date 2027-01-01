@@ -15,7 +15,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run knip && npm run test",
-    "e2e": "playwright test --grep-invert \"light|dark\"",
+    "e2e": "playwright test --grep-invert screenshots",
     "e2e:shots": "playwright test screenshots",
     "artifact": "tsx scripts/artifact.ts",
     "pictures": "tsx scripts/pictures.ts"
