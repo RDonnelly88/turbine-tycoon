@@ -210,7 +210,7 @@ function Which({ s, from }: { s: Kingsley; from: number }) {
       <table className="mt-2 w-full border-separate border-spacing-0 text-left text-[15px] leading-snug">
         <thead>
           <tr>
-            <td />
+            <th aria-label="What you’ve got" />
             <th scope="col" className="px-2 pb-1 align-bottom">
               Price looks high
             </th>
@@ -254,7 +254,7 @@ function Which({ s, from }: { s: Kingsley; from: number }) {
 
 /** What the deals do to the bank balance between now and the winter, which isn't what they'll earn. */
 function Cash({ s }: { s: Kingsley }) {
-  if (!s.sold)
+  if (!s.sold) {
     return (
       <div className="mt-4 rounded-xl bg-soft px-4 py-3">
         <h3 className="font-bold">What it does to your cash</h3>
@@ -265,6 +265,7 @@ function Cash({ s }: { s: Kingsley }) {
         <ShowMe id="variationmargin">Show me how that works</ShowMe>
       </div>
     );
+  }
   const sold = s.sold > 0;
   const gain = soldGain(s);
   const tight = s.cash < cushion(s);

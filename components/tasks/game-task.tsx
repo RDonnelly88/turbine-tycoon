@@ -20,12 +20,13 @@ export function GameTask({
 }) {
   const { value: live, set } = useStored(LIVE);
   const game = answer?.game ?? (live?.scenario === task.scenario ? live : null);
-  if (!game)
+  if (!game) {
     return (
       <Go className="self-start" onClick={() => set(freshGame(task.scenario))}>
         Start trading
       </Go>
     );
+  }
   const onMove = (g: Game) => {
     set(g.ended ? null : g);
     if (g.ended) onAnswer({ game: g });

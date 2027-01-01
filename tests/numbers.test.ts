@@ -58,13 +58,16 @@ describe("the sum in the answer box", () => {
 
 describe("the market", () => {
   it("has a price for every period on every day", () => {
-    for (let d = 1; d <= 10; d++)
-      for (const row of screen(d))
+    for (let d = 1; d <= 10; d++) {
+      for (const row of screen(d)) {
         for (const c of [row.power, row.gas, row.carbon]) expect(c.now).toBeGreaterThan(0);
+      }
+    }
   });
   it("prices power so the spread comes back out", () => {
-    for (const p of PERIOD_KEYS)
+    for (const p of PERIOD_KEYS) {
       expect(sparkOn(4, p)).toBeCloseTo({ feb: 24, s27: 1, w27: 7, s28: -2 }[p], 1);
+    }
     expect(powerOn(4, "feb")).toBeGreaterThan(200);
   });
 });
@@ -119,10 +122,12 @@ describe("tapping in a number", () => {
     expect(sum(`6.52 ${tapped("6.52 ", "× √")}10`)).toBeCloseTo(6.52 * Math.sqrt(10));
   });
   it("mentions brackets only when they’re missing and would matter", () => {
-    for (const yes of ["67 + 18 × 0.3745", "134 − 131.2 × 50"])
+    for (const yes of ["67 + 18 × 0.3745", "134 − 131.2 × 50"]) {
       expect(needsBrackets(yes), yes).toBe(true);
-    for (const no of ["(67 + 18) × 0.3745", "67 + 18", "50 × 24 − 3", "−3 × 4", "2 × -3 × 4"])
+    }
+    for (const no of ["(67 + 18) × 0.3745", "67 + 18", "50 × 24 − 3", "−3 × 4", "2 × -3 × 4"]) {
       expect(needsBrackets(no), no).toBe(false);
+    }
   });
   it("spots the right digits at the wrong size", () => {
     expect(outBy(1_950_048, 1.95)).toBe(1_000_000);

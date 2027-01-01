@@ -331,7 +331,7 @@ function pick(s: Kingsley): Job | undefined {
   const seen = (seat: Job["needs"]) => JOBS.filter((j) => j.needs === seat && gone(s, j.id)).length;
   const first = new Map<Job["needs"], Job>();
   for (const j of JOBS) if (!first.has(j.needs) && ready(s, j)) first.set(j.needs, j);
-  return [...first.values()].sort((a, b) => seen(a.needs) - seen(b.needs))[0];
+  return [...first.values()].toSorted((a, b) => seen(a.needs) - seen(b.needs))[0];
 }
 
 /** New work, and work that's gone stale. Runs once a day, after the money. */
@@ -344,7 +344,7 @@ export function work(was: Kingsley): Kingsley {
     if (!j) continue;
     s = tell(
       apply(s, { trust: -3 }),
-      `“${j.label.replace(/[“”]/g, "")}” went unanswered, and it was dealt with badly without you.`,
+      `“${j.label.replaceAll(/[“”]/g, "")}” went unanswered, and it was dealt with badly without you.`,
     );
     if (j.missed) s = remember(s, j.missed);
     const otherwise = DATED.find((d) => d.id === l.id)?.otherwise;

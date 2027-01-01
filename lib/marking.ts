@@ -42,9 +42,11 @@ export function outBy(given: number, answer: number): number | null {
 /** The most each skill could have had from a set of options. */
 function best(options: readonly Option[]): Marks {
   const of: Marks = {};
-  for (const o of options)
-    for (const k of SKILL_KEYS)
+  for (const o of options) {
+    for (const k of SKILL_KEYS) {
       if (o.marks[k] !== undefined) of[k] = Math.max(of[k] ?? 0, o.marks[k]);
+    }
+  }
   return of;
 }
 
@@ -171,11 +173,12 @@ export type Tally = Record<Skill, { got: number; of: number }>;
 
 export function tally(marks: readonly Mark[]): Tally {
   const total = Object.fromEntries(SKILL_KEYS.map((k) => [k, { got: 0, of: 0 }])) as Tally;
-  for (const m of marks)
+  for (const m of marks) {
     for (const k of SKILL_KEYS) {
       total[k].got += m.got[k] ?? 0;
       total[k].of += m.of[k] ?? 0;
     }
+  }
   return total;
 }
 

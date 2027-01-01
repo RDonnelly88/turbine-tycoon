@@ -211,9 +211,9 @@ export function About() {
             </li>
             <li>
               <Rich>
-                {
-                  "How quick a [[cfd|CfD]] is. A real farm waits months to hear and years to be built, its strike price goes up with inflation, and nearly all of the 20 years come after February. The £92 and the £72 are real, in 2024 money."
-                }
+                How quick a [[cfd|CfD]] is. A real farm waits months to hear and years to be built,
+                its strike price goes up with inflation, and nearly all of the 20 years come after
+                February. The £92 and the £72 are real, in 2024 money.
               </Rich>
             </li>
             <li>
@@ -231,9 +231,9 @@ export function About() {
             </li>
             <li>
               <Rich>
-                {
-                  "The VaR here assumes normal daily moves with fixed [[volatility]] and [[correlation]]. Real desks mostly use past price moves or simulation, over hundreds of points on the curve."
-                }
+                The VaR here assumes normal daily moves with fixed [[volatility]] and
+                [[correlation]]. Real desks mostly use past price moves or simulation, over hundreds
+                of points on the curve.
               </Rich>
             </li>
             <li>

@@ -214,24 +214,29 @@ export function folk(s: Kingsley): Folk[] {
   const out: Folk[] = [];
   const add = (key: string, who: Talker, name: string, at: Spot, far?: boolean) =>
     out.push({ key, who, name, at, far });
-  for (const who of SITTING)
-    if (who === "isla" || headOf(who, s.seats) !== headOf(who, []))
+  for (const who of SITTING) {
+    if (who === "isla" || headOf(who, s.seats) !== headOf(who, [])) {
       add(who, who, first(who), onFoot(headOf(who, s.seats)));
+    }
+  }
   if (s.farms) add("skye", "skye", first("skye"), onFoot(headOf("skye", s.seats)));
   if (s.plant) add("mark", "mark", first("mark"), onFoot(headOf("mark", s.seats)));
   add("you", "you", "You", onFoot.at(YOURS.x, YOURS.y));
-  if (has(s, "desk"))
+  if (has(s, "desk")) {
     for (const [i, [x, y]] of [
       [10.05, 5.15],
       [11.8, 5.15],
       [8.4, 8.05],
       [11.9, 8.05],
-    ].entries())
+    ].entries()) {
       add(`trader${i}`, "trader", "A trader", onFoot.at(x, y));
+    }
+  }
   if (s.homes) add("home", "home", "Someone at home", [-212, 402]);
   add("cat", "cat", "Ron the cat", onFoot.at(11.75, 13.25));
-  for (const [i, { left, top, far }] of NEAR_SHEEP.entries())
+  for (const [i, { left, top, far }] of NEAR_SHEEP.entries()) {
     add(`sheep${i}`, "sheep", "A sheep", [left, top - 6], far);
+  }
   return out;
 }
 

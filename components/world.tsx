@@ -393,20 +393,21 @@ function floor(seats: readonly Seat[]): { key: number; id: string; art: ReactNod
       <Ron x={11.65} y={13.15} z={0.5} />
     </g>,
   );
-  return out.sort((a, b) => a.key - b.key);
+  return out.toSorted((a, b) => a.key - b.key);
 }
 
 type Put = (id: string, key: number, art: ReactNode) => void;
 
 function trading(put: Put) {
   // Two rows, facing each other
-  for (const [i, who] of (["kris", "t1", "t2"] as const).entries())
+  for (const [i, who] of (["kris", "t1", "t2"] as const).entries()) {
     put(
       `tr-b${i}`,
       12.2 + i * 1.7,
       <Person x={8.3 + i * 1.75} y={5.15} look={L[who]} delay={-i * 0.4} />,
     );
-  for (let i = 0; i < 3; i++)
+  }
+  for (let i = 0; i < 3; i++) {
     put(
       `tr-d${i}`,
       13.4 + i * 1.75,
@@ -418,12 +419,14 @@ function trading(put: Put) {
         <Screen x={8.4 + i * 1.75} y={6.6} z={1.02} w={0.75} seen line={i + 1} />
       </g>,
     );
-  for (const [i, who] of (["t3", "m1"] as const).entries())
+  }
+  for (const [i, who] of (["t3", "m1"] as const).entries()) {
     put(
       `tr-f${i}`,
       17 + i * 3.5,
       <Person x={8.4 + i * 3.5} y={8.05} look={L[who]} back delay={-0.7 - i * 0.5} />,
     );
+  }
 }
 
 function office(put: Put) {
@@ -472,12 +475,13 @@ function risk(put: Put) {
 
 function boardroom(put: Put) {
   // Behind glass
-  for (const [i, who] of (["ruth", "euan", "catriona"] as const).entries())
+  for (const [i, who] of (["ruth", "euan", "catriona"] as const).entries()) {
     put(
       `bd-p${i}`,
       10.5 + i / 3,
       <Person x={9.1 + i * 1.45} y={1.0} look={L[who]} delay={-i * 0.6} />,
     );
+  }
   put(
     "bd-t",
     11.7,
@@ -891,7 +895,7 @@ const scatter = random(11);
 const FAR = Array.from({ length: 52 }, (_, i) => ({
   ...onMap((i % 2 ? 1 : -1) * (350 + scatter() * 1150), -170 + scatter() * 830),
   s: 0.7 + (i % 4) * 0.12,
-})).sort((a, b) => a.x + a.y - b.x - b.y);
+})).toSorted((a, b) => a.x + a.y - b.x - b.y);
 const SHEEP = NEAR_SHEEP.map((n) => onMap(n.left, n.top));
 /** Forty of them, more or less, in the way */
 const FLOCK = [

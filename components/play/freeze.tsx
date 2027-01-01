@@ -92,7 +92,7 @@ const days = (n: number) => (n === 1 ? "1 day" : `${n} days`);
 /** At the foot of the screen: what a still day would do, and then what each one does. */
 export function FreezeCard({ s }: { s: Kingsley }) {
   const last = s.cold?.at(-1);
-  if (last && last.day === s.day - 1) {
+  if (last?.day === s.day - 1) {
     const { exchange, bought } = last;
     const said = [
       bought >= 0.05 && `Filling the gap cost **${inMillions(bought)}**.`,

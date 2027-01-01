@@ -123,7 +123,7 @@ export const CRISIS: Moment[] = [
     task: ([owed, made, at]) => {
       const short = owed - made;
       const base = { id: "z-cover", title: "The freeze", from: "kris" as const };
-      if (short <= 0)
+      if (short <= 0) {
         return {
           ...base,
           kind: "scene",
@@ -132,6 +132,7 @@ export const CRISIS: Moment[] = [
             `But we’ve promised **${num(owed)} MW** for tomorrow and we’ll make **${num(made)}**. We’ve got power to spare, on the day that everyone wants it. Whoever built all this, I’d like to shake their hand.`,
           ],
         };
+      }
       const mwh = short * 24;
       const worse = (mwh * (SYSTEM - at)) / 1e6;
       const dp = (n: number) => Math.round(n * 10) / 10;
@@ -211,8 +212,9 @@ export const CRISIS: Moment[] = [
     does: (s, picked) => {
       if (picked.flag === "drew") return draw(s);
       if (picked.flag === "closed") return deal(s, -s.sold);
-      if (picked.flag === "rang")
+      if (picked.flag === "rang") {
         return tell({ ...borrow(s, 20), loan: 20 }, "A bank has lent Kingsley £20m, at a price.");
+      }
       return { ...s, ideas: s.ideas.filter((i) => i !== "facility") };
     },
     task: ([cash, bank, sold, gain]) => ({

@@ -82,21 +82,24 @@ export function add(company: Company, effects: readonly Effect[]): Company {
 
 /** How the winter ends. Cash comes first, because it does. */
 export function ending({ cash, trust }: Company): { title: string; text: string } {
-  if (cash < 15)
+  if (cash < 15) {
     return {
       title: "Kingsley is sold",
       text: "The hedges would have come good by October. The wages were due on Friday. The bank’s advisers found a buyer over the weekend, and the new owners are keeping the name on the vans.",
     };
-  if (trust < 45)
+  }
+  if (trust < 45) {
     return {
       title: "The lights stayed on",
       text: "Kingsley got through the week with money in the bank and very few friends. The regulator’s first letter runs to nine pages. Ruth has asked you to draft the reply.",
     };
-  if (trust < 80)
+  }
+  if (trust < 80) {
     return {
       title: "Kingsley came through",
       text: "The wind picked up on Thursday and prices fell by a third. It wasn’t pretty, but everyone was paid, and the customers barely noticed. That’s what a power company is for.",
     };
+  }
   return {
     title: "Kingsley came through, and people noticed",
     text: "The wind picked up on Thursday and prices fell by a third. Two of the banks have rung to offer better terms, and Ofgem has asked if Kingsley would write up how it was done. Ruth said you would.",

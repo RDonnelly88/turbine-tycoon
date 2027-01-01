@@ -182,7 +182,8 @@ describe("how it ends", () => {
 describe("a saved game", () => {
   it("is taken only if it has the right shape", () => {
     expect(readGame(newGame("wind", 1))).toEqual(newGame("wind", 1));
-    for (const bad of [null, {}, { scenario: "nope", step: 0, seed: 1, trades: [] }])
+    for (const bad of [null, {}, { scenario: "nope", step: 0, seed: 1, trades: [] }]) {
       expect(readGame(bad)).toBeNull();
+    }
   });
 });

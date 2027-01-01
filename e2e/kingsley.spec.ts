@@ -38,8 +38,9 @@ function grown(day: number, cash = 40): Kingsley {
     "plant",
     "homes",
     "homes",
-  ] as Buy[])
+  ] as Buy[]) {
     s = buy(s, what);
+  }
   s = deal(s, 50);
   while (s.day < day) s = { ...nextDay(s), live: [], trust: 80, cash, notices: [] };
   return s;
@@ -181,11 +182,11 @@ test("the freeze, played well, all the way to the end", async ({ page }) => {
         .getByRole("button", { name: task.kind === "scene" ? "Right" : "Back to work" })
         .click();
       answered++;
-    } else if (["cash", "cover", "var", "warned", "thawed", "low", "rescued"].includes(kind))
+    } else if (["cash", "cover", "var", "warned", "thawed", "low", "rescued"].includes(kind)) {
       await page.getByRole("button", { name: "Back to work" }).click();
-    else if (kind === "month")
+    } else if (kind === "month") {
       await page.getByRole("button", { name: /^On to|^See how it ended/ }).click();
-    else await page.clock.runFor(400);
+    } else await page.clock.runFor(400);
     await expect(async () =>
       expect(
         (await saved(page)).notices.length === 0 || (await page.getByRole("dialog").count()) > 0,
@@ -538,8 +539,9 @@ test("the rules are explained when they start to matter, and are always in the m
     "Cover enough of the winter, but not too much",
     "Don’t bet too much on the price",
     "Get to the end of February",
-  ])
+  ]) {
     await expect(rules.getByRole("heading", { name: rule })).toBeVisible();
+  }
   await rules.getByRole("button", { name: "Back to work" }).click();
   await page.getByRole("button", { name: "Accounts", exact: true }).click();
   await expect(page.getByText(/You’re inside the limit\. Morag next checks/)).toBeVisible();

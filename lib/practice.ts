@@ -28,8 +28,9 @@ function flagsOf(run: Run): string[] {
   for (const t of ALL) {
     const a = run.answers[t.id];
     if (!a) continue;
-    if (t.kind === "game" && t.scenario === "desk" && a.game)
+    if (t.kind === "game" && t.scenario === "desk" && a.game) {
       flags.push(breaches(a.game, path(a.game)) ? "desk-over" : "desk-clean");
+    }
     const sets =
       t.kind === "choice" ? [t.options] : t.kind === "note" ? t.slots.map((s) => s.options) : [];
     sets.forEach((options, i) => {

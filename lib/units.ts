@@ -40,8 +40,9 @@ export const price = (n: number) => `${signOf(n, false)}£${grouped(Math.abs(n),
 export function money(n: number, plus = false) {
   const a = Math.abs(n);
   const s = signOf(n, plus);
-  if (a >= 999_500)
+  if (a >= 999_500) {
     return `${s}£${grouped(a / 1e6, a >= 99.95e6 ? 0 : a >= 9.995e6 ? 1 : 2).replace(/(\.\d)0$/, "$1")}m`;
+  }
   if (a >= 1000) return `${s}£${grouped(a / 1000, 0)}k`;
   return `${s}£${grouped(a, 0)}`;
 }

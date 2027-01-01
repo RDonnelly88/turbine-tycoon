@@ -88,13 +88,8 @@ export function DispatchTask({
               <>
                 {" "}
                 The best plan made <strong>{money(most, true)}</strong>:{" "}
-                {BLOCKS.filter((_, i) => top[i])[0].split("–")[0]} to{" "}
-                {
-                  BLOCKS.filter((_, i) => top[i])
-                    .at(-1)
-                    ?.split("–")[1]
-                }
-                .
+                {BLOCKS.find((_, i) => top[i])?.split("–")[0]} to{" "}
+                {BLOCKS.findLast((_, i) => top[i])?.split("–")[1]}.
               </>
             )}
           </p>

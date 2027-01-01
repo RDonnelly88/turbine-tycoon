@@ -6,7 +6,7 @@ const GAMES = [
   { title: "The trading desk", steps: 20, buttons: ["Buy", "Sell"], end: "Twenty days done" },
 ];
 
-for (const g of GAMES)
+for (const g of GAMES) {
   test(`${g.title} plays through to the end`, async ({ page }) => {
     await page.goto("/floor");
     await page
@@ -14,16 +14,19 @@ for (const g of GAMES)
       .getByRole("button", { name: "Start" })
       .click();
     // Bought and sold straight back, the desk can't reach its stop-loss
-    for (const b of g.buttons)
+    for (const b of g.buttons) {
       await page.getByRole("button", { name: new RegExp(`^${b} at`) }).click();
-    for (let i = 0; i < g.steps; i++)
+    }
+    for (let i = 0; i < g.steps; i++) {
       await page
         .getByRole("button", { name: /^(Next month|Next day|Deliver|Last close)$/ })
         .click();
+    }
     await expect(page.getByRole("heading", { name: g.end })).toBeVisible();
     await page.getByRole("button", { name: "Again, in a new market" }).click();
     await expect(page.getByText("You hold: nothing")).toBeVisible();
   });
+}
 
 test("a deal shows up in the book, and can be undone", async ({ page }) => {
   await page.goto("/floor");

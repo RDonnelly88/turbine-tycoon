@@ -334,7 +334,7 @@ export function round(mode: Mode, known: Known, next: Next): Question[] {
   const mix = MIX[mode];
   const sums = shuffle(SUM_KEYS, next).slice(0, mix.sums);
   const terms = shuffle(TERMS, next)
-    .sort((a, b) => (known[a.id] ?? 0) - (known[b.id] ?? 0))
+    .toSorted((a, b) => (known[a.id] ?? 0) - (known[b.id] ?? 0))
     .slice(0, mix.terms);
   const sides = shuffle(CASE_KEYS, next).slice(0, mix.sides);
   return shuffle<Question>(

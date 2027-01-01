@@ -20,7 +20,7 @@ test("a round of words is ten questions, and remembers what’s known", async ({
   const known = await page.evaluate(() =>
     JSON.parse(localStorage.getItem("spark-spread.known") ?? "{}"),
   );
-  expect(Object.values(known)).toEqual(Array(10).fill(1));
+  expect(Object.values(known)).toEqual(new Array(10).fill(1));
 });
 
 test("a round of sums can be got through by being shown", async ({ page }) => {
@@ -107,11 +107,12 @@ test("About says why it was made, and has the other apps", async ({ page }) => {
     ["Golf Weather Watcher", "golf-weather-watcher"],
     ["The Dugout", "the-dugout-fives"],
     ["Enigma", "enigma-cyan-omega"],
-  ])
+  ]) {
     await expect(page.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute(
       "href",
       `https://${host}.vercel.app`,
     );
+  }
 });
 
 for (const path of [
@@ -125,7 +126,7 @@ for (const path of [
   "/terms",
   "/about",
   "/nowhere",
-])
+]) {
   test(`${path} never scrolls sideways`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto(path);
@@ -134,6 +135,7 @@ for (const path of [
       360,
     );
   });
+}
 
 test("long and short are explained, with something to try", async ({ page }) => {
   await page.goto("/terms");
@@ -161,8 +163,9 @@ test("every page can be found, and has a picture for when it’s shared", async 
     const html = await answer.text();
     expect(html, path).not.toContain("noindex");
     expect(map).toContain(`<loc>${SITE}${path === "/" ? "" : path}</loc>`);
-    for (const tag of ["og:title", "og:description"])
+    for (const tag of ["og:title", "og:description"]) {
       expect(html, `${path} ${tag}`).toContain(`property="${tag}"`);
+    }
     const picture = /property="og:image" content="([^"]+)"/.exec(html)?.[1] ?? "";
     expect(picture, path).toContain(SITE);
     const got = await request.get(picture.replace(SITE, ""));
@@ -212,13 +215,14 @@ test("the old address sends people on, with their game, and only once", async ({
 }) => {
   const old = "https://playsparkspread.vercel.app";
   // Both addresses are really the build that's being tested
-  for (const site of [old, SITE])
+  for (const site of [old, SITE]) {
     await page.route(`${site}/**`, async (route) => {
       const { pathname, search } = new URL(route.request().url());
       await route.fulfill({
         response: await route.fetch({ url: `${baseURL}${pathname}${search}` }),
       });
     });
+  }
   const keep = (to: string, day: number) =>
     page.evaluate(
       ([k, d]) => localStorage.setItem(k, JSON.stringify({ day: Number(d) })),

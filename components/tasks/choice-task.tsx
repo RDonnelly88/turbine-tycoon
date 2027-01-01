@@ -56,13 +56,14 @@ export function ChoiceTask({
   onAnswer: (a: Answer) => void;
 }) {
   const picked = answer?.picks?.[0];
-  if (picked !== undefined && task.options[picked])
+  if (picked !== undefined && task.options[picked]) {
     return (
       <div className="flex flex-col gap-3">
         <p className={`${OPTION} border-chart bg-soft`}>{task.options[picked].text}</p>
         <Reply options={task.options} picked={task.options[picked]} />
       </div>
     );
+  }
   return (
     <div className="flex flex-col gap-2.5">
       {order(task.id, task.options).map((i) => (
@@ -90,7 +91,7 @@ export function NoteTask({
   onAnswer: (a: Answer) => void;
 }) {
   const [picks, setPicks] = useState<(number | null)[]>(() => task.slots.map(() => null));
-  if (answer?.picks)
+  if (answer?.picks) {
     return (
       <div className="flex flex-col gap-4">
         <div className="rounded-xl border-2 border-edge px-4 py-3">
@@ -109,6 +110,7 @@ export function NoteTask({
         ))}
       </div>
     );
+  }
   return (
     <div className="flex flex-col gap-5">
       {task.slots.map((s, i) => (

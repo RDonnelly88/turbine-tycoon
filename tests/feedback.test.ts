@@ -10,7 +10,10 @@ const send = async (body: unknown, origin: string | null = `https://${HOST}`) =>
   const { POST } = await import("@/app/api/feedback/route");
   const headers: Record<string, string> = { host: HOST, ...(origin && { origin }) };
   return (
-    await POST({ headers: new Headers(headers), json: async () => body } as unknown as Request)
+    await POST({
+      headers: new Headers(headers),
+      json: () => Promise.resolve(body),
+    } as unknown as Request)
   ).status;
 };
 

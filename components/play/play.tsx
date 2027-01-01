@@ -469,12 +469,13 @@ export function Play() {
   useEffect(() => {
     if (!ready) return;
     const linked = readChallenge(window.location.search);
-    if (linked)
+    if (linked) {
       window.history.replaceState(
         window.history.state,
         "",
         window.location.pathname + window.location.hash,
       );
+    }
     const wanted = linked ?? load(SENT);
     const mine = load(KINGSLEY);
     if (wanted && mine && !mine.over && mine.day > startOf(mine).day) save(SENT, wanted);

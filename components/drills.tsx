@@ -133,9 +133,8 @@ function WhichSide({
       ) : (
         <p className="mt-4 text-muted">
           <Rich>
-            {
-              "Stuck? The price has just gone up. Are they pleased, annoyed or not bothered? Or read [[long|how it works]]."
-            }
+            Stuck? The price has just gone up. Are they pleased, annoyed or not bothered? Or read
+            [[long|how it works]].
           </Rich>
         </p>
       )}
@@ -178,7 +177,7 @@ export function Drills() {
     </div>
   );
 
-  if (!q)
+  if (!q) {
     return (
       <main className={MAIN}>
         <PageHead
@@ -207,6 +206,7 @@ export function Drills() {
         </Card>
       </main>
     );
+  }
 
   const settle = (given: Answer | string) => {
     const right =

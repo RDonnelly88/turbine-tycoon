@@ -28,8 +28,9 @@ export function readChallenge(search: string): Challenge | null {
   const start = q.get("start") ?? "wind";
   const code = q.get("year") ?? "";
   const seed = /^[0-9a-z]{1,6}$/i.test(code) ? Number.parseInt(code, 36) : null;
-  if (!isStart(start) || (seed === null && !q.has("start")) || (seed !== null && seed >= SEEDS))
+  if (!isStart(start) || (seed === null && !q.has("start")) || (seed !== null && seed >= SEEDS)) {
     return null;
+  }
   const beat = /^\d{1,4}$/.test(q.get("beat") ?? "")
     ? Math.min(MOST, Number(q.get("beat")))
     : undefined;
