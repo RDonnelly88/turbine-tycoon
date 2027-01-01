@@ -12,7 +12,15 @@ import type { Answer } from "@/lib/marking";
 import type { Task } from "@/lib/tasks";
 
 /** Whatever a task asks for, and what came of it once it's answered. */
-export function TaskBody({ task, answer, onAnswer }: { task: Task; answer?: Answer; onAnswer: (a: Answer) => void }) {
+export function TaskBody({
+  task,
+  answer,
+  onAnswer,
+}: {
+  task: Task;
+  answer?: Answer;
+  onAnswer: (a: Answer) => void;
+}) {
   const props = { answer, onAnswer };
   switch (task.kind) {
     case "sum":

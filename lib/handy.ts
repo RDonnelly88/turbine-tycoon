@@ -27,7 +27,8 @@ type HandyKey = keyof typeof HANDY;
 /** One from the list, or a number of hours that's different every time. */
 export type Help = HandyKey | { hours: number };
 
-export const handy = (h: Help): Handy => (typeof h === "string" ? HANDY[h] : { tap: `× ${num(h.hours)}`, what: "hours left of winter" });
+export const handy = (h: Help): Handy =>
+  typeof h === "string" ? HANDY[h] : { tap: `× ${num(h.hours)}`, what: "hours left of winter" };
 
 /** What a tap adds to what's already there: the sign's left off when there's nothing for it to act on. */
 export function tapped(before: string, tap: string): string {
@@ -37,4 +38,5 @@ export function tapped(before: string, tap: string): string {
 }
 
 /** × and ÷ go before + and −, which catches people out when there aren't any brackets. */
-export const needsBrackets = (text: string) => !text.includes("(") && /[\d%]\s*[+\-−][^+\-−]*[×÷*/x]/.test(text);
+export const needsBrackets = (text: string) =>
+  !text.includes("(") && /[\d%]\s*[+\-−][^+\-−]*[×÷*/x]/.test(text);

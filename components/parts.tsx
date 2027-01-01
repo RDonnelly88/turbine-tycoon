@@ -35,10 +35,16 @@ export function Skills({ tally }: { tally: Tally }) {
           <div key={k}>
             <dt className="flex items-baseline justify-between gap-2">
               <span className="font-bold">{SKILLS[k].name}</span>
-              <span className="text-lg font-bold tabular-nums">{s === null ? "–" : percent(s)}</span>
+              <span className="text-lg font-bold tabular-nums">
+                {s === null ? "–" : percent(s)}
+              </span>
             </dt>
             <dd>
-              <Bar share={s ?? 0} tone={toneFor(s ?? 0)} label={s === null ? "Not tested yet" : `${SKILLS[k].name}: ${percent(s)}`} />
+              <Bar
+                share={s ?? 0}
+                tone={toneFor(s ?? 0)}
+                label={s === null ? "Not tested yet" : `${SKILLS[k].name}: ${percent(s)}`}
+              />
               <p className="mt-1 text-sm text-muted">{SKILLS[k].what}</p>
             </dd>
           </div>
@@ -75,21 +81,26 @@ export function PolicySheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-
 /** What something did to them. */
 export function Effects({ effects }: { effects: Effect[] }) {
-  const lines = effects.flatMap((e) => GAUGE_KEYS.filter((k) => e[k]).map((k) => ({ k, n: e[k] ?? 0 })));
+  const lines = effects.flatMap((e) =>
+    GAUGE_KEYS.filter((k) => e[k]).map((k) => ({ k, n: e[k] ?? 0 })),
+  );
   if (!lines.length) return null;
   return (
     <ul aria-label="What it did" className="flex flex-wrap gap-1.5">
       {lines.map(({ k, n }) => (
         <li key={k}>
           <Badge tone={n < 0 ? "bad" : "good"}>
-            {GAUGES[k].name} {k === "trust" ? `${n < 0 ? "−" : "+"}${Math.abs(n)}` : Math.abs(n) < 0.05 ? money(n * 1e6, true) : inMillions(n, true)}
+            {GAUGES[k].name}{" "}
+            {k === "trust"
+              ? `${n < 0 ? "−" : "+"}${Math.abs(n)}`
+              : Math.abs(n) < 0.05
+                ? money(n * 1e6, true)
+                : inMillions(n, true)}
           </Badge>
         </li>
       ))}
     </ul>
   );
 }
-

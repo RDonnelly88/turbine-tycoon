@@ -1,4 +1,5 @@
 import Link from "next/link";
+
 import { GO, MAIN, PageHead } from "@/components/ui";
 
 export default function NotFound() {

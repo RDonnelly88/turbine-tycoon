@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+
 import { cn } from "@/lib/cn";
 import { folk, thoughtOf, type Folk } from "@/lib/kingsley/chatter";
 import type { Kingsley } from "@/lib/kingsley/company";
@@ -49,20 +50,49 @@ export function Thoughts({ s, onPat }: { s: Kingsley; onPat: (which: "cat" | "sh
     <>
       <div ref={group} role="group" aria-label="What’s everyone thinking?">
         {all.map((f) => (
-          <button key={f.key} data-key={f.key} type="button" aria-label={f.name} onClick={(e) => ask(nearest(e, f))} style={pin(f.at)} className={cn("absolute size-11 -translate-1/2 rounded-full", f.far && "hidden [@container_(min-aspect-ratio:8/5)]:block")} />
+          <button
+            key={f.key}
+            data-key={f.key}
+            type="button"
+            aria-label={f.name}
+            onClick={(e) => ask(nearest(e, f))}
+            style={pin(f.at)}
+            className={cn(
+              "absolute size-11 -translate-1/2 rounded-full",
+              f.far && "hidden [@container_(min-aspect-ratio:8/5)]:block",
+            )}
+          />
         ))}
       </div>
       <div role="status" className="pointer-events-none">
         {now && at && (
           <>
-            <p key={`${now.f.key}${now.n}`} style={{ top: at.top, left: `clamp(${HALF} + 8px, ${at.left}, 100% - ${HALF} - 8px)`, width: `calc(2 * ${HALF})` }} className={cn("absolute z-2 -translate-x-1/2", below ? "pt-6" : "-translate-y-full pb-7")}>
+            <p
+              key={`${now.f.key}${now.n}`}
+              style={{
+                top: at.top,
+                left: `clamp(${HALF} + 8px, ${at.left}, 100% - ${HALF} - 8px)`,
+                width: `calc(2 * ${HALF})`,
+              }}
+              className={cn(
+                "absolute z-2 -translate-x-1/2",
+                below ? "pt-6" : "-translate-y-full pb-7",
+              )}
+            >
               <span className="block rounded-2xl border-2 border-ink bg-white px-3 py-2 text-[15px] leading-snug font-semibold text-ink">
                 <span className="block text-[13px] font-bold text-[#46636a]">{now.f.name}</span>
                 {now.text}
               </span>
             </p>
             {[14, 21].map((off, i) => (
-              <span key={off} style={{ left: at.left, top: `calc(${at.top} ${below ? "+" : "-"} ${off}px)` }} className={cn("absolute z-2 -translate-1/2 rounded-full border-2 border-ink bg-white", i ? "size-3" : "size-2")} />
+              <span
+                key={off}
+                style={{ left: at.left, top: `calc(${at.top} ${below ? "+" : "-"} ${off}px)` }}
+                className={cn(
+                  "absolute z-2 -translate-1/2 rounded-full border-2 border-ink bg-white",
+                  i ? "size-3" : "size-2",
+                )}
+              />
             ))}
           </>
         )}

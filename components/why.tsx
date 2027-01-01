@@ -1,14 +1,31 @@
 "use client";
 
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+
 import { Rich } from "@/components/rich";
 import { Sources } from "@/components/sources";
 import { Card, GO, MAIN, PageHead } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import { openAt } from "@/lib/place";
 import { WHY } from "@/lib/steps/why";
-import { AHEAD, CAP, ECIU, GAS, GRID, NESO, OFGEM, PLAN, REVIEW, SAVED, SPICE, UCL, WIND, WORTH, type Source } from "@/lib/today";
-import { cn } from "@/lib/cn";
+import {
+  AHEAD,
+  CAP,
+  ECIU,
+  GAS,
+  GRID,
+  NESO,
+  OFGEM,
+  PLAN,
+  REVIEW,
+  SAVED,
+  SPICE,
+  UCL,
+  WIND,
+  WORTH,
+  type Source,
+} from "@/lib/today";
 import { num } from "@/lib/units";
 
 /** The short answer to each question, for people who'd sooner read than play. */
@@ -46,7 +63,9 @@ const SHORT: { figure: string; of: string; answer: string[]; sources: Source[]; 
   {
     figure: `£${GRID.all} billion`,
     of: "kept supply and demand matched that year, full wires and all",
-    answer: ["Power has to be used the moment it’s made. When the wind drops early or a plant trips, the grid buys more, or less, at a few minutes’ notice in the [[balancingmechanism|Balancing Mechanism]]. Gas plants, batteries, hydro and big factories all name their price. Everyone who uses power pays for it, on their bill."],
+    answer: [
+      "Power has to be used the moment it’s made. When the wind drops early or a plant trips, the grid buys more, or less, at a few minutes’ notice in the [[balancingmechanism|Balancing Mechanism]]. Gas plants, batteries, hydro and big factories all name their price. Everyone who uses power pays for it, on their bill.",
+    ],
     sources: [NESO],
     go: "Run the grid for an evening",
   },
@@ -65,7 +84,11 @@ const SHORT: { figure: string; of: string; answer: string[]; sources: Source[]; 
 export function Why() {
   return (
     <main className={MAIN}>
-      <PageHead inLearn title={WHY.title} help="Five short answers, and where the figures come from. Or work them out for yourself: there’s a puzzle behind each one." />
+      <PageHead
+        inLearn
+        title={WHY.title}
+        help="Five short answers, and where the figures come from. Or work them out for yourself: there’s a puzzle behind each one."
+      />
       <div className="flex flex-col gap-4">
         {SHORT.map((s, i) => (
           <Card key={s.figure}>
@@ -81,13 +104,20 @@ export function Why() {
                 </p>
               ))}
             </div>
-            <Link href="/practice" onClick={() => openAt(`${WHY.key}/${i + 1}`)} className={cn(GO, "mt-4")}>
+            <Link
+              href="/practice"
+              onClick={() => openAt(`${WHY.key}/${i + 1}`)}
+              className={cn(GO, "mt-4")}
+            >
               {s.go} <ArrowRight className="size-5" aria-hidden />
             </Link>
             <Sources list={s.sources} />
           </Card>
         ))}
-        <p className="text-[15px]">The bill is for a typical home with gas and electricity, paying by Direct Debit, on the price cap for January to March 2027: £{num(CAP.now)} a year.</p>
+        <p className="text-[15px]">
+          The bill is for a typical home with gas and electricity, paying by Direct Debit, on the
+          price cap for January to March 2027: £{num(CAP.now)} a year.
+        </p>
       </div>
     </main>
   );

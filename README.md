@@ -65,25 +65,25 @@ npm run pictures    # the link preview and the phone icons, from a running build
 
 ## Layout
 
-| | |
-|---|---|
-| `lib/kingsley/` | The company: the year's prices and weather, money, jobs, goals and the freeze |
-| `lib/kingsley/starts.ts`, `rival.ts`, `challenge.ts` | The five starts, the other company, and links to a year |
-| `lib/sound.ts`, `hooks/use-noises.ts` | The noises, made in the browser. Off until they're turned on |
-| `components/play/` | The play screen and its sheets |
-| `components/world.tsx`, `lib/kingsley/map.ts` | The company seen from above, and where things are in it |
-| `lib/steps/` | The practice steps: every task, answer and reply |
-| `lib/today.ts` | The real figures and their sources. **The price cap changes every three months**, so this needs a look each quarter |
-| `lib/balance.ts` | Balancing the grid: offers, what they cost, and the cheapest way through |
-| `lib/site.ts` | The address, and what each page says about itself when it's shared or searched for |
-| `lib/moved.ts` | The handover from the old address, for when it was called Spark Spread. What's saved still goes by the old name, so nobody loses a game |
-| `lib/company.ts` | The practice steps' cash, profit and trust, and what follows the player to the boardroom |
-| `lib/market.ts`, `lib/book.ts` | The two weeks of prices, and what Kingsley owns and has sold |
-| `lib/units.ts`, `lib/risk.ts` | Conversions, spark spreads, VaR |
-| `lib/marking.ts`, `lib/practice.ts` | Marks, worked out from the answers each time |
-| `lib/floor.ts` | The trading floor: prices, dealing, Profit at Risk, how it ends |
-| `lib/drills.ts`, `lib/terms.ts` | The drills and the glossary |
-| `artifact/` | What stands in for Next.js in the one-file build |
+|                                                      |                                                                                                                                         |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/kingsley/`                                      | The company: the year's prices and weather, money, jobs, goals and the freeze                                                           |
+| `lib/kingsley/starts.ts`, `rival.ts`, `challenge.ts` | The five starts, the other company, and links to a year                                                                                 |
+| `lib/sound.ts`, `hooks/use-noises.ts`                | The noises, made in the browser. Off until they're turned on                                                                            |
+| `components/play/`                                   | The play screen and its sheets                                                                                                          |
+| `components/world.tsx`, `lib/kingsley/map.ts`        | The company seen from above, and where things are in it                                                                                 |
+| `lib/steps/`                                         | The practice steps: every task, answer and reply                                                                                        |
+| `lib/today.ts`                                       | The real figures and their sources. **The price cap changes every three months**, so this needs a look each quarter                     |
+| `lib/balance.ts`                                     | Balancing the grid: offers, what they cost, and the cheapest way through                                                                |
+| `lib/site.ts`                                        | The address, and what each page says about itself when it's shared or searched for                                                      |
+| `lib/moved.ts`                                       | The handover from the old address, for when it was called Spark Spread. What's saved still goes by the old name, so nobody loses a game |
+| `lib/company.ts`                                     | The practice steps' cash, profit and trust, and what follows the player to the boardroom                                                |
+| `lib/market.ts`, `lib/book.ts`                       | The two weeks of prices, and what Kingsley owns and has sold                                                                            |
+| `lib/units.ts`, `lib/risk.ts`                        | Conversions, spark spreads, VaR                                                                                                         |
+| `lib/marking.ts`, `lib/practice.ts`                  | Marks, worked out from the answers each time                                                                                            |
+| `lib/floor.ts`                                       | The trading floor: prices, dealing, Profit at Risk, how it ends                                                                         |
+| `lib/drills.ts`, `lib/terms.ts`                      | The drills and the glossary                                                                                                             |
+| `artifact/`                                          | What stands in for Next.js in the one-file build                                                                                        |
 
 The tutorial (`lib/kingsley/lesson.ts`) runs on the real game with its clock stopped. Sums come with the constants and
 conversions they need, ready to tap in (`lib/handy.ts`).

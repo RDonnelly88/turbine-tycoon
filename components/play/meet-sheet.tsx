@@ -8,7 +8,17 @@ type Where = "trade" | "build" | "ideas";
 const NAMES: Record<Where, string> = { trade: "Trade", build: "Build", ideas: "Ideas" };
 
 /** Whoever looks after something says hello, the first time it's bought. */
-export function MeetSheet({ s, what, onClose, onOpen }: { s: Kingsley; what: Met; onClose: () => void; onOpen: (where: Where) => void }) {
+export function MeetSheet({
+  s,
+  what,
+  onClose,
+  onOpen,
+}: {
+  s: Kingsley;
+  what: Met;
+  onClose: () => void;
+  onOpen: (where: Where) => void;
+}) {
   const { who, title, says, next } = INTROS[what];
   const { text, open } = next(s);
   return (
@@ -27,7 +37,11 @@ export function MeetSheet({ s, what, onClose, onOpen }: { s: Kingsley; what: Met
       </p>
       <div className="mt-5 flex flex-col gap-2">
         {open && <Go onClick={() => onOpen(open)}>Open {NAMES[open]}</Go>}
-        {open ? <Quiet onClick={onClose}>Back to work</Quiet> : <Go onClick={onClose}>Back to work</Go>}
+        {open ? (
+          <Quiet onClick={onClose}>Back to work</Quiet>
+        ) : (
+          <Go onClick={onClose}>Back to work</Go>
+        )}
       </div>
     </Sheet>
   );

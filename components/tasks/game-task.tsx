@@ -9,7 +9,15 @@ import { LIVE } from "@/lib/stores";
 import type { TaskOf } from "@/lib/tasks";
 
 /** A trading game as part of a day. It counts once it's been played to the end. */
-export function GameTask({ task, answer, onAnswer }: { task: TaskOf<"game">; answer?: Answer; onAnswer: (a: Answer) => void }) {
+export function GameTask({
+  task,
+  answer,
+  onAnswer,
+}: {
+  task: TaskOf<"game">;
+  answer?: Answer;
+  onAnswer: (a: Answer) => void;
+}) {
   const { value: live, set } = useStored(LIVE);
   const game = answer?.game ?? (live?.scenario === task.scenario ? live : null);
   if (!game)

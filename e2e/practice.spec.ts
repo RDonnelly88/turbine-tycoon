@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import { STEPS } from "../lib/steps";
 import { next, openDay, openStep, playStep, step } from "./play";
 
@@ -22,11 +23,15 @@ test("what happens in one seat turns up in the boardroom", async ({ page }) => {
   await playStep(page, "plant");
   await openStep(page, "board");
   await openDay(page, step("board").days[0]);
-  await expect(page.getByLabel("What you bring with you").getByRole("listitem").first()).toBeVisible();
+  await expect(
+    page.getByLabel("What you bring with you").getByRole("listitem").first(),
+  ).toBeVisible();
   await expect(page.getByLabel("How Kingsley stands")).toContainText("Trust66");
 });
 
-test("picks up where it was left, and only opens the next day once this one’s done", async ({ page }) => {
+test("picks up where it was left, and only opens the next day once this one’s done", async ({
+  page,
+}) => {
   await openStep(page, "risk");
   await expect(page.getByRole("button", { name: /Where did the money go/ })).toBeDisabled();
   await openDay(page, step("risk").days[0]);
@@ -39,7 +44,9 @@ test("picks up where it was left, and only opens the next day once this one’s 
 test("the back button goes up a level at a time", async ({ page }) => {
   await openStep(page, "market");
   await openDay(page, step("market").days[0]);
-  await expect(page.getByRole("heading", { name: step("market").days[0].title, level: 1 })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: step("market").days[0].title, level: 1 }),
+  ).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("heading", { name: "The market", level: 1 })).toBeVisible();
   await page.goBack();
@@ -79,7 +86,10 @@ test("gives a sum a second go, takes a whole sum, and explains words", async ({ 
   await expect(page.getByRole("dialog", { name: "Crib sheet and policy" })).toBeVisible();
 });
 
-test("a sum can be tapped together, and the wrong size doesn’t cost a go", async ({ page, isMobile }) => {
+test("a sum can be tapped together, and the wrong size doesn’t cost a go", async ({
+  page,
+  isMobile,
+}) => {
   await openStep(page, "risk");
   await openDay(page, step("risk").days[0]);
   await next(page);

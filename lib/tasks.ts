@@ -35,8 +35,22 @@ export type Option = {
   flag?: string;
 };
 
-export type DealRow = { side: "Buy" | "Sell"; size: string; what: string; price: string; party: string };
-export const CAUSES = ["Wrong volume", "Wrong direction", "Wrong units", "Wrong price", "Wrong period", "Missing deal", "Booked twice"] as const;
+export type DealRow = {
+  side: "Buy" | "Sell";
+  size: string;
+  what: string;
+  price: string;
+  party: string;
+};
+export const CAUSES = [
+  "Wrong volume",
+  "Wrong direction",
+  "Wrong units",
+  "Wrong price",
+  "Wrong period",
+  "Missing deal",
+  "Booked twice",
+] as const;
 export type Cause = (typeof CAUSES)[number];
 export type Deal = {
   id: string;
@@ -48,7 +62,15 @@ export type Deal = {
 
 export const STATUSES = ["Within", "Early warning", "Breach"] as const;
 export type Status = (typeof STATUSES)[number];
-export type LimitLine = { id: string; name: string; used: string; limit: string; share: number; status: Status; why: string };
+export type LimitLine = {
+  id: string;
+  name: string;
+  used: string;
+  limit: string;
+  share: number;
+  status: Status;
+  why: string;
+};
 
 /** Something that makes power: how much of it, in GW, and what it costs, in £/MWh */
 export type Plant = { name: string; gw: number; cost: number };
@@ -79,7 +101,16 @@ type Base = {
 export type Task = Base &
   (
     | { kind: "scene"; market?: boolean; people?: Person[]; carried?: boolean }
-    | { kind: "sum"; answer: number; unit: string; dp: number; help: Help[]; hint: string; steps: string[]; so: string }
+    | {
+        kind: "sum";
+        answer: number;
+        unit: string;
+        dp: number;
+        help: Help[];
+        hint: string;
+        steps: string[];
+        so: string;
+      }
     | { kind: "recon"; deals: Deal[]; so: string }
     | { kind: "limits"; lines: LimitLine[]; so: string }
     | { kind: "choice"; options: Option[] }

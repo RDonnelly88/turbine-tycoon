@@ -1,4 +1,5 @@
 import { expect } from "vitest";
+
 import { handy, type Help } from "@/lib/handy";
 
 const NEEDS: [RegExp, string][] = [
@@ -17,7 +18,11 @@ const NEEDS: [RegExp, string][] = [
 export function expectHelp(t: { unit: string; help: Help[]; steps: string[] }, name: string) {
   const taps = t.help.map((h) => handy(h).tap);
   const working = t.steps.join(" ");
-  for (const [used, tap] of NEEDS) if (used.test(working)) expect(taps, `${name} needs ${tap}`).toContain(tap);
+  for (const [used, tap] of NEEDS)
+    if (used.test(working)) expect(taps, `${name} needs ${tap}`).toContain(tap);
   // Working that goes through MWh, therms or whole pounds has to be brought down to thousands or millions
-  if (/\d,\d{3}/.test(working) && /^(£|)(k|m)\b/.test(t.unit)) expect(taps, `${name} is in ${t.unit}`).toContain(t.unit.replace("£", "").startsWith("k") ? "÷ 1,000" : "÷ 1,000,000");
+  if (/\d,\d{3}/.test(working) && /^(£|)(k|m)\b/.test(t.unit))
+    expect(taps, `${name} is in ${t.unit}`).toContain(
+      t.unit.replace("£", "").startsWith("k") ? "÷ 1,000" : "÷ 1,000,000",
+    );
 }

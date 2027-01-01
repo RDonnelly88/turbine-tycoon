@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+
 import { CAN_SEND, Feedback } from "@/components/feedback";
 import { useTheme } from "@/hooks/use-theme";
 import { chooseTheme } from "@/lib/preferences";

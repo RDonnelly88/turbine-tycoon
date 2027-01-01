@@ -7,7 +7,12 @@ export const Sources = ({ list }: { list: readonly Source[] }) => (
     {list.map((s, i) => (
       <span key={s.href}>
         {i > 0 && "; "}
-        <a href={s.href} target="_blank" rel="noopener" className="font-semibold underline underline-offset-2">
+        <a
+          href={s.href}
+          target="_blank"
+          rel="noopener"
+          className="font-semibold underline underline-offset-2"
+        >
           {s.name}
         </a>
       </span>

@@ -2,7 +2,15 @@ import { Speaker } from "@/components/parts";
 import { Rich, Sheet } from "@/components/rich";
 import { Go, Quiet } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { MEASURES, getReady, offered, priceOf, stillDay, type ColdDay, type Kingsley } from "@/lib/kingsley/company";
+import {
+  MEASURES,
+  getReady,
+  offered,
+  priceOf,
+  stillDay,
+  type ColdDay,
+  type Kingsley,
+} from "@/lib/kingsley/company";
 import { readiness, reckon, type Reckoning } from "@/lib/kingsley/freeze";
 import { FREEZE } from "@/lib/kingsley/year";
 import { PEOPLE } from "@/lib/people";
@@ -19,20 +27,42 @@ const FROM = [
 ] as const;
 
 /** What was promised for a day, and where it came from. */
-function Sources({ power, dark, gap }: { power: Power; /** It's on the ink, whatever the theme */ dark?: boolean; /** What to call whatever was missing */ gap: string }) {
+function Sources({
+  power,
+  dark,
+  gap,
+}: {
+  power: Power;
+  /** It's on the ink, whatever the theme */ dark?: boolean;
+  /** What to call whatever was missing */ gap: string;
+}) {
   const made = power.wind + power.gas + power.spare;
   const short = Math.max(0, power.short);
   const all = Math.max(power.owed, made + short, 1);
-  const parts = FROM.map((f) => ({ ...f, name: f.key === "short" ? gap : f.name, mw: f.key === "short" ? short : power[f.key] })).filter((p) => p.mw >= 0.5);
+  const parts = FROM.map((f) => ({
+    ...f,
+    name: f.key === "short" ? gap : f.name,
+    mw: f.key === "short" ? short : power[f.key],
+  })).filter((p) => p.mw >= 0.5);
   return (
     <div className={cn(dark && "on-ink")}>
       <div className="relative pt-1" aria-hidden>
         <div className="flex h-3.5 gap-0.5">
           {parts.map((p) => (
-            <div key={p.key} className={cn("first:rounded-l last:rounded-r", p.fill)} style={{ width: `${(p.mw / all) * 100}%` }} />
+            <div
+              key={p.key}
+              className={cn("first:rounded-l last:rounded-r", p.fill)}
+              style={{ width: `${(p.mw / all) * 100}%` }}
+            />
           ))}
         </div>
-        <div className={cn("absolute top-0 h-5.5 w-0.75 -translate-x-full", dark ? "bg-white" : "bg-text")} style={{ left: `${(power.owed / all) * 100}%` }} />
+        <div
+          className={cn(
+            "absolute top-0 h-5.5 w-0.75 -translate-x-full",
+            dark ? "bg-white" : "bg-text",
+          )}
+          style={{ left: `${(power.owed / all) * 100}%` }}
+        />
       </div>
       <dl className="mt-1 flex flex-wrap gap-x-3 text-[13px]">
         <div className="flex items-center gap-1">
@@ -64,7 +94,13 @@ export function FreezeCard({ s }: { s: Kingsley }) {
   const last = s.cold?.at(-1);
   if (last && last.day === s.day - 1) {
     const { exchange, bought } = last;
-    const said = [bought >= 0.05 && `Filling the gap cost **${inMillions(bought)}**.`, Math.abs(exchange) >= 0.05 && (exchange < 0 ? `The exchange took **${inMillions(-exchange)}**.` : `The exchange gave back **${inMillions(exchange)}**.`)].filter((x) => typeof x === "string");
+    const said = [
+      bought >= 0.05 && `Filling the gap cost **${inMillions(bought)}**.`,
+      Math.abs(exchange) >= 0.05 &&
+        (exchange < 0
+          ? `The exchange took **${inMillions(-exchange)}**.`
+          : `The exchange gave back **${inMillions(exchange)}**.`),
+    ].filter((x) => typeof x === "string");
     return (
       <div className="mt-1.5 border-t-2 border-white/25 px-1.5 pt-1.5">
         <h2 className="flex justify-between gap-2 font-bold">
@@ -73,7 +109,9 @@ export function FreezeCard({ s }: { s: Kingsley }) {
         </h2>
         <Sources power={last} dark gap="Had to buy" />
         <p>
-          <Rich>{said.join(" ") || "You’d enough of your own, and nobody asked you for money."}</Rich>
+          <Rich>
+            {said.join(" ") || "You’d enough of your own, and nobody asked you for money."}
+          </Rich>
         </p>
       </div>
     );
@@ -81,7 +119,9 @@ export function FreezeCard({ s }: { s: Kingsley }) {
   if (s.day < COUNTS_FROM || s.day > FREEZE) return null;
   return (
     <div className="mt-1.5 border-t-2 border-white/25 px-1.5 pt-1.5">
-      <h2 className="font-bold">{s.day === FREEZE ? "It starts today" : `${days(FREEZE - s.day)} until the freeze`}</h2>
+      <h2 className="font-bold">
+        {s.day === FREEZE ? "It starts today" : `${days(FREEZE - s.day)} until the freeze`}
+      </h2>
       <Sources power={stillDay(s)} dark gap="Short" />
       <p>
         <Rich>{readiness(s)}</Rich>
@@ -91,14 +131,26 @@ export function FreezeCard({ s }: { s: Kingsley }) {
 }
 
 /** Once a month from October: one thing to do before the cold. */
-export function PlanSheet({ s, set, onClose }: { s: Kingsley; set: (next: Kingsley) => void; onClose: () => void }) {
+export function PlanSheet({
+  s,
+  set,
+  onClose,
+}: {
+  s: Kingsley;
+  set: (next: Kingsley) => void;
+  onClose: () => void;
+}) {
   const choices = offered(s);
   const done = s.ready ?? [];
   return (
     <Sheet title="What if it freezes?" onClose={onClose}>
       <Speaker who="isla" />
       <p className="mt-3 max-w-[66ch] text-[17px]">
-        <Rich>{done.length ? "“We’ve time to get **one more thing** ready this month. It’s dearer than it was, because everyone else has looked out of the window too.”" : "“It might not. But if it does, there’ll be no wind and everybody’ll want power at once. We’ve time to get **one thing** ready each month, and it only gets dearer.”"}</Rich>
+        <Rich>
+          {done.length
+            ? "“We’ve time to get **one more thing** ready this month. It’s dearer than it was, because everyone else has looked out of the window too.”"
+            : "“It might not. But if it does, there’ll be no wind and everybody’ll want power at once. We’ve time to get **one thing** ready each month, and it only gets dearer.”"}
+        </Rich>
       </p>
       <div className="mt-4 rounded-xl bg-soft px-4 py-3">
         <h3 className="mb-1 font-bold">On a freezing, still day</h3>
@@ -115,7 +167,10 @@ export function PlanSheet({ s, set, onClose }: { s: Kingsley; set: (next: Kingsl
             <li key={m} className="border-t border-edge py-3 first:border-0">
               <div className="flex items-center gap-3">
                 <h3 className="mr-auto text-lg leading-tight font-bold">
-                  {name} <span className="text-[15px] font-normal text-muted">{PEOPLE[who].name.split(" ")[0]}</span>
+                  {name}{" "}
+                  <span className="text-[15px] font-normal text-muted">
+                    {PEOPLE[who].name.split(" ")[0]}
+                  </span>
                 </h3>
                 <Go
                   disabled={s.cash < cost}
@@ -135,7 +190,15 @@ export function PlanSheet({ s, set, onClose }: { s: Kingsley; set: (next: Kingsl
           );
         })}
       </ul>
-      {done.length > 0 && <p className="mt-1 text-[15px] text-good">Done already: {done.map((m) => MEASURES[m].name.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())).join(", ")}.</p>}
+      {done.length > 0 && (
+        <p className="mt-1 text-[15px] text-good">
+          Done already:{" "}
+          {done
+            .map((m) => MEASURES[m].name.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()))
+            .join(", ")}
+          .
+        </p>
+      )}
       <Quiet className="mt-4 w-full" onClick={onClose}>
         Not this month
       </Quiet>
@@ -175,7 +238,9 @@ function Story({ r, over }: { r: Reckoning; /** It finished them off */ over?: b
       <List title={over ? "What helped" : "What saved you"} lines={r.helped} />
       <List title={over ? "What sank you" : "What would have sunk you"} lines={r.hurt} />
       <details className="mt-4">
-        <summary className="flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-3">Where the {inMillions(r.total, true)} came from</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center font-semibold underline underline-offset-3">
+          Where the {inMillions(r.total, true)} came from
+        </summary>
         <dl>
           {r.parts.map((p) => (
             <div key={p.name} className="flex justify-between gap-4 py-1">
@@ -215,7 +280,9 @@ export function FreezeStory({ s }: { s: Kingsley }) {
   const over = s.over !== "done";
   return (
     <section className="mt-6">
-      <h3 className="display text-xl">{over ? "What the freeze did" : "How you got through the freeze"}</h3>
+      <h3 className="display text-xl">
+        {over ? "What the freeze did" : "How you got through the freeze"}
+      </h3>
       <p className="mt-1">
         {!over && <strong>{r.verdict.title}. </strong>}
         {r.kind}

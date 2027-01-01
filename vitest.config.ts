@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+
 import { defineConfig } from "vitest/config";
 
 // Unit tests are of the rules and the marking in lib/, and of the year of puzzles.

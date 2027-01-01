@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Check, ChevronLeft, Lock, RotateCcw, ScrollText } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
 import { Landscape } from "@/components/landscape";
 import { MarketScreen } from "@/components/market-screen";
 import { Effects, PolicySheet, Skills, Speaker, percent } from "@/components/parts";
@@ -13,16 +14,38 @@ import { Card, Go, MAIN, PageHead, UP, Quiet } from "@/components/ui";
 import { Portrait } from "@/components/world";
 import { useStored } from "@/hooks/use-stored";
 import { cn } from "@/lib/cn";
-import { NEW_RUN, baggage, company, dayTally, daysDone, isDone, isOpen, isStarted, runTally, stepTally, tasksOn, type Run } from "@/lib/practice";
 import { effectsOf, ending, type Company } from "@/lib/company";
 import { mark, overall, share, type Answer, type Tally } from "@/lib/marking";
 import { goTo, place, watchPlace } from "@/lib/place";
-import { RUN } from "@/lib/stores";
+import {
+  NEW_RUN,
+  baggage,
+  company,
+  dayTally,
+  daysDone,
+  isDone,
+  isOpen,
+  isStarted,
+  runTally,
+  stepTally,
+  tasksOn,
+  type Run,
+} from "@/lib/practice";
 import { STEPS } from "@/lib/steps";
-import { GAUGES, GAUGE_KEYS, SKILL_KEYS, type Gauge, type Skill, type Step, type Task } from "@/lib/tasks";
+import { RUN } from "@/lib/stores";
+import {
+  GAUGES,
+  GAUGE_KEYS,
+  SKILL_KEYS,
+  type Gauge,
+  type Skill,
+  type Step,
+  type Task,
+} from "@/lib/tasks";
 import { inMillions } from "@/lib/units";
 
-const reading = (k: Gauge, n: number) => (k === "trust" ? String(Math.round(n)) : inMillions(Math.round(n)));
+const reading = (k: Gauge, n: number) =>
+  k === "trust" ? String(Math.round(n)) : inMillions(Math.round(n));
 
 /** Cash, profit and trust, on show for the whole of the crisis. */
 function Gauges({ now }: { now: Company }) {
@@ -32,7 +55,14 @@ function Gauges({ now }: { now: Company }) {
         <div key={k} className="rounded-xl bg-white/12 px-3 py-2">
           <dt className="font-semibold">{GAUGES[k].name}</dt>
           <dd>
-            <span className={cn("display block text-2xl tabular-nums", k === "cash" && now.cash < 40 && "text-sun")}>{reading(k, now[k])}</span>
+            <span
+              className={cn(
+                "display block text-2xl tabular-nums",
+                k === "cash" && now.cash < 40 && "text-sun",
+              )}
+            >
+              {reading(k, now[k])}
+            </span>
             <span className="text-[13px] opacity-80">{GAUGES[k].what}</span>
           </dd>
         </div>
@@ -57,13 +87,26 @@ function Carried({ run }: { run: Run }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-1">Nothing yet. You’ve come straight here, so you start with a clean sheet. Sit in the other seats first and it’ll be a different week.</p>
+        <p className="mt-1">
+          Nothing yet. You’ve come straight here, so you start with a clean sheet. Sit in the other
+          seats first and it’ll be a different week.
+        </p>
       )}
     </section>
   );
 }
 
-function TaskCard({ task, day, run, onAnswer }: { task: Task; day: number; run: Run; onAnswer: (a: Answer) => void }) {
+function TaskCard({
+  task,
+  day,
+  run,
+  onAnswer,
+}: {
+  task: Task;
+  day: number;
+  run: Run;
+  onAnswer: (a: Answer) => void;
+}) {
   const answer = run.answers[task.id];
   const props = { answer, onAnswer };
   const effects = effectsOf(task, answer);
@@ -71,7 +114,14 @@ function TaskCard({ task, day, run, onAnswer }: { task: Task; day: number; run: 
     <Card>
       {task.from && <Speaker who={task.from} className="mb-4" />}
       <h2 className="display text-2xl text-balance sm:text-3xl">{task.title}</h2>
-      <div className={cn("mt-3 flex flex-col gap-3 text-[17px]", (task.kind !== "scene" || task.market || task.people || task.carried) && task.kind !== "game" && "mb-5")}>
+      <div
+        className={cn(
+          "mt-3 flex flex-col gap-3 text-[17px]",
+          (task.kind !== "scene" || task.market || task.people || task.carried) &&
+            task.kind !== "game" &&
+            "mb-5",
+        )}
+      >
         <Text lines={task.body} />
       </div>
       {task.kind === "scene" && task.market && <MarketScreen day={day + 1} />}
@@ -105,13 +155,17 @@ function TaskCard({ task, day, run, onAnswer }: { task: Task; day: number; run: 
 
 const ADVICE: Record<Skill, string> = {
   numbers: "Your weakest was Numbers. Ten sums a day in the drills will shift it.",
-  judgement: "Your weakest was Judgement. When in doubt, ask who’s allowed to decide, and whether they know yet.",
-  people: "Your weakest was People. You can be immovable on the facts and still give the other side a fair hearing.",
+  judgement:
+    "Your weakest was Judgement. When in doubt, ask who’s allowed to decide, and whether they know yet.",
+  people:
+    "Your weakest was People. You can be immovable on the facts and still give the other side a fair hearing.",
 };
 
 function weakest(t: Tally): Skill | null {
   const tested = SKILL_KEYS.filter((k) => share(t[k]) !== null);
-  return overall(t) < 0.97 && tested.length ? tested.reduce((a, b) => ((share(t[b]) ?? 1) < (share(t[a]) ?? 1) ? b : a)) : null;
+  return overall(t) < 0.97 && tested.length
+    ? tested.reduce((a, b) => ((share(t[b]) ?? 1) < (share(t[a]) ?? 1) ? b : a))
+    : null;
 }
 
 const lower = (title: string) => title.charAt(0).toLowerCase() + title.slice(1);
@@ -126,7 +180,11 @@ function Reset({ onReset }: { onReset: () => void }) {
   const [sure, setSure] = useState(false);
   if (!sure)
     return (
-      <button type="button" onClick={() => setSure(true)} className="inline-flex min-h-11 items-center gap-2 self-start font-semibold underline underline-offset-3">
+      <button
+        type="button"
+        onClick={() => setSure(true)}
+        className="inline-flex min-h-11 items-center gap-2 self-start font-semibold underline underline-offset-3"
+      >
         <RotateCcw className="size-4" aria-hidden /> Start practice again
       </button>
     );
@@ -147,12 +205,18 @@ function Steps({ run, onReset }: { run: Run; onReset: () => void }) {
   const begun = run.done.length > 0 || run.read.length > 0 || Object.keys(run.answers).length > 0;
   return (
     <main className={MAIN}>
-      <PageHead inLearn title="Practice" help="Start with the question everyone’s asking. Then sit in six seats at one company, from the market to the boardroom, in any order you like. What you decide in one has a way of turning up in another." />
+      <PageHead
+        inLearn
+        title="Practice"
+        help="Start with the question everyone’s asking. Then sit in six seats at one company, from the market to the boardroom, in any order you like. What you decide in one has a way of turning up in another."
+      />
       <div className="flex flex-col gap-4">
         {!next && (
           <Card>
             <h2 className="display text-3xl">You’ve sat in every chair</h2>
-            <p className="mt-2 mb-5 max-w-[62ch] text-[17px]">Few people in a real company ever do. {weak && ADVICE[weak]}</p>
+            <p className="mt-2 mb-5 max-w-[62ch] text-[17px]">
+              Few people in a real company ever do. {weak && ADVICE[weak]}
+            </p>
             <Skills tally={total} />
           </Card>
         )}
@@ -162,15 +226,31 @@ function Steps({ run, onReset }: { run: Run; onReset: () => void }) {
             const over = done === s.days.length;
             return (
               <li key={s.key}>
-                <button type="button" onClick={() => goTo(s.key)} className={cn(ROW, "bg-card text-text hover:brightness-95 dark:hover:brightness-110", s === next && "outline-3 outline-sun")}>
+                <button
+                  type="button"
+                  onClick={() => goTo(s.key)}
+                  className={cn(
+                    ROW,
+                    "bg-card text-text hover:brightness-95 dark:hover:brightness-110",
+                    s === next && "outline-3 outline-sun",
+                  )}
+                >
                   <span className="relative w-20 shrink-0 self-stretch overflow-hidden sm:w-40">
                     <Landscape weather={s.weather} className="absolute inset-0 h-full w-full" />
-                    <span className="display absolute top-2 left-2 grid size-8 place-items-center rounded-full bg-sun text-lg text-ink">{i + 1}</span>
+                    <span className="display absolute top-2 left-2 grid size-8 place-items-center rounded-full bg-sun text-lg text-ink">
+                      {i + 1}
+                    </span>
                   </span>
                   <span className="min-w-0 flex-1 py-3.5 pr-3">
                     <span className="display block text-2xl">{s.title}</span>
                     <span className="block text-[15px] text-muted">{s.tag}</span>
-                    <span className="mt-1.5 block font-semibold tabular-nums">{over ? `Done · ${percent(overall(stepTally(run, s)))}` : done || s.days.some((d) => isStarted(run, d)) ? `${done} of ${s.days.length} ${part(s, 2)} done` : `${s.days.length} ${part(s, 2)}`}</span>
+                    <span className="mt-1.5 block font-semibold tabular-nums">
+                      {over
+                        ? `Done · ${percent(overall(stepTally(run, s)))}`
+                        : done || s.days.some((d) => isStarted(run, d))
+                          ? `${done} of ${s.days.length} ${part(s, 2)} done`
+                          : `${s.days.length} ${part(s, 2)}`}
+                    </span>
                   </span>
                 </button>
               </li>
@@ -206,7 +286,9 @@ function StepView({ run, step }: { run: Run; step: Step }) {
           <Card>
             <div className="mb-4 flex items-center gap-3">
               <Portrait who={step.boss} className="size-14" />
-              <h2 className="display text-2xl text-balance">{step.verdicts[mean >= 0.8 ? 0 : mean >= 0.5 ? 1 : 2]}</h2>
+              <h2 className="display text-2xl text-balance">
+                {step.verdicts[mean >= 0.8 ? 0 : mean >= 0.5 ? 1 : 2]}
+              </h2>
             </div>
             {step.key === "board" && <Ending run={run} />}
             {weak && <p className="mb-4 max-w-[62ch] text-[17px]">{ADVICE[weak]}</p>}
@@ -225,8 +307,24 @@ function StepView({ run, step }: { run: Run; step: Step }) {
             const next = d.id === upNext;
             return (
               <li key={d.id}>
-                <button type="button" disabled={locked} onClick={() => goTo(`${step.key}/${i + 1}`)} className={cn(ROW, locked ? "bg-white/10" : "bg-card text-text hover:brightness-95 dark:hover:brightness-110", next && "outline-3 outline-sun")}>
-                  <span className={cn("relative h-20 w-20 shrink-0 overflow-hidden sm:w-36", locked && "opacity-40")}>
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => goTo(`${step.key}/${i + 1}`)}
+                  className={cn(
+                    ROW,
+                    locked
+                      ? "bg-white/10"
+                      : "bg-card text-text hover:brightness-95 dark:hover:brightness-110",
+                    next && "outline-3 outline-sun",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "relative h-20 w-20 shrink-0 overflow-hidden sm:w-36",
+                      locked && "opacity-40",
+                    )}
+                  >
                     <Landscape weather={d.weather} className="h-full w-full" />
                   </span>
                   <span className="min-w-0 flex-1 py-2.5">
@@ -266,7 +364,17 @@ function Ending({ run }: { run: Run }) {
   );
 }
 
-function DayOver({ run, step, at, onAgain }: { run: Run; step: Step; at: number; onAgain: () => void }) {
+function DayOver({
+  run,
+  step,
+  at,
+  onAgain,
+}: {
+  run: Run;
+  step: Step;
+  at: number;
+  onAgain: () => void;
+}) {
   const day = step.days[at];
   const next = step.days[at + 1];
   const marked = tasksOn(run, day).filter((t) => t.kind !== "scene");
@@ -288,7 +396,10 @@ function DayOver({ run, step, at, onAgain }: { run: Run; step: Step; at: number;
           const m = mark(t, run.answers[t.id] ?? {});
           const add = (x: typeof m.got) => Object.values(x).reduce((a, b) => a + b, 0);
           return (
-            <li key={t.id} className="flex justify-between gap-4 border-b border-edge py-2 last:border-0">
+            <li
+              key={t.id}
+              className="flex justify-between gap-4 border-b border-edge py-2 last:border-0"
+            >
               <span>{t.title}</span>
               <span className="font-semibold whitespace-nowrap tabular-nums">
                 {add(m.got)} of {add(m.of)}
@@ -299,7 +410,10 @@ function DayOver({ run, step, at, onAgain }: { run: Run; step: Step; at: number;
       </ul>
       <div className="mt-5 flex flex-wrap gap-2">
         <Go onClick={() => goTo(next ? `${step.key}/${at + 2}` : step.key)}>
-          {next ? `On to ${step.asks ? lower(next.date) : next.date.split(" ")[0]}` : "See how it went"} <ArrowRight className="size-5" aria-hidden />
+          {next
+            ? `On to ${step.asks ? lower(next.date) : next.date.split(" ")[0]}`
+            : "See how it went"}{" "}
+          <ArrowRight className="size-5" aria-hidden />
         </Go>
         <Quiet onClick={onAgain}>Do this {part(step, 1)} again</Quiet>
       </div>
@@ -307,7 +421,17 @@ function DayOver({ run, step, at, onAgain }: { run: Run; step: Step; at: number;
   );
 }
 
-function DayView({ run, step, index, set }: { run: Run; step: Step; index: number; set: (r: Run) => void }) {
+function DayView({
+  run,
+  step,
+  index,
+  set,
+}: {
+  run: Run;
+  step: Step;
+  index: number;
+  set: (r: Run) => void;
+}) {
   const d = step.days[index];
   const tasks = tasksOn(run, d);
   const [at, setAt] = useState(() => {
@@ -325,7 +449,8 @@ function DayView({ run, step, index, set }: { run: Run; step: Step; index: numbe
   const task = tasks[at];
   const forward = () => {
     const last = at + 1 >= tasks.length;
-    const read = task.kind === "scene" && !run.read.includes(task.id) ? [...run.read, task.id] : run.read;
+    const read =
+      task.kind === "scene" && !run.read.includes(task.id) ? [...run.read, task.id] : run.read;
     // Reaching the end is what finishes a day
     const done = last && !run.done.includes(d.id) ? [...run.done, d.id] : run.done;
     if (read !== run.read || done !== run.done) set({ ...run, read, done });
@@ -333,7 +458,11 @@ function DayView({ run, step, index, set }: { run: Run; step: Step; index: numbe
   };
   const again = () => {
     const ids = new Set(d.tasks.map((t) => t.id));
-    set({ ...run, answers: Object.fromEntries(Object.entries(run.answers).filter(([id]) => !ids.has(id))), read: run.read.filter((id) => !ids.has(id)) });
+    set({
+      ...run,
+      answers: Object.fromEntries(Object.entries(run.answers).filter(([id]) => !ids.has(id))),
+      read: run.read.filter((id) => !ids.has(id)),
+    });
     setAt(0);
   };
   return (
@@ -353,29 +482,62 @@ function DayView({ run, step, index, set }: { run: Run; step: Step; index: numbe
       <div ref={top} className="mx-auto w-full max-w-[760px] scroll-mt-28 px-4 pt-3 pb-14">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <Up to={step.key}>{step.title}</Up>
-          <ol aria-label="Today’s tasks" className="order-last flex w-full justify-center sm:order-none sm:w-auto">
+          <ol
+            aria-label="Today’s tasks"
+            className="order-last flex w-full justify-center sm:order-none sm:w-auto"
+          >
             {tasks.map((t, i) => {
               const done = isDone(run, t);
               return (
                 <li key={t.id}>
-                  <button type="button" disabled={!done && i !== at} aria-current={i === at ? "step" : undefined} aria-label={`${t.title}${done ? ", done" : ""}`} title={t.title} onClick={() => setAt(i)} className="grid h-11 w-7 place-items-center">
-                    <span className={cn("grid size-5 place-items-center rounded-full border-2", i === at ? "border-sun bg-sun text-ink" : done ? "border-white bg-white text-ink" : "border-white/50")}>{done && <Check className="size-3.5" strokeWidth={4} aria-hidden />}</span>
+                  <button
+                    type="button"
+                    disabled={!done && i !== at}
+                    aria-current={i === at ? "step" : undefined}
+                    aria-label={`${t.title}${done ? ", done" : ""}`}
+                    title={t.title}
+                    onClick={() => setAt(i)}
+                    className="grid h-11 w-7 place-items-center"
+                  >
+                    <span
+                      className={cn(
+                        "grid size-5 place-items-center rounded-full border-2",
+                        i === at
+                          ? "border-sun bg-sun text-ink"
+                          : done
+                            ? "border-white bg-white text-ink"
+                            : "border-white/50",
+                      )}
+                    >
+                      {done && <Check className="size-3.5" strokeWidth={4} aria-hidden />}
+                    </span>
                   </button>
                 </li>
               );
             })}
           </ol>
-          <button type="button" onClick={() => setPolicy(true)} className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-3">
+          <button
+            type="button"
+            onClick={() => setPolicy(true)}
+            className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-3"
+          >
             <ScrollText className="size-5" aria-hidden /> Crib sheet
           </button>
         </div>
         {step.key === "board" && <Gauges now={company(run)} />}
         {task ? (
           <>
-            <TaskCard key={task.id} task={task} day={index} run={run} onAnswer={(a) => set({ ...run, answers: { ...run.answers, [task.id]: a } })} />
+            <TaskCard
+              key={task.id}
+              task={task}
+              day={index}
+              run={run}
+              onAnswer={(a) => set({ ...run, answers: { ...run.answers, [task.id]: a } })}
+            />
             {(task.kind === "scene" || task.id in run.answers) && (
               <Go className="mt-4" onClick={forward}>
-                {at + 1 < tasks.length ? "Next" : `Finish the ${part(step, 1)}`} <ArrowRight className="size-5" aria-hidden />
+                {at + 1 < tasks.length ? "Next" : `Finish the ${part(step, 1)}`}{" "}
+                <ArrowRight className="size-5" aria-hidden />
               </Go>
             )}
           </>
@@ -396,6 +558,7 @@ export function Practice() {
   const step = STEPS.find((s) => s.key === key);
   if (!step) return <Steps run={run} onReset={() => set(NEW_RUN)} />;
   const index = Number(day) - 1;
-  if (step.days[index] && isOpen(run, step, index)) return <DayView key={at} run={run} step={step} index={index} set={set} />;
+  if (step.days[index] && isOpen(run, step, index))
+    return <DayView key={at} run={run} step={step} index={index} set={set} />;
   return <StepView run={run} step={step} />;
 }

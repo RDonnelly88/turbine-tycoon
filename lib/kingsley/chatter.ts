@@ -1,8 +1,18 @@
-import { VAR_LIMIT, covered, dealsCash, has, open, today, value, varNow, type Kingsley } from "@/lib/kingsley/company";
+import {
+  VAR_LIMIT,
+  covered,
+  dealsCash,
+  has,
+  open,
+  today,
+  value,
+  varNow,
+  type Kingsley,
+} from "@/lib/kingsley/company";
+import { NEAR_SHEEP, YOURS, headOf, onFoot, type Spot } from "@/lib/kingsley/map";
 import { RIVAL, RIVAL_IN_FULL, rivalWorth } from "@/lib/kingsley/rival";
 import { startOf } from "@/lib/kingsley/starts";
 import { FREEZE, THAW, WINTER } from "@/lib/kingsley/year";
-import { NEAR_SHEEP, YOURS, headOf, onFoot, type Spot } from "@/lib/kingsley/map";
 import { PEOPLE, type Person } from "@/lib/people";
 import { hash, random, shuffle } from "@/lib/random";
 
@@ -95,7 +105,10 @@ export const THOUGHTS: Record<Talker, Line[]> = {
     "I’ve never met a queue I couldn’t make shorter with a form.",
   ],
   catriona: [
-    [(s) => dealsCash(s.month) < -2, "We’ve made a profit and we’ve got less money. I love this job."],
+    [
+      (s) => dealsCash(s.month) < -2,
+      "We’ve made a profit and we’ve got less money. I love this job.",
+    ],
     [loathed, "The regulator’s letter has pictures. It’s never good when there are pictures."],
     [(s) => s.profit > 20, "That’s a good number. I’ve checked it twice, for the pleasure of it."],
     "Bad news early, good news never. That’s all I ask.",
@@ -183,23 +196,42 @@ export const THOUGHTS: Record<Talker, Line[]> = {
 };
 
 /** Someone or something on the map that can be tapped, and what to call it. */
-export type Folk = { key: string; who: Talker; name: string; at: Spot; /** Only in the drawing on a wide screen */ far?: boolean };
+export type Folk = {
+  key: string;
+  who: Talker;
+  name: string;
+  at: Spot;
+  /** Only in the drawing on a wide screen */ far?: boolean;
+};
 
-const SITTING = Object.keys(THOUGHTS).filter((k): k is Person & Talker => k in PEOPLE && k !== "mark" && k !== "skye");
+const SITTING = Object.keys(THOUGHTS).filter(
+  (k): k is Person & Talker => k in PEOPLE && k !== "mark" && k !== "skye",
+);
 const first = (who: Person) => PEOPLE[who].name.split(" ")[0];
 
 /** Everyone who's there today. */
 export function folk(s: Kingsley): Folk[] {
   const out: Folk[] = [];
-  const add = (key: string, who: Talker, name: string, at: Spot, far?: boolean) => out.push({ key, who, name, at, far });
-  for (const who of SITTING) if (who === "isla" || headOf(who, s.seats) !== headOf(who, [])) add(who, who, first(who), onFoot(headOf(who, s.seats)));
+  const add = (key: string, who: Talker, name: string, at: Spot, far?: boolean) =>
+    out.push({ key, who, name, at, far });
+  for (const who of SITTING)
+    if (who === "isla" || headOf(who, s.seats) !== headOf(who, []))
+      add(who, who, first(who), onFoot(headOf(who, s.seats)));
   if (s.farms) add("skye", "skye", first("skye"), onFoot(headOf("skye", s.seats)));
   if (s.plant) add("mark", "mark", first("mark"), onFoot(headOf("mark", s.seats)));
   add("you", "you", "You", onFoot.at(YOURS.x, YOURS.y));
-  if (has(s, "desk")) for (const [i, [x, y]] of [[10.05, 5.15], [11.8, 5.15], [8.4, 8.05], [11.9, 8.05]].entries()) add(`trader${i}`, "trader", "A trader", onFoot.at(x, y));
+  if (has(s, "desk"))
+    for (const [i, [x, y]] of [
+      [10.05, 5.15],
+      [11.8, 5.15],
+      [8.4, 8.05],
+      [11.9, 8.05],
+    ].entries())
+      add(`trader${i}`, "trader", "A trader", onFoot.at(x, y));
   if (s.homes) add("home", "home", "Someone at home", [-212, 402]);
   add("cat", "cat", "Ron the cat", onFoot.at(11.75, 13.25));
-  for (const [i, { left, top, far }] of NEAR_SHEEP.entries()) add(`sheep${i}`, "sheep", "A sheep", [left, top - 6], far);
+  for (const [i, { left, top, far }] of NEAR_SHEEP.entries())
+    add(`sheep${i}`, "sheep", "A sheep", [left, top - 6], far);
   return out;
 }
 
@@ -220,19 +252,40 @@ export const TANNOY: Line[] = [
   "Staff are reminded that “it was windy” isn’t a reason to be late. We of all people.",
   "There’s cake in the kitchen. There was cake in the kitchen.",
   "Would the owner of a small red tractor please move it. It’s in Ruth’s space.",
-  [(s) => has(s, "desk"), "Traders are reminded that the stationery cupboard isn’t for sale. Again."],
+  [
+    (s) => has(s, "desk"),
+    "Traders are reminded that the stationery cupboard isn’t for sale. Again.",
+  ],
   [(s) => has(s, "desk"), "A phone’s been found on the trading floor. It says it’s up 4%."],
-  [(s) => has(s, "office"), "Would whoever booked a deal for “a wheen of megawatts” please see Priya."],
+  [
+    (s) => has(s, "office"),
+    "Would whoever booked a deal for “a wheen of megawatts” please see Priya.",
+  ],
   [(s) => has(s, "risk"), "The risk team’s sweepstake has been cancelled, owing to the risk."],
-  [(s) => has(s, "board"), "The board would like it known that nobody was asleep. They were thinking."],
+  [
+    (s) => has(s, "board"),
+    "The board would like it known that nobody was asleep. They were thinking.",
+  ],
   "St Mirrenergy have challenged us to five-a-sides. Anyone who can run, or who’s seen it done, please tell Ruth.",
-  [(s) => s.plant, "Mark at Firehill says it isn’t a sauna, and would people please stop bringing towels."],
-  [(s) => s.homes > 0, "A customer’s rung to say thank you. We’ve asked them to put it in writing, as nobody believes us."],
-  [(s) => s.farms > 2, "Visitors are reminded that the turbines aren’t fans, and can’t be turned round."],
+  [
+    (s) => s.plant,
+    "Mark at Firehill says it isn’t a sauna, and would people please stop bringing towels.",
+  ],
+  [
+    (s) => s.homes > 0,
+    "A customer’s rung to say thank you. We’ve asked them to put it in writing, as nobody believes us.",
+  ],
+  [
+    (s) => s.farms > 2,
+    "Visitors are reminded that the turbines aren’t fans, and can’t be turned round.",
+  ],
   [skint, "Biscuits are now one each. We’ll get through this."],
   [rich, "The good biscuits are back. Please don’t all rush."],
   [loathed, "If anybody asks, you work next door."],
-  [loved, "A child’s sent us a drawing of a turbine with a smile on it. It’s going up in reception."],
+  [
+    loved,
+    "A child’s sent us a drawing of a turbine with a smile on it. It’s going up in reception.",
+  ],
   [windy, "It’s windy out. Hats at your own risk, and well done, everybody."],
   [still, "There’s no wind today. Would everyone please open a door and close it again."],
   [losing, `Whoever’s wearing the ${RIVAL_IN_FULL} lanyard, we can see you.`],
@@ -261,5 +314,8 @@ export function announce(s: Kingsley): Kingsley {
   });
   if (i === undefined) return s;
   const line = TANNOY[i];
-  return { ...s, said: { day: s.day, text: typeof line === "string" ? line : line[1], had: [...had, i] } };
+  return {
+    ...s,
+    said: { day: s.day, text: typeof line === "string" ? line : line[1], had: [...had, i] },
+  };
 }

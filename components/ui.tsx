@@ -1,28 +1,60 @@
-import type { ComponentProps, ReactNode } from "react";
-import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import Link from "next/link";
+import type { ComponentProps, ReactNode } from "react";
+
 import { cn } from "@/lib/cn";
 
 export const MAIN = "mx-auto w-full max-w-[760px] px-4 pt-6 pb-14";
-export const GO = "display inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sun px-5 text-lg text-ink shadow-[0_3px_0_#b98a00] transition hover:brightness-105 active:translate-y-[2px] active:shadow-[0_1px_0_#b98a00]";
+export const GO =
+  "display inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sun px-5 text-lg text-ink shadow-[0_3px_0_#b98a00] transition hover:brightness-105 active:translate-y-[2px] active:shadow-[0_1px_0_#b98a00]";
 
 /** The thing to press. */
 export function Go({ className, ...props }: ComponentProps<"button">) {
-  return <button type="button" {...props} className={cn(GO, "disabled:translate-y-0 disabled:bg-soft disabled:text-muted disabled:shadow-none disabled:brightness-100", className)} />;
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cn(
+        GO,
+        "disabled:translate-y-0 disabled:bg-soft disabled:text-muted disabled:shadow-none disabled:brightness-100",
+        className,
+      )}
+    />
+  );
 }
 
 /** The other thing to press. */
 export function Quiet({ className, ...props }: ComponentProps<"button">) {
-  return <button type="button" {...props} className={cn("inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-edge px-4 font-semibold hover:bg-soft disabled:opacity-50 disabled:hover:bg-transparent", className)} />;
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cn(
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-edge px-4 font-semibold hover:bg-soft disabled:opacity-50 disabled:hover:bg-transparent",
+        className,
+      )}
+    />
+  );
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-2xl bg-card p-4 text-text sm:p-6", className)}>{children}</div>;
+  return (
+    <div className={cn("rounded-2xl bg-card p-4 text-text sm:p-6", className)}>{children}</div>
+  );
 }
 
-export const UP = "-ml-1 inline-flex min-h-11 items-center gap-0.5 font-semibold underline underline-offset-3";
+export const UP =
+  "-ml-1 inline-flex min-h-11 items-center gap-0.5 font-semibold underline underline-offset-3";
 
-export function PageHead({ title, help, inLearn }: { title: string; help: ReactNode; /** It's one of the pages found through Learn */ inLearn?: boolean }) {
+export function PageHead({
+  title,
+  help,
+  inLearn,
+}: {
+  title: string;
+  help: ReactNode;
+  /** It's one of the pages found through Learn */ inLearn?: boolean;
+}) {
   return (
     <header className={cn("mb-5", inLearn && "-mt-3")}>
       {inLearn && (
@@ -38,7 +70,19 @@ export function PageHead({ title, help, inLearn }: { title: string; help: ReactN
 }
 
 /** One of a few, side by side. */
-export function Pick<T extends string>({ label, options, value, onChange, names }: { label: string; options: readonly T[]; value: T | null; onChange: (v: T) => void; names?: Partial<Record<T, string>> }) {
+export function Pick<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  names,
+}: {
+  label: string;
+  options: readonly T[];
+  value: T | null;
+  onChange: (v: T) => void;
+  names?: Partial<Record<T, string>>;
+}) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
       {options.map((o) => (
@@ -47,7 +91,10 @@ export function Pick<T extends string>({ label, options, value, onChange, names 
           type="button"
           aria-pressed={value === o}
           onClick={() => onChange(o)}
-          className={cn("min-h-11 rounded-lg border px-3 text-[15px] font-semibold", value === o ? "border-chart bg-chart text-card" : "border-edge hover:bg-soft")}
+          className={cn(
+            "min-h-11 rounded-lg border px-3 text-[15px] font-semibold",
+            value === o ? "border-chart bg-chart text-card" : "border-edge hover:bg-soft",
+          )}
         >
           {names?.[o] ?? o}
         </button>
@@ -56,11 +103,23 @@ export function Pick<T extends string>({ label, options, value, onChange, names 
   );
 }
 
-const TONES = { good: "bg-good-soft text-good", fair: "bg-fair-soft text-fair", bad: "bg-bad-soft text-bad" };
+const TONES = {
+  good: "bg-good-soft text-good",
+  fair: "bg-fair-soft text-fair",
+  bad: "bg-bad-soft text-bad",
+};
 export type Tone = keyof typeof TONES;
 
 /** What came of an answer. The word at the front says it, so the colour never has to. */
-export function Verdict({ tone, title, children }: { tone: Tone; title: string; children?: ReactNode }) {
+export function Verdict({
+  tone,
+  title,
+  children,
+}: {
+  tone: Tone;
+  title: string;
+  children?: ReactNode;
+}) {
   return (
     <div className={cn("rounded-xl px-4 py-3", TONES[tone])}>
       <p className="display text-lg">{title}</p>
@@ -69,16 +128,40 @@ export function Verdict({ tone, title, children }: { tone: Tone; title: string; 
   );
 }
 
-export const Badge = ({ tone, children }: { tone: Tone; children: ReactNode }) => <span className={cn("rounded-md px-2 py-0.5 text-sm font-semibold whitespace-nowrap", TONES[tone])}>{children}</span>;
+export const Badge = ({ tone, children }: { tone: Tone; children: ReactNode }) => (
+  <span
+    className={cn("rounded-md px-2 py-0.5 text-sm font-semibold whitespace-nowrap", TONES[tone])}
+  >
+    {children}
+  </span>
+);
 
 /** How full something is, with marks on the way. */
-export function Bar({ share, tone, marks = [], label }: { share: number; tone: Tone; marks?: number[]; label: string }) {
+export function Bar({
+  share,
+  tone,
+  marks = [],
+  label,
+}: {
+  share: number;
+  tone: Tone;
+  marks?: number[];
+  label: string;
+}) {
   const fill = { good: "bg-good", fair: "bg-fair", bad: "bg-bad" }[tone];
   return (
     <div role="img" aria-label={label} className="relative h-3 rounded-full bg-soft">
-      <div className={cn("h-full rounded-full", fill)} style={{ width: `${Math.min(100, Math.max(0, share * 100))}%` }} />
+      <div
+        className={cn("h-full rounded-full", fill)}
+        style={{ width: `${Math.min(100, Math.max(0, share * 100))}%` }}
+      />
       {marks.map((m) => (
-        <span key={m} aria-hidden className="absolute -top-1 h-5 w-0.5 bg-text" style={{ left: `${m * 100}%` }} />
+        <span
+          key={m}
+          aria-hidden
+          className="absolute -top-1 h-5 w-0.5 bg-text"
+          style={{ left: `${m * 100}%` }}
+        />
       ))}
     </div>
   );

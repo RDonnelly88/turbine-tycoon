@@ -9,8 +9,14 @@ export const PEOPLE = {
   priya: { name: "Priya Craigen", role: "Middle Office manager" },
   euan: { name: "Euan Lawless", role: "Group Treasury" },
   fiona: { name: "Fiona Bannigan", role: "Group Finance" },
-  catriona: { name: "Catriona Ashcroft", role: "Chief Financial Officer. Chairs the executive risk committee" },
-  alasdair: { name: "Alasdair Erskine", role: "Non-executive director. Chairs the board’s risk committee" },
+  catriona: {
+    name: "Catriona Ashcroft",
+    role: "Chief Financial Officer. Chairs the executive risk committee",
+  },
+  alasdair: {
+    name: "Alasdair Erskine",
+    role: "Non-executive director. Chairs the board’s risk committee",
+  },
   ruth: { name: "Ruth Lambie", role: "Owns Kingsley Power" },
 } as const;
 export type Person = keyof typeof PEOPLE;

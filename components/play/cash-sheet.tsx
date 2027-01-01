@@ -16,7 +16,11 @@ export function CashSheet({ s, onClose }: { s: Kingsley; onClose: () => void }) 
         <p>
           <Rich>{`“Winter power’s gone ${moved}, so the exchange has taken **${inMillions(-dealsCash(month))}** out of the bank this month. It settles up every night on the winter you’ve ${did}, even when you haven’t touched anything. That way it’s never left short if somebody goes bust.”`}</Rich>
         </p>
-        <p>{s.sold < 0 ? "“It isn’t gone for nothing. The power your homes need has got cheaper by about as much, and you’ll see that in winter. But it’s cash you haven’t got today.”" : "“You haven’t lost it. Your winter wind’s worth more by about as much, and you’ll see that when it blows. But it’s cash you haven’t got today.”"}</p>
+        <p>
+          {s.sold < 0
+            ? "“It isn’t gone for nothing. The power your homes need has got cheaper by about as much, and you’ll see that in winter. But it’s cash you haven’t got today.”"
+            : "“You haven’t lost it. Your winter wind’s worth more by about as much, and you’ll see that when it blows. But it’s cash you haven’t got today.”"}
+        </p>
       </div>
       <MarginTry />
       <h3 className="display mt-5 text-xl">What you can do about it</h3>
@@ -24,9 +28,15 @@ export function CashSheet({ s, onClose }: { s: Kingsley; onClose: () => void }) 
         <li>
           <Rich>{`Keep about **${inMillions(cushion(s))}** back. That’s two weeks’ costs, and a £10 move in the price.`}</Rich>
         </li>
-        <li>{s.sold < 0 ? "Sell some back in Trade. The less you’ve bought ahead, the less it moves." : "Buy some back in Trade. The less you’ve sold, the less it moves."}</li>
         <li>
-          <Rich>{"Set up a [[facility|bank facility]] in Ideas, for when you’re caught short."}</Rich>
+          {s.sold < 0
+            ? "Sell some back in Trade. The less you’ve bought ahead, the less it moves."
+            : "Buy some back in Trade. The less you’ve sold, the less it moves."}
+        </li>
+        <li>
+          <Rich>
+            {"Set up a [[facility|bank facility]] in Ideas, for when you’re caught short."}
+          </Rich>
         </li>
       </ul>
       <Go className="mt-5 w-full" onClick={onClose}>

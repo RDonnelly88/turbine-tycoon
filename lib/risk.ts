@@ -8,7 +8,8 @@ const CORRELATION = { powerGas: 0.85, powerCarbon: 0.45, gasCarbon: 0.25 };
 export type Legs = { power: number; gas: number; carbon: number };
 
 /** One-day 95% VaR of a single position. */
-export const simpleVar = (mwh: number, price: number, vol: number) => Math.abs(mwh) * price * vol * Z95;
+export const simpleVar = (mwh: number, price: number, vol: number) =>
+  Math.abs(mwh) * price * vol * Z95;
 
 /** One-day 95% VaR across the three legs, from what each is worth in £. Long and short offset only as far as they move together. */
 export function legsVar(value: Legs, vol: Legs = DAILY_VOL) {
@@ -16,7 +17,8 @@ export function legsVar(value: Legs, vol: Legs = DAILY_VOL) {
   const g = value.gas * vol.gas;
   const c = value.carbon * vol.carbon;
   const { powerGas, powerCarbon, gasCarbon } = CORRELATION;
-  const variance = p * p + g * g + c * c + 2 * (powerGas * p * g + powerCarbon * p * c + gasCarbon * g * c);
+  const variance =
+    p * p + g * g + c * c + 2 * (powerGas * p * g + powerCarbon * p * c + gasCarbon * g * c);
   return Z95 * Math.sqrt(Math.max(0, variance));
 }
 

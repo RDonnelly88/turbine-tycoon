@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { Check, Share2 } from "lucide-react";
+import { useState } from "react";
+
 import { Quiet } from "@/components/ui";
 
 /** Hands a line and a link to whatever the phone shares with, or copies them where it can't. */
@@ -20,7 +21,11 @@ export function Share({ text, url }: { text: string; url: string }) {
   };
   return (
     <Quiet onClick={share}>
-      {copied ? <Check className="size-5" aria-hidden /> : <Share2 className="size-5" aria-hidden />}
+      {copied ? (
+        <Check className="size-5" aria-hidden />
+      ) : (
+        <Share2 className="size-5" aria-hidden />
+      )}
       {copied ? "Copied, ready to paste" : "Challenge someone"}
     </Quiet>
   );
