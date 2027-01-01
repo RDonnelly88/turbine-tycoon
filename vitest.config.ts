@@ -2,8 +2,7 @@ import { fileURLToPath } from "node:url";
 
 import { defineConfig } from "vitest/config";
 
-// Unit tests are of the rules and the marking in lib/, and of the year of puzzles.
-// No DOM needed; these are plain functions.
+// Unit tests cover the company, its markets and the practice questions in lib/.
 export default defineConfig({
   resolve: {
     // The same `@/` root the app uses, so a test imports a module by the path
