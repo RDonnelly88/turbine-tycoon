@@ -30,7 +30,10 @@ export function MarketScreen({ day }: { day: number }) {
         <tbody>
           {screen(day).map((r) => (
             <tr key={r.key} className="border-t border-white/15">
-              <th scope="row" className="px-2 py-2 text-left font-semibold whitespace-nowrap sm:px-4">
+              <th
+                scope="row"
+                className="px-2 py-2 text-left font-semibold whitespace-nowrap sm:px-4"
+              >
                 {r.name}
               </th>
               {COLUMNS.map((c) => {
@@ -39,7 +42,18 @@ export function MarketScreen({ day }: { day: number }) {
                 return (
                   <td key={c.key} className="px-1.5 py-2 sm:px-4">
                     <span className="block font-semibold">{num(now, c.dp)}</span>
-                    <span className={cn("block text-[13px]", shown.startsWith("+") ? "text-[#ffd766]" : shown.startsWith("−") ? "text-[#8fe0f0]" : "text-[#a9cfd0]")}>{shown}</span>
+                    <span
+                      className={cn(
+                        "block text-[13px]",
+                        shown.startsWith("+")
+                          ? "text-[#ffd766]"
+                          : shown.startsWith("−")
+                            ? "text-[#8fe0f0]"
+                            : "text-[#a9cfd0]",
+                      )}
+                    >
+                      {shown}
+                    </span>
                   </td>
                 );
               })}

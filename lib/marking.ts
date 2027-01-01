@@ -1,10 +1,30 @@
 import { plans, range, total } from "@/lib/balance";
 import { best as bestPlan, profit } from "@/lib/dispatch";
 import { breaches, locked, path, type Game } from "@/lib/floor";
-import { SKILL_KEYS, type Cause, type Deal, type LimitLine, type Marks, type Option, type Skill, type Status, type Task, type TaskOf } from "@/lib/tasks";
+import {
+  SKILL_KEYS,
+  type Cause,
+  type Deal,
+  type LimitLine,
+  type Marks,
+  type Option,
+  type Skill,
+  type Status,
+  type Task,
+  type TaskOf,
+} from "@/lib/tasks";
 
 /** What the player did with a task, kept in their browser. */
-export type Answer = { picks?: number[]; tries?: number; given?: number; causes?: Record<string, Cause>; statuses?: Record<string, Status>; said?: Record<string, string>; on?: boolean[]; game?: Game };
+export type Answer = {
+  picks?: number[];
+  tries?: number;
+  given?: number;
+  causes?: Record<string, Cause>;
+  statuses?: Record<string, Status>;
+  said?: Record<string, string>;
+  on?: boolean[];
+  game?: Game;
+};
 export type Mark = { got: Marks; of: Marks };
 
 /** Near enough: within 1.5%, or half the last digit asked for. */
@@ -22,7 +42,9 @@ export function outBy(given: number, answer: number): number | null {
 /** The most each skill could have had from a set of options. */
 function best(options: readonly Option[]): Marks {
   const of: Marks = {};
-  for (const o of options) for (const k of SKILL_KEYS) if (o.marks[k] !== undefined) of[k] = Math.max(of[k] ?? 0, o.marks[k]);
+  for (const o of options)
+    for (const k of SKILL_KEYS)
+      if (o.marks[k] !== undefined) of[k] = Math.max(of[k] ?? 0, o.marks[k]);
   return of;
 }
 
@@ -44,7 +66,10 @@ export function markDeals(deals: readonly Deal[], causes: Record<string, Cause>)
   return { got: { numbers: Math.max(0, got) }, of: { numbers: of } };
 }
 
-export const markLimits = (lines: readonly LimitLine[], statuses: Record<string, Status>): Mark => ({
+export const markLimits = (
+  lines: readonly LimitLine[],
+  statuses: Record<string, Status>,
+): Mark => ({
   got: { judgement: lines.filter((l) => statuses[l.id] === l.status).length },
   of: { judgement: lines.length },
 });
@@ -62,7 +87,8 @@ const markPlan = (task: TaskOf<"dispatch">, on: boolean[]): Mark => ({
 });
 
 /** Four for a guess with no more than £10 in the wrong place, and one less for each £10 after that. */
-export const misplaced = (task: TaskOf<"split">, guess: readonly number[]) => task.parts.reduce((sum, p, i) => sum + Math.abs(p.share - (guess[i] ?? 0)), 0) / 2;
+export const misplaced = (task: TaskOf<"split">, guess: readonly number[]) =>
+  task.parts.reduce((sum, p, i) => sum + Math.abs(p.share - (guess[i] ?? 0)), 0) / 2;
 const markSplit = (task: TaskOf<"split">, guess: readonly number[]): Mark => ({
   got: { numbers: Math.max(0, 4 - Math.max(0, Math.ceil(misplaced(task, guess) / 10) - 1)) },
   of: { numbers: 4 },
@@ -73,14 +99,22 @@ function markBalance({ moments }: TaskOf<"balance">, picks: readonly number[]): 
   const { best: low, worst: high } = range(moments);
   const [least, most] = [total(moments, low), total(moments, high)];
   const through = plans(moments).some((p) => p.every((n, i) => n === picks[i]));
-  return { got: { numbers: through ? Math.round((4 * (most - total(moments, picks))) / (most - least)) : 0 }, of: { numbers: 4 } };
+  return {
+    got: {
+      numbers: through ? Math.round((4 * (most - total(moments, picks))) / (most - least)) : 0,
+    },
+    of: { numbers: 4 },
+  };
 }
 
 /** For how it was traded and never for how it came out, since that's partly luck. */
 function markGame(game: Game | undefined): Mark {
   const of = { judgement: 4 };
   if (!game?.trades.length) return { got: { judgement: 0 }, of };
-  const got = game.scenario === "plant" ? Math.round(4 * Math.min(1, locked(game) / 0.5)) : 4 - breaches(game, path(game));
+  const got =
+    game.scenario === "plant"
+      ? Math.round(4 * Math.min(1, locked(game) / 0.5))
+      : 4 - breaches(game, path(game));
   return { got: { judgement: Math.max(0, got) }, of };
 }
 
@@ -103,9 +137,15 @@ export function mark(task: Task, answer: Answer): Mark {
     case "stack":
       return { got: { numbers: answer.picks?.[0] === marginal(task) ? 2 : 0 }, of: { numbers: 2 } };
     case "sort":
-      return { got: { judgement: task.items.filter((i) => answer.said?.[i.id] === i.answer).length }, of: { judgement: task.items.length } };
+      return {
+        got: { judgement: task.items.filter((i) => answer.said?.[i.id] === i.answer).length },
+        of: { judgement: task.items.length },
+      };
     case "ticket":
-      return { got: { numbers: task.fields.filter((f) => answer.said?.[f.name] === f.answer).length }, of: { numbers: task.fields.length } };
+      return {
+        got: { numbers: task.fields.filter((f) => answer.said?.[f.name] === f.answer).length },
+        of: { numbers: task.fields.length },
+      };
     case "dispatch":
       return markPlan(task, answer.on ?? []);
     case "split":
@@ -140,10 +180,14 @@ export function tally(marks: readonly Mark[]): Tally {
 }
 
 /** A skill as a share of what it could have been, or null before it's been tested. */
-export const share = ({ got, of }: { got: number; of: number }) => (of ? Math.max(0, got) / of : null);
+export const share = ({ got, of }: { got: number; of: number }) =>
+  of ? Math.max(0, got) / of : null;
 
 /** The share of every mark going. */
 export function overall(t: Tally) {
-  const sum = SKILL_KEYS.reduce((s, k) => ({ got: s.got + t[k].got, of: s.of + t[k].of }), { got: 0, of: 0 });
+  const sum = SKILL_KEYS.reduce((s, k) => ({ got: s.got + t[k].got, of: s.of + t[k].of }), {
+    got: 0,
+    of: 0,
+  });
   return share(sum) ?? 0;
 }

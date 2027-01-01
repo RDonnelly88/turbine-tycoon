@@ -9,5 +9,9 @@ export const RISK: Step = {
   weather: "snow",
   boss: "morag",
   days: [...WEEK_ONE, ...WEEK_TWO].map((d, i) => ({ id: `r${i + 1}`, ...d })),
-  verdicts: ["“I’d put you in front of the board tomorrow.”", "“Good. Sound more often than not. Look back at your lowest days.”", "“Shall we start again on Monday? Nobody’s born knowing what a therm is.”"],
+  verdicts: [
+    "“I’d put you in front of the board tomorrow.”",
+    "“Good. Sound more often than not. Look back at your lowest days.”",
+    "“Shall we start again on Monday? Nobody’s born knowing what a therm is.”",
+  ],
 };

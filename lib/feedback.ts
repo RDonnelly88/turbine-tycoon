@@ -7,5 +7,8 @@ export type Note = { text: string; page: string };
 export function readNote(value: unknown): Note | null {
   const { text, page } = (value ?? {}) as Record<string, unknown>;
   if (typeof text !== "string" || !text.trim() || text.length > MOST) return null;
-  return { text: text.trim(), page: typeof page === "string" && /^\/[a-z]{0,20}$/.test(page) ? page : "?" };
+  return {
+    text: text.trim(),
+    page: typeof page === "string" && /^\/[a-z]{0,20}$/.test(page) ? page : "?",
+  };
 }

@@ -1,11 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
-  "plugins": [
-    "react",
-    "typescript",
-    "unicorn",
-    "jsx-a11y"
-  ],
+  "plugins": ["react", "typescript", "unicorn", "jsx-a11y"],
   "env": {
     "browser": true,
     "es2024": true,
@@ -19,17 +14,10 @@
     "jsx-a11y/no-noninteractive-element-to-interactive-role": [
       "warn",
       {
-        "ul": [
-          "listbox"
-        ],
-        "li": [
-          "option"
-        ]
+        "ul": ["listbox"],
+        "li": ["option"]
       }
     ]
   },
-  "ignorePatterns": [
-    ".next",
-    "node_modules"
-  ]
+  "ignorePatterns": [".next", "node_modules"]
 }

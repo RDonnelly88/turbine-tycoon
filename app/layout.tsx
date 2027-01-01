@@ -1,16 +1,22 @@
-import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans, Jost } from "next/font/google";
+
 import { Glossary } from "@/components/rich";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { HANDOVER } from "@/lib/moved";
 import { PREPAINT } from "@/lib/preferences";
 import { SITE } from "@/lib/site";
+
 import "./globals.css";
 
 const display = Jost({ subsets: ["latin"], weight: "700", variable: "--font-display-face" });
-const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-sans-face" });
+const sans = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-sans-face",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

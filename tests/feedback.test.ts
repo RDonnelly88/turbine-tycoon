@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import { MOST, readNote } from "@/lib/feedback";
 
 const put = vi.hoisted(() => vi.fn());
@@ -8,7 +9,9 @@ const HOST = "game.example";
 const send = async (body: unknown, origin: string | null = `https://${HOST}`) => {
   const { POST } = await import("@/app/api/feedback/route");
   const headers: Record<string, string> = { host: HOST, ...(origin && { origin }) };
-  return (await POST({ headers: new Headers(headers), json: async () => body } as unknown as Request)).status;
+  return (
+    await POST({ headers: new Headers(headers), json: async () => body } as unknown as Request)
+  ).status;
 };
 
 describe("a note from a player", () => {
@@ -38,5 +41,6 @@ describe("a note from a player", () => {
     put.mockRejectedValue(new Error("full"));
     expect(await send({ text: "Hi" })).toBe(503);
   });
-  it("doesn’t take a page’s word for where it’s from", () => expect(readNote({ text: "Hi", page: "/<b>" })?.page).toBe("?"));
+  it("doesn’t take a page’s word for where it’s from", () =>
+    expect(readNote({ text: "Hi", page: "/<b>" })?.page).toBe("?"));
 });

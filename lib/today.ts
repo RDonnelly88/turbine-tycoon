@@ -5,14 +5,38 @@
  */
 export type Source = { name: string; href: string };
 
-export const OFGEM: Source = { name: "Ofgem, price cap for January to March 2027 (November 2026)", href: "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027" };
-export const NESO: Source = { name: "NESO, balancing costs for 2025/26", href: "https://www.neso.energy/document/390086/download" };
-export const UCL: Source = { name: "UCL (December 2026)", href: "https://www.ucl.ac.uk/news/2026/dec/gas-sets-uk-electricity-prices-far-less-often-previously-thought" };
-export const SPICE: Source = { name: "Scottish Parliament’s research service (December 2026)", href: "https://spice-spotlight.scot/2026/12/02/watts-next-the-outlook-for-energy-prices-in-2027/" };
-export const REVIEW: Source = { name: "UK Government, market review (July 2025)", href: "https://www.gov.uk/government/publications/review-of-electricity-market-arrangements-rema-summer-update-2025" };
-export const ECIU: Source = { name: "Energy & Climate Intelligence Unit (January 2026)", href: "https://eciu.net/media/press-releases/wind-farms-cut-power-prices-by-almost-a-third-in-2025" };
-export const WORTH: Source = { name: "UCL, what wind’s saved since 2010 (October 2025)", href: "https://journals.uclpress.co.uk/ucloe/article/id/3584/" };
-export const PLAN: Source = { name: "UK Government, national pricing plan (April 2026)", href: "https://www.gov.uk/government/publications/reformed-national-pricing-rnp-delivery-plan" };
+export const OFGEM: Source = {
+  name: "Ofgem, price cap for January to March 2027 (November 2026)",
+  href: "https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027",
+};
+export const NESO: Source = {
+  name: "NESO, balancing costs for 2025/26",
+  href: "https://www.neso.energy/document/390086/download",
+};
+export const UCL: Source = {
+  name: "UCL (December 2026)",
+  href: "https://www.ucl.ac.uk/news/2026/dec/gas-sets-uk-electricity-prices-far-less-often-previously-thought",
+};
+export const SPICE: Source = {
+  name: "Scottish Parliament’s research service (December 2026)",
+  href: "https://spice-spotlight.scot/2026/12/02/watts-next-the-outlook-for-energy-prices-in-2027/",
+};
+export const REVIEW: Source = {
+  name: "UK Government, market review (July 2025)",
+  href: "https://www.gov.uk/government/publications/review-of-electricity-market-arrangements-rema-summer-update-2025",
+};
+export const ECIU: Source = {
+  name: "Energy & Climate Intelligence Unit (January 2026)",
+  href: "https://eciu.net/media/press-releases/wind-farms-cut-power-prices-by-almost-a-third-in-2025",
+};
+export const WORTH: Source = {
+  name: "UCL, what wind’s saved since 2010 (October 2025)",
+  href: "https://journals.uclpress.co.uk/ucloe/article/id/3584/",
+};
+export const PLAN: Source = {
+  name: "UK Government, national pricing plan (April 2026)",
+  href: "https://www.gov.uk/government/publications/reformed-national-pricing-rnp-delivery-plan",
+};
 
 /** A typical home on the cap, paying by Direct Debit. Gas and electricity together, £ a year. */
 export const CAP = {
@@ -43,7 +67,11 @@ export const GRID = { all: 3.1, wires: 2, replacing: 0.75 } as const;
 export const AHEAD = { peak: 7, saved: 4 } as const;
 
 /** The average day-ahead price in 2025, £/MWh, and what it's thought it would have been with no wind farms. */
-export const WIND = { with: 83, without: 121, /** Of Britain's power that year, % */ made: 30 } as const;
+export const WIND = {
+  with: 83,
+  without: 121,
+  /** Of Britain's power that year, % */ made: 30,
+} as const;
 
 /** What wind's thought to have cost in support and saved after that, 2010 to 2023, £bn. */
 export const SAVED = { support: 43, net: 104 } as const;

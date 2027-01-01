@@ -4,7 +4,7 @@
  * button goes up a level and a reload stays put.
  */
 const listeners = new Set<() => void>();
-const saved = () => ((window.history.state as { place?: string } | null)?.place ?? "");
+const saved = () => (window.history.state as { place?: string } | null)?.place ?? "";
 let here: string | null = null;
 let wanted: string | null = null;
 /** For a link on another page: where Practice should open. */

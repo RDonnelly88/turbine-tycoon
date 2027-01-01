@@ -19,11 +19,13 @@ export const gasLeg = (pence: number) => gasMwh(pence) / EFFICIENCY;
 /** What the carbon for one MWh of power costs, in £. `support` is the tax on top. */
 export const carbonLeg = (uka: number, support = CPS) => (uka + support) * POWER_CO2;
 /** What a gas plant makes on one MWh once it's paid for its gas and carbon. */
-export const cleanSpark = (power: number, pence: number, uka: number, support = CPS) => power - gasLeg(pence) - carbonLeg(uka, support);
+export const cleanSpark = (power: number, pence: number, uka: number, support = CPS) =>
+  power - gasLeg(pence) - carbonLeg(uka, support);
 /** Therms of gas that make this much power. */
 export const thermsFor = (mwh: number) => mwh / EFFICIENCY / MWH_PER_THERM;
 
-const grouped = (n: number, dp: number) => n.toLocaleString("en-GB", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+const grouped = (n: number, dp: number) =>
+  n.toLocaleString("en-GB", { minimumFractionDigits: dp, maximumFractionDigits: dp });
 /** The sign to show, once rounded: never a minus in front of nothing. */
 const signOf = (n: number, plus: boolean, dp = 2) => {
   const shown = Number(n.toFixed(dp));
@@ -38,12 +40,14 @@ export const price = (n: number) => `${signOf(n, false)}£${grouped(Math.abs(n),
 export function money(n: number, plus = false) {
   const a = Math.abs(n);
   const s = signOf(n, plus);
-  if (a >= 999_500) return `${s}£${grouped(a / 1e6, a >= 99.95e6 ? 0 : a >= 9.995e6 ? 1 : 2).replace(/(\.\d)0$/, "$1")}m`;
+  if (a >= 999_500)
+    return `${s}£${grouped(a / 1e6, a >= 99.95e6 ? 0 : a >= 9.995e6 ? 1 : 2).replace(/(\.\d)0$/, "$1")}m`;
   if (a >= 1000) return `${s}£${grouped(a / 1000, 0)}k`;
   return `${s}£${grouped(a, 0)}`;
 }
 /** An amount that’s in £m already. */
-export const inMillions = (n: number, plus = false) => `${n < 0 ? "−" : plus ? "+" : ""}£${Math.abs(n).toLocaleString("en-GB", { maximumFractionDigits: 1 })}m`;
+export const inMillions = (n: number, plus = false) =>
+  `${n < 0 ? "−" : plus ? "+" : ""}£${Math.abs(n).toLocaleString("en-GB", { maximumFractionDigits: 1 })}m`;
 export const pct = (n: number, dp = 0) => `${num(n * 100, dp)}%`;
 
 /** An answer the way it's said: £150k, £58.01/MWh, 43%, 2.1 m therms. */

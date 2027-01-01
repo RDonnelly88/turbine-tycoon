@@ -12,7 +12,14 @@ function audio() {
   return context;
 }
 
-type Note = { at?: number; from: number; to?: number; seconds: number; peak?: number; type?: OscillatorType };
+type Note = {
+  at?: number;
+  from: number;
+  to?: number;
+  seconds: number;
+  peak?: number;
+  type?: OscillatorType;
+};
 function play(notes: Note[]) {
   const ctx = audio();
   if (!ctx) return;
@@ -36,18 +43,49 @@ export const NOISES = {
   /** Somebody needs you */
   job: () => play([{ from: 620, to: 780, seconds: 0.09 }]),
   /** Something's built, or somebody's hired */
-  built: () => play([{ from: 180, to: 120, seconds: 0.12, peak: 0.14 }, { at: 0.1, from: 523, seconds: 0.12 }, { at: 0.2, from: 784, seconds: 0.25 }]),
+  built: () =>
+    play([
+      { from: 180, to: 120, seconds: 0.12, peak: 0.14 },
+      { at: 0.1, from: 523, seconds: 0.12 },
+      { at: 0.2, from: 784, seconds: 0.25 },
+    ]),
   /** A trade's done */
-  deal: () => play([{ from: 1180, seconds: 0.06, peak: 0.06 }, { at: 0.07, from: 1570, seconds: 0.2, peak: 0.06 }]),
+  deal: () =>
+    play([
+      { from: 1180, seconds: 0.06, peak: 0.06 },
+      { at: 0.07, from: 1570, seconds: 0.2, peak: 0.06 },
+    ]),
   /** A goal, or a new month */
   chime: () => play([659, 880].map((from, i) => ({ at: i * 0.12, from, seconds: 0.35 }))),
   /** The freeze */
   cold: () => play([{ from: 330, to: 165, seconds: 1.4, type: "sine", peak: 0.12 }]),
   /** The tannoy: bing, bong */
-  tannoy: () => play([{ from: 784, seconds: 0.45, type: "sine" }, { at: 0.35, from: 622, seconds: 0.7, type: "sine" }]),
-  baa: () => play([0, 0.09, 0.18, 0.27].map((at, i) => ({ at, from: 340 - i * 14, to: 300 - i * 14, seconds: 0.11, type: "sawtooth", peak: 0.035 }))),
-  miaow: () => play([{ from: 520, to: 840, seconds: 0.16, type: "sine" }, { at: 0.15, from: 840, to: 470, seconds: 0.34, type: "sine" }]),
-  won: () => play([...[523, 659, 784].map((from, i) => ({ at: i * 0.1, from, seconds: 0.16 })), ...[1047, 1319, 1568].map((from) => ({ at: 0.32, from, seconds: 0.8, peak: 0.05 }))]),
+  tannoy: () =>
+    play([
+      { from: 784, seconds: 0.45, type: "sine" },
+      { at: 0.35, from: 622, seconds: 0.7, type: "sine" },
+    ]),
+  baa: () =>
+    play(
+      [0, 0.09, 0.18, 0.27].map((at, i) => ({
+        at,
+        from: 340 - i * 14,
+        to: 300 - i * 14,
+        seconds: 0.11,
+        type: "sawtooth",
+        peak: 0.035,
+      })),
+    ),
+  miaow: () =>
+    play([
+      { from: 520, to: 840, seconds: 0.16, type: "sine" },
+      { at: 0.15, from: 840, to: 470, seconds: 0.34, type: "sine" },
+    ]),
+  won: () =>
+    play([
+      ...[523, 659, 784].map((from, i) => ({ at: i * 0.1, from, seconds: 0.16 })),
+      ...[1047, 1319, 1568].map((from) => ({ at: 0.32, from, seconds: 0.8, peak: 0.05 })),
+    ]),
   lost: () => play([392, 330, 262].map((from, i) => ({ at: i * 0.18, from, seconds: 0.35 }))),
 } as const;
 export type Noise = keyof typeof NOISES;
@@ -75,6 +113,10 @@ export function blow(strength: number | null) {
     gale = { gain, tone };
   }
   const { gain, tone } = gale;
-  gain.gain.setTargetAtTime(strength === null ? 0 : 0.012 + 0.06 * strength, ctx.currentTime, strength === null ? 0.15 : 0.8);
+  gain.gain.setTargetAtTime(
+    strength === null ? 0 : 0.012 + 0.06 * strength,
+    ctx.currentTime,
+    strength === null ? 0.15 : 0.8,
+  );
   if (strength !== null) tone.frequency.setTargetAtTime(180 + 520 * strength, ctx.currentTime, 0.8);
 }

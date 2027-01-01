@@ -12,8 +12,15 @@ export type ScenarioKey = "wind" | "plant" | "desk";
 export type Leg = keyof Legs;
 export const LEGS: Record<Leg, { name: string; native: (mw: number, hours: number) => string }> = {
   power: { name: "Power", native: (mw) => `${mw} MW` },
-  gas: { name: "Gas", native: (mw, hours) => `${Math.round(thermsFor(mw * hours) / (hours / 24) / 100) / 10}k therms a day` },
-  carbon: { name: "Carbon", native: (mw, hours) => `${Math.round((mw * hours * POWER_CO2) / 100) / 10}kt` },
+  gas: {
+    name: "Gas",
+    native: (mw, hours) =>
+      `${Math.round(thermsFor(mw * hours) / (hours / 24) / 100) / 10}k therms a day`,
+  },
+  carbon: {
+    name: "Carbon",
+    native: (mw, hours) => `${Math.round((mw * hours * POWER_CO2) / 100) / 10}kt`,
+  },
 };
 export const LEG_KEYS = Object.keys(LEGS) as Leg[];
 
@@ -105,30 +112,88 @@ export const SCENARIOS: Record<ScenarioKey, Scenario> = {
 type News = { text: string; lean: Partial<Legs>; odds: number };
 /** What's in the wind. `lean` is the move if it comes true, as a share of the price; it comes true `odds` of the time, and most of it reverses if not. */
 const NEWS: News[] = [
-  { text: "Forecasters see a cold spell building over Scandinavia.", lean: { power: 0.045, gas: 0.05, carbon: 0.01 }, odds: 0.6 },
-  { text: "Norwegian maintenance may overrun. The operator is due to say.", lean: { power: 0.035, gas: 0.045 }, odds: 0.55 },
-  { text: "Three LNG cargoes are heading for Milford Haven, if Asia doesn’t outbid us.", lean: { power: -0.035, gas: -0.045 }, odds: 0.6 },
-  { text: "Mild, wet and windy for the next fortnight, says the Met Office.", lean: { power: -0.045, gas: -0.035, carbon: -0.01 }, odds: 0.6 },
-  { text: "Talk that a nuclear reactor will be back late from its outage.", lean: { power: 0.04, gas: 0.01, carbon: 0.01 }, odds: 0.6 },
+  {
+    text: "Forecasters see a cold spell building over Scandinavia.",
+    lean: { power: 0.045, gas: 0.05, carbon: 0.01 },
+    odds: 0.6,
+  },
+  {
+    text: "Norwegian maintenance may overrun. The operator is due to say.",
+    lean: { power: 0.035, gas: 0.045 },
+    odds: 0.55,
+  },
+  {
+    text: "Three LNG cargoes are heading for Milford Haven, if Asia doesn’t outbid us.",
+    lean: { power: -0.035, gas: -0.045 },
+    odds: 0.6,
+  },
+  {
+    text: "Mild, wet and windy for the next fortnight, says the Met Office.",
+    lean: { power: -0.045, gas: -0.035, carbon: -0.01 },
+    odds: 0.6,
+  },
+  {
+    text: "Talk that a nuclear reactor will be back late from its outage.",
+    lean: { power: 0.04, gas: 0.01, carbon: 0.01 },
+    odds: 0.6,
+  },
   { text: "A new interconnector may start early.", lean: { power: -0.04 }, odds: 0.55 },
-  { text: "Ministers are said to be close to a carbon deal with Brussels.", lean: { carbon: 0.07, power: 0.012 }, odds: 0.55 },
-  { text: "Weak factory figures. Analysts expect less demand for allowances.", lean: { carbon: -0.055, power: -0.01, gas: -0.01 }, odds: 0.6 },
-  { text: "European gas stores are filling faster than usual.", lean: { power: -0.03, gas: -0.04 }, odds: 0.55 },
+  {
+    text: "Ministers are said to be close to a carbon deal with Brussels.",
+    lean: { carbon: 0.07, power: 0.012 },
+    odds: 0.55,
+  },
+  {
+    text: "Weak factory figures. Analysts expect less demand for allowances.",
+    lean: { carbon: -0.055, power: -0.01, gas: -0.01 },
+    odds: 0.6,
+  },
+  {
+    text: "European gas stores are filling faster than usual.",
+    lean: { power: -0.03, gas: -0.04 },
+    odds: 0.55,
+  },
   { text: "Nothing much about. Brokers say it’s quiet.", lean: {}, odds: 1 },
 ];
 
 export type Move = { step: number; prices: Legs; news: News; came: boolean | null };
-export type Trade = { step: number; leg: Leg; mw: number; at: number; cost: number; ticket: number };
-export type Game = { scenario: ScenarioKey; seed: number; step: number; trades: Trade[]; ended: boolean };
+export type Trade = {
+  step: number;
+  leg: Leg;
+  mw: number;
+  at: number;
+  cost: number;
+  ticket: number;
+};
+export type Game = {
+  scenario: ScenarioKey;
+  seed: number;
+  step: number;
+  trades: Trade[];
+  ended: boolean;
+};
 
-export const newGame = (scenario: ScenarioKey, seed: number): Game => ({ scenario, seed, step: 0, trades: [], ended: false });
+export const newGame = (scenario: ScenarioKey, seed: number): Game => ({
+  scenario,
+  seed,
+  step: 0,
+  trades: [],
+  ended: false,
+});
 
 export function readGame(value: unknown): Game | null {
   const v = value as Game | null;
-  return v && v.scenario in SCENARIOS && Number.isInteger(v.step) && Number.isFinite(v.seed) && Array.isArray(v.trades) ? v : null;
+  return v &&
+    v.scenario in SCENARIOS &&
+    Number.isInteger(v.step) &&
+    Number.isFinite(v.seed) &&
+    Array.isArray(v.trades)
+    ? v
+    : null;
 }
 
-const newsAt = (seed: number, step: number) => NEWS[Math.floor(random(hash(`${seed}:news:${step}`))() * NEWS.length)];
+const newsAt = (seed: number, step: number) =>
+  NEWS[Math.floor(random(hash(`${seed}:news:${step}`))() * NEWS.length)];
 
 /** Every price from the start to `step`. The same seed always gives the same market, whatever the player does. */
 export function path(game: Pick<Game, "scenario" | "seed" | "step">): Move[] {
@@ -149,7 +214,12 @@ export function path(game: Pick<Game, "scenario" | "seed" | "step">): Move[] {
     // Power can't wander far from what it costs a gas plant to make it, so the spread is pulled back
     const usual = s.start.power - s.start.gas - s.start.carbon;
     prices.power += 0.25 * (usual - (prices.power - prices.gas - prices.carbon));
-    moves.push({ step: i, prices, news: newsAt(game.seed, i), came: Object.keys(last.news.lean).length ? came : null });
+    moves.push({
+      step: i,
+      prices,
+      news: newsAt(game.seed, i),
+      came: Object.keys(last.news.lean).length ? came : null,
+    });
   }
   return moves;
 }
@@ -169,27 +239,67 @@ export function quote(prices: Legs, leg: Leg, mw: number) {
 
 const nextTicket = (game: Game) => (game.trades.at(-1)?.ticket ?? 0) + 1;
 
-export function deal(game: Game, prices: Legs, leg: Leg, mw: number, ticket = nextTicket(game)): Game {
+export function deal(
+  game: Game,
+  prices: Legs,
+  leg: Leg,
+  mw: number,
+  ticket = nextTicket(game),
+): Game {
   const at = quote(prices, leg, mw);
   const cost = Math.abs(at - prices[leg]) * Math.abs(mw) * SCENARIOS[game.scenario].hours;
   return { ...game, trades: [...game.trades, { step: game.step, leg, mw, at, cost, ticket }] };
 }
 
 /** Something to deal in: one leg, or several at once. −1 is a leg that goes the other way from the rest. */
-export type Product = { key: string; name: string; legs: Partial<Record<Leg, 1 | -1>>; buy: string; sell: string };
-const POWER: Product = { key: "power", name: "Power", legs: { power: 1 }, buy: "Buy", sell: "Sell" };
+export type Product = {
+  key: string;
+  name: string;
+  legs: Partial<Record<Leg, 1 | -1>>;
+  buy: string;
+  sell: string;
+};
+const POWER: Product = {
+  key: "power",
+  name: "Power",
+  legs: { power: 1 },
+  buy: "Buy",
+  sell: "Sell",
+};
 const GAS: Product = { key: "gas", name: "Gas", legs: { gas: 1 }, buy: "Buy", sell: "Sell" };
-const CARBON: Product = { key: "carbon", name: "Carbon", legs: { carbon: 1 }, buy: "Buy", sell: "Sell" };
+const CARBON: Product = {
+  key: "carbon",
+  name: "Carbon",
+  legs: { carbon: 1 },
+  buy: "Buy",
+  sell: "Sell",
+};
 export const PRODUCTS: Record<ScenarioKey, Product[]> = {
-  wind: [POWER, { key: "proxy", name: "Gas + carbon", legs: { gas: 1, carbon: 1 }, buy: "Buy", sell: "Sell" }],
-  plant: [{ key: "spread", name: "The spread", legs: { power: 1, gas: -1, carbon: -1 }, buy: "Unwind", sell: "Lock in" }, POWER, GAS, CARBON],
+  wind: [
+    POWER,
+    { key: "proxy", name: "Gas + carbon", legs: { gas: 1, carbon: 1 }, buy: "Buy", sell: "Sell" },
+  ],
+  plant: [
+    {
+      key: "spread",
+      name: "The spread",
+      legs: { power: 1, gas: -1, carbon: -1 },
+      buy: "Unwind",
+      sell: "Lock in",
+    },
+    POWER,
+    GAS,
+    CARBON,
+  ],
   desk: [POWER, GAS, CARBON],
 };
 
-const legsOf = (product: Product) => LEG_KEYS.filter((leg) => product.legs[leg]).map((leg) => ({ leg, way: product.legs[leg]! }));
+const legsOf = (product: Product) =>
+  LEG_KEYS.filter((leg) => product.legs[leg]).map((leg) => ({ leg, way: product.legs[leg]! }));
 
 /** What a product costs or fetches, for this many MW. */
-export const quoteProduct = (prices: Legs, product: Product, mw: number) => legsOf(product).reduce((sum, { leg, way }) => sum + way * quote(prices, leg, way * mw), 0);
+export const quoteProduct = (prices: Legs, product: Product, mw: number) =>
+  legsOf(product).reduce((sum, { leg, way }) => sum + way * quote(prices, leg, way * mw), 0);
 
 export function dealProduct(game: Game, prices: Legs, product: Product, mw: number): Game {
   const ticket = nextTicket(game);
@@ -199,7 +309,9 @@ export function dealProduct(game: Game, prices: Legs, product: Product, mw: numb
 /** Takes back the last deal, if it was done on this step. */
 export function undo(game: Game): Game {
   const last = game.trades.at(-1);
-  return last?.step === game.step ? { ...game, trades: game.trades.filter((t) => t.ticket !== last.ticket) } : game;
+  return last?.step === game.step
+    ? { ...game, trades: game.trades.filter((t) => t.ticket !== last.ticket) }
+    : game;
 }
 
 export function held(trades: readonly Trade[]): Legs {
@@ -209,7 +321,8 @@ export function held(trades: readonly Trade[]): Legs {
 }
 
 /** What the trades have made or lost at these prices. */
-export const worth = (trades: readonly Trade[], prices: Legs, hours: number) => trades.reduce((sum, t) => sum + t.mw * hours * (prices[t.leg] - t.at), 0);
+export const worth = (trades: readonly Trade[], prices: Legs, hours: number) =>
+  trades.reduce((sum, t) => sum + t.mw * hours * (prices[t.leg] - t.at), 0);
 
 /** The last step's profit or loss, split by what moved. New deals only count for what they cost to do. */
 export function explain(game: Game, moves: readonly Move[]) {
@@ -225,7 +338,11 @@ export function explain(game: Game, moves: readonly Move[]) {
 export function deskVar(game: Game, prices: Legs) {
   const { hours } = SCENARIOS[game.scenario];
   const mw = held(game.trades);
-  return legsVar({ power: mw.power * hours * prices.power, gas: mw.gas * hours * prices.gas, carbon: mw.carbon * hours * prices.carbon });
+  return legsVar({
+    power: mw.power * hours * prices.power,
+    gas: mw.gas * hours * prices.gas,
+    carbon: mw.carbon * hours * prices.carbon,
+  });
 }
 
 /** Sold ahead as a share of the asset: power outright, and gas and carbon only where they're sold as a pair. */
@@ -259,7 +376,8 @@ export function assetEarns(s: Scenario, { prices, wind }: Delivery) {
 }
 
 /** How the wind blew over the winter, as a share of what was expected. */
-const windOf = (seed: number) => Math.min(1.25, Math.max(0.75, 1 + 0.1 * normal(random(hash(`${seed}:wind`)))));
+const windOf = (seed: number) =>
+  Math.min(1.25, Math.max(0.75, 1 + 0.1 * normal(random(hash(`${seed}:wind`)))));
 
 const DRAWS = 400;
 
@@ -326,8 +444,18 @@ export function result(game: Game) {
   if (s.asset) {
     let g = newGame(game.scenario, game.seed);
     g = deal(g, s.start, "power", -s.asset.mw);
-    if (s.asset.runs === "if it pays") g = deal(deal(g, s.start, "gas", s.asset.mw), s.start, "carbon", s.asset.mw);
+    if (s.asset.runs === "if it pays")
+      g = deal(deal(g, s.start, "gas", s.asset.mw), s.start, "carbon", s.asset.mw);
     allAtOnce += worth(g.trades, prices, s.hours);
   }
-  return { prices, wind, asset, hedges, total: asset + hedges, allAtOnce, costs: game.trades.reduce((c, t) => c + t.cost, 0), breaches: breaches(game, moves) };
+  return {
+    prices,
+    wind,
+    asset,
+    hedges,
+    total: asset + hedges,
+    allAtOnce,
+    costs: game.trades.reduce((c, t) => c + t.cost, 0),
+    breaches: breaches(game, moves),
+  };
 }

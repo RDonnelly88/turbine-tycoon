@@ -1,6 +1,6 @@
-import { hash } from "@/lib/random";
 import { value, type Kingsley } from "@/lib/kingsley/company";
 import { isStart, type StartKey } from "@/lib/kingsley/starts";
+import { hash } from "@/lib/random";
 import { SITE } from "@/lib/site";
 
 /*
@@ -28,8 +28,11 @@ export function readChallenge(search: string): Challenge | null {
   const start = q.get("start") ?? "wind";
   const code = q.get("year") ?? "";
   const seed = /^[0-9a-z]{1,6}$/i.test(code) ? Number.parseInt(code, 36) : null;
-  if (!isStart(start) || (seed === null && !q.has("start")) || (seed !== null && seed >= SEEDS)) return null;
-  const beat = /^\d{1,4}$/.test(q.get("beat") ?? "") ? Math.min(MOST, Number(q.get("beat"))) : undefined;
+  if (!isStart(start) || (seed === null && !q.has("start")) || (seed !== null && seed >= SEEDS))
+    return null;
+  const beat = /^\d{1,4}$/.test(q.get("beat") ?? "")
+    ? Math.min(MOST, Number(q.get("beat")))
+    : undefined;
   return { seed: seed ?? weekSeed(), start, beat: seed === null ? undefined : beat };
 }
 
@@ -44,5 +47,7 @@ export function linkTo(s: Kingsley) {
 /** One that was put by, for when the play screen opens. */
 export function keptChallenge(v: unknown): Challenge | null {
   const { seed, start, beat } = (v ?? {}) as Partial<Challenge>;
-  return Number.isInteger(seed) && isStart(start) ? { seed: seed!, start, beat: Number.isFinite(beat) ? beat : undefined } : null;
+  return Number.isInteger(seed) && isStart(start)
+    ? { seed: seed!, start, beat: Number.isFinite(beat) ? beat : undefined }
+    : null;
 }

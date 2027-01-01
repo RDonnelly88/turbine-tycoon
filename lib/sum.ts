@@ -3,7 +3,11 @@
  * do as well as "58.01". A % inside a longer sum is a share, so "80 × 5%" is 4. Null for anything that isn't a sum.
  */
 export function sum(text: string): number | null {
-  const s = text.replace(/[£,\s]|p$|m$/g, "").replace(/[×x]/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
+  const s = text
+    .replace(/[£,\s]|p$|m$/g, "")
+    .replace(/[×x]/g, "*")
+    .replace(/÷/g, "/")
+    .replace(/−/g, "-");
   let i = 0;
   let ok = s.length > 0;
   const alone = /^-?[\d.]+%$/.test(s);

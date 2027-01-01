@@ -19,13 +19,17 @@ type Lesson = {
 export const LESSONS: Lesson[] = [
   {
     title: "You make power, and you sell it",
-    text: () => "The wind’s turning your turbines, and the power’s sold at today’s price. “Wind earns” is what that comes to today, before wages and upkeep. It happens by itself, every day.",
+    text: () =>
+      "The wind’s turning your turbines, and the power’s sold at today’s price. “Wind earns” is what that comes to today, before wages and upkeep. It happens by itself, every day.",
     spot: "today",
     skip: (s) => s.farms === 0,
   },
   {
     title: "The winter’s sold ahead",
-    text: (s) => (s.day < WINTER ? "This is the price for power next winter, October to March. People trade it months ahead, so you can sell winter’s wind before it’s blown." : "This is the price for the rest of the winter. People trade it ahead, so you can sell the wind before it’s blown."),
+    text: (s) =>
+      s.day < WINTER
+        ? "This is the price for power next winter, October to March. People trade it months ahead, so you can sell winter’s wind before it’s blown."
+        : "This is the price for the rest of the winter. People trade it ahead, so you can sell the wind before it’s blown.",
     spot: "winter",
   },
   { title: "Why sell it now?", text: () => "", demo: true },
@@ -40,7 +44,11 @@ export const LESSONS: Lesson[] = [
     title: "Make your first sale",
     text: () => "Tap **Trade** and sell **20 MW** of the winter.",
     spot: "trade",
-    task: { inside: "Sell **20 MW**. Watch what it does to the two numbers above the button.", after: "Sold. **No cash comes in today.** You’ve fixed the price for that part, so a change in it matters less to you now. That’s a [[hedge]]. Close this to carry on." },
+    task: {
+      inside: "Sell **20 MW**. Watch what it does to the two numbers above the button.",
+      after:
+        "Sold. **No cash comes in today.** You’ve fixed the price for that part, so a change in it matters less to you now. That’s a [[hedge]]. Close this to carry on.",
+    },
     skip: (s) => s.sold !== 0 || !has(s, "desk") || s.farms === 0,
   },
   {
@@ -50,7 +58,8 @@ export const LESSONS: Lesson[] = [
   },
   {
     title: "Now run the company",
-    text: () => "**Bubbles** are people who need you. White ones will wait and yellow ones won’t. **Plus signs** are things you can build. Tap on **anybody** to see what they’re thinking. Whatever you do, don’t run out of cash. The line under it says where this month’s has gone. **The rules** are in the menu, at the top left.",
+    text: () =>
+      "**Bubbles** are people who need you. White ones will wait and yellow ones won’t. **Plus signs** are things you can build. Tap on **anybody** to see what they’re thinking. Whatever you do, don’t run out of cash. The line under it says where this month’s has gone. **The rules** are in the menu, at the top left.",
   },
 ];
 

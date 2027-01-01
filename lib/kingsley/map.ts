@@ -1,12 +1,15 @@
-import type { Person } from "@/lib/people";
 import type { Seat } from "@/lib/kingsley/company";
+import type { Person } from "@/lib/people";
 
 /* Where things are in the drawing. One tile is 40 wide and 20 deep on screen. */
 export type At = { x: number; y: number; z?: number };
 export const sx = (x: number, y: number) => (x - y) * 20;
 export const sy = (x: number, y: number, z = 0) => (x + y) * 10 - z * 22;
 /** The tile at a point in the drawing. */
-export const onMap = (left: number, top: number): At => ({ x: (left / 20 + top / 10) / 2, y: (top / 10 - left / 20) / 2 });
+export const onMap = (left: number, top: number): At => ({
+  x: (left / 20 + top / 10) / 2,
+  y: (top / 10 - left / 20) / 2,
+});
 
 export const FRAME = { x: -290, y: -330, w: 580, h: 1010 };
 
@@ -31,13 +34,26 @@ const HEADS: Record<Person, [number, number]> = {
   mark: [-134, 471],
   skye: above(SKYE.x, SKYE.y),
 };
-const SITS: Partial<Record<Person, Seat>> = { kris: "desk", priya: "office", morag: "risk", dev: "risk", ruth: "board", euan: "board", catriona: "board", fiona: "board", alasdair: "board" };
+const SITS: Partial<Record<Person, Seat>> = {
+  kris: "desk",
+  priya: "office",
+  morag: "risk",
+  dev: "risk",
+  ruth: "board",
+  euan: "board",
+  catriona: "board",
+  fiona: "board",
+  alasdair: "board",
+};
 /** Anyone who hasn't got a desk yet comes to yours */
 const DOOR = above(YOURS.x, YOURS.y);
-export const headOf = (who: Person, seats: readonly Seat[]) => (SITS[who] && !seats.includes(SITS[who]) ? DOOR : HEADS[who]);
+export const headOf = (who: Person, seats: readonly Seat[]) =>
+  SITS[who] && !seats.includes(SITS[who]) ? DOOR : HEADS[who];
 
 /** The middle of someone, from the place above their head or from where they're drawn. */
-export const onFoot = Object.assign(([left, top]: Spot): Spot => [left, top + 24], { at: (x: number, y: number): Spot => onFoot(above(x, y)) });
+export const onFoot = Object.assign(([left, top]: Spot): Spot => [left, top + 24], {
+  at: (x: number, y: number): Spot => onFoot(above(x, y)),
+});
 
 /** Sheep that can be tapped. The far ones are off the side of a phone. */
 export const NEAR_SHEEP = [
@@ -56,7 +72,10 @@ export const NEAR_SHEEP = [
 ];
 
 /** Where each thing would go, for the plus sign on its plot. */
-export const PLOTS: Record<Seat | "plant" | "battery" | "homes" | "sea" | "park", [number, number]> = {
+export const PLOTS: Record<
+  Seat | "plant" | "battery" | "homes" | "sea" | "park",
+  [number, number]
+> = {
   desk: [sx(10.7, 6), sy(10.7, 6)],
   office: [sx(2.9, 7.2), sy(2.9, 7.2)],
   risk: [sx(4.1, 11.7), sy(4.1, 11.7)],
@@ -77,5 +96,8 @@ export const FARM_PLOTS: [number, number][] = [
 /** Turns a point in the drawing into a place over it, however big it's been drawn. The box round it has to be a size container. */
 export const pin = ([left, top]: [number, number]) => {
   const unit = `min(100cqw / ${FRAME.w}, 100cqh / ${FRAME.h})`;
-  return { left: `calc(50% + ${left - FRAME.x - FRAME.w / 2} * ${unit})`, top: `calc(50% + ${top - FRAME.y - FRAME.h / 2} * ${unit})` };
+  return {
+    left: `calc(50% + ${left - FRAME.x - FRAME.w / 2} * ${unit})`,
+    top: `calc(50% + ${top - FRAME.y - FRAME.h / 2} * ${unit})`,
+  };
 };

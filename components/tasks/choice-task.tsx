@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+
 import { Rich } from "@/components/rich";
 import { Go, Verdict, type Tone } from "@/components/ui";
 import type { Answer } from "@/lib/marking";
@@ -10,13 +11,21 @@ import type { Option, TaskOf } from "@/lib/tasks";
 const worth = (o: Option) => Object.values(o.marks).reduce((a, b) => a + b, 0);
 const bestOf = (options: Option[]) => options.reduce((b, o) => (worth(o) > worth(b) ? o : b));
 /** A steady order for each task, so the best answer isn't always in the same place. */
-const order = (id: string, options: Option[]) => shuffle(options.map((_, i) => i), random(hash(id)));
+const order = (id: string, options: Option[]) =>
+  shuffle(
+    options.map((_, i) => i),
+    random(hash(id)),
+  );
 
 function toneOf(options: Option[], picked: Option): Tone {
   if (picked === bestOf(options)) return "good";
   return Math.max(picked.marks.judgement ?? 0, picked.marks.numbers ?? 0) > 0 ? "fair" : "bad";
 }
-const TITLES: Record<Tone, string> = { good: "The right call", fair: "Partly there", bad: "That’s a problem" };
+const TITLES: Record<Tone, string> = {
+  good: "The right call",
+  fair: "Partly there",
+  bad: "That’s a problem",
+};
 
 function Reply({ options, picked }: { options: Option[]; picked: Option }) {
   const tone = toneOf(options, picked);
@@ -37,7 +46,15 @@ function Reply({ options, picked }: { options: Option[]; picked: Option }) {
 
 const OPTION = "w-full rounded-xl border-2 px-4 py-3 text-left";
 
-export function ChoiceTask({ task, answer, onAnswer }: { task: TaskOf<"choice">; answer?: Answer; onAnswer: (a: Answer) => void }) {
+export function ChoiceTask({
+  task,
+  answer,
+  onAnswer,
+}: {
+  task: TaskOf<"choice">;
+  answer?: Answer;
+  onAnswer: (a: Answer) => void;
+}) {
   const picked = answer?.picks?.[0];
   if (picked !== undefined && task.options[picked])
     return (
@@ -49,7 +66,12 @@ export function ChoiceTask({ task, answer, onAnswer }: { task: TaskOf<"choice">;
   return (
     <div className="flex flex-col gap-2.5">
       {order(task.id, task.options).map((i) => (
-        <button key={i} type="button" onClick={() => onAnswer({ picks: [i] })} className={`${OPTION} border-edge hover:border-chart hover:bg-soft`}>
+        <button
+          key={i}
+          type="button"
+          onClick={() => onAnswer({ picks: [i] })}
+          className={`${OPTION} border-edge hover:border-chart hover:bg-soft`}
+        >
           {task.options[i].text}
         </button>
       ))}
@@ -58,7 +80,15 @@ export function ChoiceTask({ task, answer, onAnswer }: { task: TaskOf<"choice">;
 }
 
 /** A short report, put together a sentence at a time. */
-export function NoteTask({ task, answer, onAnswer }: { task: TaskOf<"note">; answer?: Answer; onAnswer: (a: Answer) => void }) {
+export function NoteTask({
+  task,
+  answer,
+  onAnswer,
+}: {
+  task: TaskOf<"note">;
+  answer?: Answer;
+  onAnswer: (a: Answer) => void;
+}) {
   const [picks, setPicks] = useState<(number | null)[]>(() => task.slots.map(() => null));
   if (answer?.picks)
     return (
@@ -85,13 +115,23 @@ export function NoteTask({ task, answer, onAnswer }: { task: TaskOf<"note">; ans
         <fieldset key={s.ask} className="flex flex-col gap-2">
           <legend className="mb-2 text-lg font-bold">{s.ask}</legend>
           {order(`${task.id}${i}`, s.options).map((o) => (
-            <button key={o} type="button" aria-pressed={picks[i] === o} onClick={() => setPicks(picks.map((p, j) => (j === i ? o : p)))} className={`${OPTION} ${picks[i] === o ? "border-chart bg-soft" : "border-edge hover:border-chart"}`}>
+            <button
+              key={o}
+              type="button"
+              aria-pressed={picks[i] === o}
+              onClick={() => setPicks(picks.map((p, j) => (j === i ? o : p)))}
+              className={`${OPTION} ${picks[i] === o ? "border-chart bg-soft" : "border-edge hover:border-chart"}`}
+            >
               {s.options[o].text}
             </button>
           ))}
         </fieldset>
       ))}
-      <Go className="self-start" disabled={picks.includes(null)} onClick={() => onAnswer({ picks: picks.map((p) => p ?? 0) })}>
+      <Go
+        className="self-start"
+        disabled={picks.includes(null)}
+        onClick={() => onAnswer({ picks: picks.map((p) => p ?? 0) })}
+      >
         Send it
       </Go>
     </div>

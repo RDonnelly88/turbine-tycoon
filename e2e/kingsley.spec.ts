@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+
 import { buy, deal, newKingsley, tick, type Buy, type Kingsley } from "../lib/kingsley/company";
 import { DATED, taskFor } from "../lib/kingsley/jobs";
 import { nextDay } from "../lib/kingsley/run";
@@ -6,16 +7,20 @@ import { FREEZE } from "../lib/kingsley/year";
 import { doTask } from "./play";
 
 const KEY = "spark-spread.kelpie";
-const saved = (page: Page): Promise<Kingsley> => page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), KEY);
+const saved = (page: Page): Promise<Kingsley> =>
+  page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), KEY);
 
 /** Opens the game as it would be for someone who's already been playing. */
 async function openAt(page: Page, s: Kingsley, kept: Kingsley | null = null) {
   await page.clock.install();
   await page.goto("/about");
-  await page.evaluate(([a, b]) => {
-    localStorage.setItem("spark-spread.kelpie", a);
-    localStorage.setItem("spark-spread.kept", b);
-  }, [JSON.stringify(s), JSON.stringify(kept)]);
+  await page.evaluate(
+    ([a, b]) => {
+      localStorage.setItem("spark-spread.kelpie", a);
+      localStorage.setItem("spark-spread.kept", b);
+    },
+    [JSON.stringify(s), JSON.stringify(kept)],
+  );
   await page.goto("/play");
   await expect(page.getByLabel("How Kingsley stands")).toBeVisible();
 }
@@ -23,17 +28,32 @@ async function openAt(page: Page, s: Kingsley, kept: Kingsley | null = null) {
 /** A well-built company on some day of the year, with nobody waiting. */
 function grown(day: number, cash = 40): Kingsley {
   let s: Kingsley = { ...newKingsley(1), cash: 500 };
-  for (const what of ["farm", "farm", "desk", "office", "risk", "board", "plant", "homes", "homes"] as Buy[]) s = buy(s, what);
+  for (const what of [
+    "farm",
+    "farm",
+    "desk",
+    "office",
+    "risk",
+    "board",
+    "plant",
+    "homes",
+    "homes",
+  ] as Buy[])
+    s = buy(s, what);
   s = deal(s, 50);
   while (s.day < day) s = { ...nextDay(s), live: [], trust: 80, cash, notices: [] };
   return s;
 }
 
-test("a new company: help someone, build, sell some winter, and come back to it later", async ({ page }) => {
+test("a new company: help someone, build, sell some winter, and come back to it later", async ({
+  page,
+}) => {
   await page.clock.install();
   await page.goto("/");
   await page.getByRole("link", { name: "Play", exact: true }).last().click();
-  await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toContainText("from today you run it");
+  await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toContainText(
+    "from today you run it",
+  );
   // Nothing moves until they're ready
   await page.clock.runFor(5000);
   expect((await saved(page)).day).toBe(0);
@@ -60,7 +80,10 @@ test("a new company: help someone, build, sell some winter, and come back to it 
   await expect(skye).toContainText("you’ll need a trading desk");
   await skye.getByRole("button", { name: "Open Build" }).click();
   await page.getByRole("button", { name: /^Trading desk, / }).click();
-  await page.getByRole("dialog", { name: "Meet Kris" }).getByRole("button", { name: "Open Trade" }).click();
+  await page
+    .getByRole("dialog", { name: "Meet Kris" })
+    .getByRole("button", { name: "Open Trade" })
+    .click();
   await page.getByRole("button", { name: "Sell 20 MW", exact: true }).click();
   await expect(page.getByText(/^Sold 20 MW at £/)).toBeVisible();
   await page.keyboard.press("Escape");
@@ -95,7 +118,10 @@ test("the tutorial leads to a first sale, with the clock stopped", async ({ page
   await expect(coach).toContainText("Hire some traders");
   await page.getByRole("button", { name: "Build", exact: true }).click();
   await page.getByRole("button", { name: /^Trading desk, / }).click();
-  await page.getByRole("dialog", { name: "Meet Kris" }).getByRole("button", { name: "Back to work" }).click();
+  await page
+    .getByRole("dialog", { name: "Meet Kris" })
+    .getByRole("button", { name: "Back to work" })
+    .click();
   await expect(coach).toContainText("Make your first sale");
   await page.getByRole("button", { name: "Trade", exact: true }).click();
   const change = page.getByLabel("What a change in the price would do");
@@ -121,10 +147,14 @@ test("the tutorial leads to a first sale, with the clock stopped", async ({ page
   await expect(coach).toBeHidden();
 });
 
-test("the month ends with the accounts, and the clock waits for them to be read", async ({ page }) => {
+test("the month ends with the accounts, and the clock waits for them to be read", async ({
+  page,
+}) => {
   await openAt(page, grown(90));
   await page.clock.runFor(1600);
-  await expect(page.getByRole("dialog", { name: "June at Kingsley" })).toContainText("Change in cash");
+  await expect(page.getByRole("dialog", { name: "June at Kingsley" })).toContainText(
+    "Change in cash",
+  );
   await page.clock.runFor(8000);
   expect((await saved(page)).day).toBe(91);
   await page.getByRole("button", { name: "On to July" }).click();
@@ -146,16 +176,27 @@ test("the freeze, played well, all the way to the end", async ({ page }) => {
     if (kind === "job") {
       const task = taskFor(s, which)!;
       await doTask(page, task);
-      await page.getByRole("dialog").getByRole("button", { name: task.kind === "scene" ? "Right" : "Back to work" }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: task.kind === "scene" ? "Right" : "Back to work" })
+        .click();
       answered++;
-    } else if (["cash", "cover", "var", "warned", "thawed", "low", "rescued"].includes(kind)) await page.getByRole("button", { name: "Back to work" }).click();
-    else if (kind === "month") await page.getByRole("button", { name: /^On to|^See how it ended/ }).click();
+    } else if (["cash", "cover", "var", "warned", "thawed", "low", "rescued"].includes(kind))
+      await page.getByRole("button", { name: "Back to work" }).click();
+    else if (kind === "month")
+      await page.getByRole("button", { name: /^On to|^See how it ended/ }).click();
     else await page.clock.runFor(400);
-    await expect(async () => expect((await saved(page)).notices.length === 0 || (await page.getByRole("dialog").count()) > 0).toBe(true)).toPass({ timeout: 5000 });
+    await expect(async () =>
+      expect(
+        (await saved(page)).notices.length === 0 || (await page.getByRole("dialog").count()) > 0,
+      ).toBe(true),
+    ).toPass({ timeout: 5000 });
     expect(errors).toEqual([]);
   }
   expect(answered).toBeGreaterThan(7);
-  await expect(page.getByRole("dialog", { name: /^Kingsley came through|singing about this one/ })).toBeVisible();
+  await expect(
+    page.getByRole("dialog", { name: /^Kingsley came through|singing about this one/ }),
+  ).toBeVisible();
   await expect(page.getByRole("dialog")).toContainText("Kingsley’s worth");
   await expect(page.getByRole("dialog")).toContainText("How you got through the freeze");
   await expect(page.getByRole("dialog")).toContainText("What saved you");
@@ -172,7 +213,10 @@ test("getting ready for the freeze, a month at a time", async ({ page }) => {
   const plan = page.getByRole("dialog", { name: "What if it freezes?" });
   await expect(plan).toContainText("On a freezing, still day");
   const before = await saved(page);
-  await plan.getByRole("button", { name: /, £[\d.]+m$/ }).first().click();
+  await plan
+    .getByRole("button", { name: /, £[\d.]+m$/ })
+    .first()
+    .click();
   await expect(plan).toBeHidden();
   const after = await saved(page);
   expect(after.ready).toHaveLength(1);
@@ -180,10 +224,14 @@ test("getting ready for the freeze, a month at a time", async ({ page }) => {
   // It's in the rules, whenever they want to know how they'd do
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("button", { name: /^The rules/ }).click();
-  await expect(page.getByRole("dialog", { name: "The rules" })).toContainText("On a freezing day with no wind");
+  await expect(page.getByRole("dialog", { name: "The rules" })).toContainText(
+    "On a freezing day with no wind",
+  );
 });
 
-test("each day of the freeze says what was promised, what it was made of and what it cost", async ({ page }) => {
+test("each day of the freeze says what was promised, what it was made of and what it cost", async ({
+  page,
+}) => {
   await openAt(page, { ...grown(FREEZE - 4, 60), sold: 150, live: [] });
   await expect(page.getByRole("heading", { name: "4 days until the freeze" })).toBeVisible();
   let s = { ...grown(FREEZE - 4, 60), sold: 150 };
@@ -228,23 +276,36 @@ test("everything in the menus opens, and says what’s missing", async ({ page }
   await expect(page.getByRole("dialog", { name: "Ideas" })).toContainText("0 know-how");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Accounts" }).click();
-  await expect(page.getByRole("dialog", { name: "Accounts" })).toContainText("Nobody’s working it out");
+  await expect(page.getByRole("dialog", { name: "Accounts" })).toContainText(
+    "Nobody’s working it out",
+  );
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Trade", exact: true }).click();
   await page.getByRole("button", { name: "See what it costs" }).click();
-  await expect(page.getByRole("dialog", { name: "Build and hire" })).toContainText("Not enough cash");
+  await expect(page.getByRole("dialog", { name: "Build and hire" })).toContainText(
+    "Not enough cash",
+  );
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("link", { name: "Learn the ropes" }).click();
   await expect(page.getByRole("heading", { name: "Learn the ropes", level: 1 })).toBeVisible();
 });
 
-test("a link gives everyone the same year, and asks before taking the place of one", async ({ page }) => {
+test("a link gives everyone the same year, and asks before taking the place of one", async ({
+  page,
+}) => {
   await page.clock.install();
   await page.goto("/play?year=abc&start=breezy&beat=156");
-  await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toContainText("They finished on £156m");
+  await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toContainText(
+    "They finished on £156m",
+  );
   await expect(page).toHaveURL(/\/play$/);
-  expect(await saved(page)).toMatchObject({ seed: Number.parseInt("abc", 36), start: "breezy", beat: 156, farms: 3 });
+  expect(await saved(page)).toMatchObject({
+    seed: Number.parseInt("abc", 36),
+    start: "breezy",
+    beat: 156,
+    farms: 3,
+  });
 
   const mine = { ...grown(100), beat: undefined };
   await openAt(page, mine);
@@ -266,13 +327,17 @@ test("the five-minute game starts at New Year, straight from the front page", as
   await page.clock.install();
   await page.goto("/");
   await page.getByRole("link", { name: /five minutes/ }).click();
-  await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toContainText("Happy New Year");
+  await expect(page.getByRole("dialog", { name: "Welcome to Kingsley" })).toContainText(
+    "Happy New Year",
+  );
   expect(await saved(page)).toMatchObject({ day: 275, start: "winter", farms: 2 });
   await page.getByRole("button", { name: "Skip that and start work" }).click();
   await expect(page.getByRole("button", { name: /help Isla/ })).toBeVisible();
 });
 
-test("a company with no power stations can buy the winter, and isn’t taught to sell it", async ({ page }) => {
+test("a company with no power stations can buy the winter, and isn’t taught to sell it", async ({
+  page,
+}) => {
   await page.clock.install();
   await page.goto("/play?start=homes");
   const hello = page.getByRole("dialog", { name: "Welcome to Kingsley" });
@@ -317,10 +382,15 @@ test("a note can be sent, and isn’t lost if it doesn’t get there", async ({ 
   answer = 204;
   await send.click();
   await expect(page.getByText("Sent. Thank you!")).toBeVisible();
-  expect(notes).toEqual([{ text: "More sheep, please", page: "/about" }, { text: "More sheep, please", page: "/about" }]);
+  expect(notes).toEqual([
+    { text: "More sheep, please", page: "/about" },
+    { text: "More sheep, please", page: "/about" },
+  ]);
 });
 
-test("everyone can be tapped, the cat keeps count, and a sheep can be in the way", async ({ page }) => {
+test("everyone can be tapped, the cat keeps count, and a sheep can be in the way", async ({
+  page,
+}) => {
   const s = grown(23);
   await openAt(page, { ...s, live: [{ id: "s-sheep", due: null }] });
   await page.getByRole("button", { name: "Pause" }).click();
@@ -346,7 +416,11 @@ test("everyone can be tapped, the cat keeps count, and a sheep can be in the way
 });
 
 test("the tannoy has its say, and the year ends with awards", async ({ page }) => {
-  await openAt(page, { ...grown(40), news: [{ day: 30, text: "Old news" }], said: { day: 38, text: "There’s cake in the kitchen.", had: [4] } });
+  await openAt(page, {
+    ...grown(40),
+    news: [{ day: 30, text: "Old news" }],
+    said: { day: 38, text: "There’s cake in the kitchen.", had: [4] },
+  });
   await expect(page.getByText("There’s cake in the kitchen.")).toBeVisible();
   await expect(page.getByText("Old news")).toBeHidden();
   await openAt(page, { ...grown(320), over: "done", notices: ["end"], pats: 12 });
@@ -354,9 +428,30 @@ test("the tannoy has its say, and the year ends with awards", async ({ page }) =
   await expect(page.getByText("Friend to All Animals")).toBeVisible();
 });
 
-test("it says where the cash is going: on the screen, in the accounts and when dealing", async ({ page }) => {
-  const s: Kingsley = { ...grown(60), sold: 60, soldAt: 120, cash: 2.6, flags: [], notices: ["cash"] };
-  s.month = { ...s.month, wind: 3, costs: -2, plant: 0, homes: 0, battery: 0, other: 0, hedge: 0.5, margin: -1.5, spent: -4, loans: 0 };
+test("it says where the cash is going: on the screen, in the accounts and when dealing", async ({
+  page,
+}) => {
+  const s: Kingsley = {
+    ...grown(60),
+    sold: 60,
+    soldAt: 120,
+    cash: 2.6,
+    flags: [],
+    notices: ["cash"],
+  };
+  s.month = {
+    ...s.month,
+    wind: 3,
+    costs: -2,
+    plant: 0,
+    homes: 0,
+    battery: 0,
+    other: 0,
+    hedge: 0.5,
+    margin: -1.5,
+    spent: -4,
+    loans: 0,
+  };
   await openAt(page, s);
   const why = page.getByRole("dialog", { name: "Where’s your cash going?" });
   await expect(why).toContainText("the exchange has taken £1m");
@@ -365,9 +460,13 @@ test("it says where the cash is going: on the screen, in the accounts and when d
   await expect(why).toContainText("It always comes to £90");
   await why.getByRole("button", { name: "Back to work" }).click();
   await page.getByRole("button", { name: "Pause" }).click();
-  await page.getByRole("button", { name: /running \+£1\.0m exchange −£1\.0m built −£4\.0m/ }).click();
+  await page
+    .getByRole("button", { name: /running \+£1\.0m exchange −£1\.0m built −£4\.0m/ })
+    .click();
   const accounts = page.getByRole("dialog", { name: "Accounts" });
-  await expect(accounts).toContainText("Your cash went down £4m: the business brought in £1m, the exchange took £1m on your winter deals and you spent £4m on building and hiring.");
+  await expect(accounts).toContainText(
+    "Your cash went down £4m: the business brought in £1m, the exchange took £1m on your winter deals and you spent £4m on building and hiring.",
+  );
   await expect(accounts).toContainText("Profit was £1.5m.");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Build", exact: true }).click();
@@ -375,7 +474,9 @@ test("it says where the cash is going: on the screen, in the accounts and when d
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Trade", exact: true }).click();
   await page.getByRole("button", { name: "Buy 20 MW" }).click();
-  await expect(page.getByText(/You (made|lost) £.* on that part, and .* already paid/)).toBeVisible();
+  await expect(
+    page.getByText(/You (made|lost) £.* on that part, and .* already paid/),
+  ).toBeVisible();
   await expect(page.getByText(/^you pay £/)).toBeVisible();
 });
 
@@ -397,16 +498,32 @@ test("it says how homes make money, and what makes it safer", async ({ page }) =
   await expect(how).toContainText("You make today£57k");
 });
 
-test("the rules are explained when they start to matter, and are always in the menu", async ({ page }) => {
-  await openAt(page, { ...grown(110), sold: 0, homes: 0, plant: false, flags: [], ideas: [], notices: ["cover", "var"] });
+test("the rules are explained when they start to matter, and are always in the menu", async ({
+  page,
+}) => {
+  await openAt(page, {
+    ...grown(110),
+    sold: 0,
+    homes: 0,
+    plant: false,
+    flags: [],
+    ideas: [],
+    notices: ["cover", "var"],
+  });
   const cover = page.getByRole("dialog", { name: "How much of the winter’s covered?" });
-  await expect(cover).toContainText("Ruth checks on Sat 1 Aug, and wants 40% to 100%. Sell 70 MW in Trade by then, or it’ll cost you 3 trust.");
+  await expect(cover).toContainText(
+    "Ruth checks on Sat 1 Aug, and wants 40% to 100%. Sell 70 MW in Trade by then, or it’ll cost you 3 trust.",
+  );
   await cover.getByRole("button", { name: "Open Trade" }).click();
   const risk = page.getByRole("dialog", { name: "How much could you lose?" });
-  await expect(page.getByRole("dialog", { name: "Trade", exact: true })).toContainText("Sell 70 MW in Trade by then");
+  await expect(page.getByRole("dialog", { name: "Trade", exact: true })).toContainText(
+    "Sell 70 MW in Trade by then",
+  );
   await page.getByRole("button", { name: "Sell 50 MW" }).click();
   await page.getByRole("button", { name: "Sell 20 MW" }).click();
-  await expect(page.getByRole("dialog", { name: "Trade", exact: true })).toContainText("You’re there.");
+  await expect(page.getByRole("dialog", { name: "Trade", exact: true })).toContainText(
+    "You’re there.",
+  );
   await page.keyboard.press("Escape");
   await expect(risk).toContainText("You’d lose£1.");
   await expect(risk).toContainText("You’re inside the limit. Morag next checks on Wed 22 Jul.");
@@ -415,7 +532,14 @@ test("the rules are explained when they start to matter, and are always in the m
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("button", { name: "The rules, and how you’re doing" }).click();
   const rules = page.getByRole("dialog", { name: "The rules" });
-  for (const rule of ["Don’t run out of cash", "Keep people’s trust", "Cover enough of the winter, but not too much", "Don’t bet too much on the price", "Get to the end of February"]) await expect(rules.getByRole("heading", { name: rule })).toBeVisible();
+  for (const rule of [
+    "Don’t run out of cash",
+    "Keep people’s trust",
+    "Cover enough of the winter, but not too much",
+    "Don’t bet too much on the price",
+    "Get to the end of February",
+  ])
+    await expect(rules.getByRole("heading", { name: rule })).toBeVisible();
   await rules.getByRole("button", { name: "Back to work" }).click();
   await page.getByRole("button", { name: "Accounts", exact: true }).click();
   await expect(page.getByText(/You’re inside the limit\. Morag next checks/)).toBeVisible();
@@ -424,10 +548,19 @@ test("the rules are explained when they start to matter, and are always in the m
 test("everyone says hello once, and you’ve a desk of your own", async ({ page }) => {
   await openAt(page, { ...newKingsley(1), cash: 80, notices: [] });
   await page.getByRole("button", { name: "Pause" }).click();
-  for (const [what, title] of [["Middle office", "Meet Priya"], ["Boardroom", "Meet the board"], ["Firehill gas plant", "Meet Mark"], ["Battery", "The battery’s in"], ["Risk team", "How much could you lose?"]]) {
+  for (const [what, title] of [
+    ["Middle office", "Meet Priya"],
+    ["Boardroom", "Meet the board"],
+    ["Firehill gas plant", "Meet Mark"],
+    ["Battery", "The battery’s in"],
+    ["Risk team", "How much could you lose?"],
+  ]) {
     await page.getByRole("button", { name: "Build", exact: true }).click();
     await page.getByRole("button", { name: new RegExp(`^${what}, £`) }).click();
-    await page.getByRole("dialog", { name: title }).getByRole("button", { name: "Back to work" }).click();
+    await page
+      .getByRole("dialog", { name: title })
+      .getByRole("button", { name: "Back to work" })
+      .click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
   for (const who of ["Skye", "Mark"]) {
@@ -446,7 +579,9 @@ function onTheDay(id: string, more: Partial<Kingsley> = {}): Kingsley {
   return { ...s, facts: { ...s.facts, [id]: j.facts!(s) }, live: [{ id, due: day + 8 }] };
 }
 
-test("a CfD’s won with a low enough bid, and then it’s covered and paid the same every day", async ({ page }) => {
+test("a CfD’s won with a low enough bid, and then it’s covered and paid the same every day", async ({
+  page,
+}) => {
   const s = onTheDay("c-round", { flags: ["met:farm", "told:cover", "told:var", "told:cash"] });
   const strike = s.facts["c-round"][1];
   await openAt(page, s);
@@ -459,7 +594,9 @@ test("a CfD’s won with a low enough bid, and then it’s covered and paid the 
   await expect.poll(async () => (await saved(page)).cfd).toBe(strike);
   expect((await saved(page)).farms).toBe(3);
   await page.getByRole("button", { name: "Accounts", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Accounts" })).toContainText(`One of your wind farms gets £${strike} a MWh`);
+  await expect(page.getByRole("dialog", { name: "Accounts" })).toContainText(
+    `One of your wind farms gets £${strike} a MWh`,
+  );
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Trade", exact: true }).click();
   const trade = page.getByRole("dialog", { name: "Trade", exact: true });
@@ -473,11 +610,24 @@ test("the grid rings, and pays a fair price", async ({ page }) => {
   await page.getByRole("button", { name: /^The grid’s rung/ }).click({ force: true });
   await page.getByText(/it only has to cover the bother/).click();
   await expect(page.getByRole("dialog")).toContainText("+£9k");
-  await expect(page.getByRole("dialog")).toContainText("That’s £9k for an afternoon’s sheep-watching");
+  await expect(page.getByRole("dialog")).toContainText(
+    "That’s £9k for an afternoon’s sheep-watching",
+  );
 });
 
-test("running out of cash once gets a loan from Ruth, and says what to do about it", async ({ page }) => {
-  const s = nextDay({ ...grown(100), cash: -9, sold: 120, seats: ["desk", "office"], ideas: [], flags: ["told:cash", "told:cover", "told:var", "met:farm"], notices: [], live: [] });
+test("running out of cash once gets a loan from Ruth, and says what to do about it", async ({
+  page,
+}) => {
+  const s = nextDay({
+    ...grown(100),
+    cash: -9,
+    sold: 120,
+    seats: ["desk", "office"],
+    ideas: [],
+    flags: ["told:cash", "told:cover", "told:var", "met:farm"],
+    notices: [],
+    live: [],
+  });
   await openAt(page, s);
   const loan = page.getByRole("dialog", { name: "Ruth’s lent you some money" });
   await expect(loan).toContainText("I can only do it once");
@@ -488,7 +638,14 @@ test("running out of cash once gets a loan from Ruth, and says what to do about 
 });
 
 test("Kris says why it’s only the winter, and Trade does too until it comes", async ({ page }) => {
-  await openAt(page, { ...newKingsley(1), day: 20, notices: [], live: [], lesson: null, flags: ["met:farm"] });
+  await openAt(page, {
+    ...newKingsley(1),
+    day: 20,
+    notices: [],
+    live: [],
+    lesson: null,
+    flags: ["met:farm"],
+  });
   await page.getByRole("button", { name: "Pause" }).click();
   await page.getByRole("button", { name: "Build", exact: true }).click();
   await page.getByRole("button", { name: "Trading desk, £1m" }).click();
@@ -505,7 +662,10 @@ test("Kris says why it’s only the winter, and Trade does too until it comes", 
 });
 
 test("Trade says whether to buy or sell, going by what you’ve got", async ({ page }) => {
-  for (const [sold, row] of [[0, /You’ve power to spare/], [300, /You’ve promised too much/]] as const) {
+  for (const [sold, row] of [
+    [0, /You’ve power to spare/],
+    [300, /You’ve promised too much/],
+  ] as const) {
     await openAt(page, { ...grown(100), sold });
     await page.getByRole("button", { name: "Trade", exact: true }).click();
     const trade = page.getByRole("dialog", { name: "Trade", exact: true });

@@ -36,14 +36,26 @@ const pennies = (n: number) => Math.round(n * 100) / 100;
 
 export const gasOn = (day: number, p: Period) => GAS[p][day];
 export const carbonOn = (day: number, p: Period) => pennies(CARBON[day] * CARRY[p]);
-export const powerOn = (day: number, p: Period) => pennies(gasLeg(gasOn(day, p)) + carbonLeg(carbonOn(day, p), PERIODS[p].support) + SPARK[p][day]);
-export const sparkOn = (day: number, p: Period) => cleanSpark(powerOn(day, p), gasOn(day, p), carbonOn(day, p), PERIODS[p].support);
+export const powerOn = (day: number, p: Period) =>
+  pennies(gasLeg(gasOn(day, p)) + carbonLeg(carbonOn(day, p), PERIODS[p].support) + SPARK[p][day]);
+export const sparkOn = (day: number, p: Period) =>
+  cleanSpark(powerOn(day, p), gasOn(day, p), carbonOn(day, p), PERIODS[p].support);
 
 /** The morning screen: every price, and how far it moved. */
 export function screen(day: number) {
   return PERIOD_KEYS.map((p) => {
-    const row = (f: (d: number, p: Period) => number) => ({ now: f(day, p), move: f(day, p) - f(day - 1, p) });
-    return { key: p, name: PERIODS[p].name, power: row(powerOn), gas: row(gasOn), carbon: row(carbonOn), spark: row(sparkOn) };
+    const row = (f: (d: number, p: Period) => number) => ({
+      now: f(day, p),
+      move: f(day, p) - f(day - 1, p),
+    });
+    return {
+      key: p,
+      name: PERIODS[p].name,
+      power: row(powerOn),
+      gas: row(gasOn),
+      carbon: row(carbonOn),
+      spark: row(sparkOn),
+    };
   });
 }
 

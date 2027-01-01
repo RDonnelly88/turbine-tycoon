@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+
 import { ABOUT } from "@/lib/site";
 
 /** What a phone needs to put the site on its home screen and open it like an app. */
