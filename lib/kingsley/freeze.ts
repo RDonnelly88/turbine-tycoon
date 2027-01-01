@@ -1,6 +1,6 @@
 import {
+  type MEASURES,
   LINE_KEYS,
-  MEASURES,
   OPTION,
   SEA,
   TARIFF,
@@ -163,17 +163,19 @@ function helped(s: Kingsley, days: ColdDay[], by: Record<Line, number>, option: 
   ];
   const said = all
     .filter((a) => a.is >= 0.3)
-    .sort((a, b) => b.is - a.is)
+    .toSorted((a, b) => b.is - a.is)
     .slice(0, 3)
     .map((a) => a.text);
-  if (had("letter") && s.sold > 0)
+  if (had("letter") && s.sold > 0) {
     said.push(
       "**The letter of credit** meant the exchange only took half of what it wanted, until the thaw.",
     );
-  if (!sum(days, (d) => d.short))
+  }
+  if (!sum(days, (d) => d.short)) {
     said.push(
       "You **never had to buy any power** on the worst days. You’d promised less than you could make.",
     );
+  }
   return said.length ? said : ["Luck, mostly. You’d nothing in place for a day with no wind."];
 }
 
@@ -191,10 +193,11 @@ function hurt(
   }: Pick<Reckoning, "held" | "low" | "worst" | "bought"> & { own: number; power: number },
 ): string[] {
   const said: string[] = [];
-  if (bought >= 0.05)
+  if (bought >= 0.05) {
     said.push(
       `**You’d promised more than you had.** On the worst day you owed ${num(worst.owed)} MW and had ${num(worst.owed - worst.short)}, so you bought the other ${num(worst.short)} at £${num(worst.power)}. Filling the gap cost **${inMillions(bought)}** over the freeze.`,
     );
+  }
   const more = worth(
     50 * days.length,
     power - (s.sold > 0 ? s.soldAt : year(s.seed)[FREEZE - 10].winter),
@@ -202,18 +205,20 @@ function hurt(
   said.push(
     `${s.sold > 0 ? "Every MW you sell ahead has to be there, whether it’s windy or not. " : ""}Selling **another 50 MW** ahead would have cost you about **${inMillions(more)}** more.`,
   );
-  if (!s.plant && !s.ready?.includes("option") && bought >= 1)
+  if (!s.plant && !s.ready?.includes("option") && bought >= 1) {
     said.push(
       `**Nothing stood in for the wind.** A gas plant, an option or more batteries would have taken the edge off, and so would ${s.sold > 0 ? "selling less" : "fewer homes"}.`,
     );
+  }
   if (held >= 0.5) {
     said.push(
       `**The exchange was holding ${inMillions(held)}** of your money at one point. ${s.over === "sold" ? "It would have come back. You couldn’t wait for it." : `It came back, as it does. ${own < 0.5 ? "But **without the bank’s money you’d have run out** before it did, and been leaning on Ruth." : own < 10 ? `But you got down to **${inMillions(own)}** of your own, and running out would have finished you before it did.` : `You’d **${inMillions(own)}** of your own left at the lowest, so you could wait for it. Someone with less couldn’t.`}`}`,
     );
-  } else if (low < 6)
+  } else if (low < 6) {
     said.push(
       `**You got down to ${inMillions(low)}.** One more bad day and Ruth would have been selling the boat.`,
     );
+  }
   return said;
 }
 

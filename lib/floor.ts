@@ -444,8 +444,9 @@ export function result(game: Game) {
   if (s.asset) {
     let g = newGame(game.scenario, game.seed);
     g = deal(g, s.start, "power", -s.asset.mw);
-    if (s.asset.runs === "if it pays")
+    if (s.asset.runs === "if it pays") {
       g = deal(deal(g, s.start, "gas", s.asset.mw), s.start, "carbon", s.asset.mw);
+    }
     allAtOnce += worth(g.trades, prices, s.hours);
   }
   return {

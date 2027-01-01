@@ -94,18 +94,17 @@ export function Rich({ children }: { children: string }) {
   // A link can't break across lines, so it keeps hold of any full stop or comma after it
   return children.split(/(\*\*.+?\*\*|\[\[.+?\]\][.,:;)]?)/g).map((part, i) => {
     // Bold can hold a link, so it's read again inside
-    if (part.startsWith("**"))
+    if (part.startsWith("**")) {
       return (
-        // oxlint-disable-next-line react/no-array-index-key
         <strong key={i}>
           <Rich>{part.slice(2, -2)}</Rich>
         </strong>
       );
+    }
     if (!part.startsWith("[[")) return part;
     const end = part.indexOf("]]");
     const [id, words] = part.slice(2, end).split("|");
     return (
-      // oxlint-disable-next-line react/no-array-index-key
       <span key={i} className="whitespace-nowrap">
         <button
           type="button"

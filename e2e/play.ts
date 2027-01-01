@@ -21,7 +21,7 @@ export async function openStep(page: Page, key: string) {
   await expect(page.getByRole("heading", { name: step(key).title, level: 1 })).toBeVisible();
 }
 export const openDay = (page: Page, d: Day) =>
-  page.getByRole("button", { name: new RegExp(d.title.replace(/[?]/g, "\\?")) }).click();
+  page.getByRole("button", { name: new RegExp(d.title.replaceAll(/[?]/g, "\\?")) }).click();
 
 /** The nearest guess the sliders can make that comes to £100. */
 function guessed(task: TaskOf<"split">) {
@@ -45,8 +45,9 @@ async function playGame(page: Page, task: TaskOf<"game">) {
       await deal("Sell");
     }
     if (task.scenario === "plant" && i < 6) await deal("Lock in");
-    if (task.scenario === "wind" && cover(await live()).total < 0.065 * i + 0.05)
+    if (task.scenario === "wind" && cover(await live()).total < 0.065 * i + 0.05) {
       await deal("Sell");
+    }
     await page.getByRole("button", { name: /^(Next month|Next day|Deliver|Last close)$/ }).click();
   }
   await expect(page.getByRole("heading", { name: /delivered$|^Twenty days done$/ })).toBeVisible();
@@ -73,29 +74,32 @@ export async function doTask(page: Page, task: Task) {
     await expect(page.getByText(/^(\d+) of \1 marks$/)).toBeVisible();
   }
   if (task.kind === "limits") {
-    for (const l of task.lines)
+    for (const l of task.lines) {
       await page
         .getByRole("group", { name: l.name })
         .getByRole("button", { name: l.status })
         .click();
+    }
     await page.getByRole("button", { name: "Sign it off" }).click();
     await expect(page.getByText(/^(\d+) of \1 right$/)).toBeVisible();
   }
   if (task.kind === "sort") {
-    for (const i of task.items)
+    for (const i of task.items) {
       await page
         .getByRole("group", { name: i.text, exact: true })
         .getByRole("button", { name: i.answer, exact: true })
         .click();
+    }
     await page.getByRole("button", { name: "That’s my answer" }).click();
     await expect(page.getByText(/^(\d+) of \1 right$/)).toBeVisible();
   }
   if (task.kind === "ticket") {
-    for (const f of task.fields)
+    for (const f of task.fields) {
       await page
         .getByRole("group", { name: f.name, exact: true })
         .getByRole("button", { name: f.answer, exact: true })
         .click();
+    }
     await page.getByRole("button", { name: "Book it" }).click();
     await expect(page.getByText(/^(\d+) of \1 right$/)).toBeVisible();
   }
@@ -104,30 +108,35 @@ export async function doTask(page: Page, task: Task) {
     await expect(page.getByText("That’s the one")).toBeVisible();
   }
   if (task.kind === "dispatch") {
-    for (const [i, on] of bestPlan(task).entries())
+    for (const [i, on] of bestPlan(task).entries()) {
       if (on) await main.getByRole("button", { name: BLOCKS[i] }).click();
+    }
     await page.getByRole("button", { name: /^(Run it like this|Leave it off all day)$/ }).click();
     await expect(page.getByText("The best there was")).toBeVisible();
   }
   if (task.kind === "split") {
-    for (const p of task.parts)
+    for (const p of task.parts) {
       await page
         .getByRole("slider", { name: p.name })
         .fill(String(guessed(task)[task.parts.indexOf(p)]));
+    }
     await page.getByRole("button", { name: "Show me the bill" }).click();
     await expect(page.getByText("Very close")).toBeVisible();
   }
   if (task.kind === "balance") {
     for (const [at, picked] of range(task.moments).best.entries()) {
       const m = task.moments[at];
-      if (task.moments.length > 1)
+      if (task.moments.length > 1) {
         await expect(main.getByRole("heading", { name: m.when })).toBeVisible();
-      for (const [i, o] of m.offers.entries())
-        if (takes(picked, i))
+      }
+      for (const [i, o] of m.offers.entries()) {
+        if (takes(picked, i)) {
           await main
             .getByRole("group", { name: `Offers in ${o.where}`, exact: true })
             .getByRole("button", { name: new RegExp(`^${o.name}`) })
             .click();
+        }
+      }
       await page.getByRole("button", { name: "Send the orders" }).click();
     }
     await expect(page.getByText("The cheapest there was")).toBeVisible();
@@ -138,8 +147,9 @@ export async function doTask(page: Page, task: Task) {
     await expect(page.getByText("The right call")).toBeVisible();
   }
   if (task.kind === "note") {
-    for (const s of task.slots)
+    for (const s of task.slots) {
       await main.getByRole("button", { name: best(s.options).text, exact: true }).click();
+    }
     await page.getByRole("button", { name: "Send it" }).click();
     await expect(page.getByText("The right call")).toHaveCount(task.slots.length);
   }
@@ -151,10 +161,11 @@ export const next = (page: Page) =>
 /** The tasks a player who gets everything right is given, having played these steps and no others. */
 export function perfectTasks(day: Day, played = STEPS) {
   const run: Run = { ...NEW_RUN, answers: {} };
-  for (const s of played)
+  for (const s of played) {
     for (const t of s.days.flatMap((d) => d.tasks)) {
       if (t.kind === "choice") run.answers[t.id] = { picks: [t.options.indexOf(best(t.options))] };
     }
+  }
   return tasksOn(run, day);
 }
 

@@ -136,11 +136,13 @@ export const Badge = ({ tone, children }: { tone: Tone; children: ReactNode }) =
   </span>
 );
 
+const NO_MARKS: number[] = [];
+
 /** How full something is, with marks on the way. */
 export function Bar({
   share,
   tone,
-  marks = [],
+  marks = NO_MARKS,
   label,
 }: {
   share: number;

@@ -39,10 +39,11 @@ export function watchPlace(onChange: () => void) {
 export const place = () => (here ??= wanted ?? saved());
 
 export function goTo(next: string) {
-  if (place() !== next)
+  if (place() !== next) {
     try {
       window.history.pushState({ place: next }, "");
     } catch {}
+  }
   here = next;
   for (const l of listeners) l();
   window.scrollTo(0, 0);

@@ -529,8 +529,9 @@ const WRITTEN: Silly[] = [
 export const sillyOnes = (s: Kingsley): string[] => {
   const [always, ...rest] = WRITTEN;
   const mine = [always];
-  for (const w of shuffle(rest, random(hash(`${s.seed}:silly`))))
+  for (const w of shuffle(rest, random(hash(`${s.seed}:silly`)))) {
     if (mine.length <= EACH && mine.every((m) => Math.abs(m.day - w.day) >= APART)) mine.push(w);
+  }
   return mine.map((w) => w.id);
 };
 

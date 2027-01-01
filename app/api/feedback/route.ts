@@ -19,8 +19,9 @@ const say = (status: number) => new Response(null, { status });
 export async function POST(request: Request) {
   // Only from the site's own pages
   const from = request.headers.get("origin");
-  if (!from || !URL.canParse(from) || new URL(from).host !== request.headers.get("host"))
+  if (!from || !URL.canParse(from) || new URL(from).host !== request.headers.get("host")) {
     return say(403);
+  }
   if (Number(request.headers.get("content-length") ?? 0) > MOST * 8) return say(413);
   const note = readNote(await request.json().catch(() => null));
   if (!note) return say(400);

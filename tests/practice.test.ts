@@ -51,13 +51,14 @@ const texts = (x: unknown): string[] =>
 function traded(scenario: ScenarioKey): Game {
   let g = newGame(scenario, 7);
   const [product] = PRODUCTS[scenario];
-  if (scenario === "desk")
+  if (scenario === "desk") {
     g = dealProduct(
       dealProduct(g, path(g)[0].prices, product, 10),
       path(g)[0].prices,
       product,
       -10,
     );
+  }
   while (!g.ended) {
     const behind =
       scenario === "wind"
@@ -72,16 +73,19 @@ function traded(scenario: ScenarioKey): Game {
 
 function perfect(t: Task): Answer {
   if (t.kind === "sum") return { tries: 1, given: t.answer };
-  if (t.kind === "recon")
+  if (t.kind === "recon") {
     return {
       causes: Object.fromEntries(t.deals.filter((d) => d.fault).map((d) => [d.id, d.fault!.cause])),
     };
-  if (t.kind === "limits")
+  }
+  if (t.kind === "limits") {
     return { statuses: Object.fromEntries(t.lines.map((l) => [l.id, l.status])) };
+  }
   if (t.kind === "stack") return { picks: [marginal(t)] };
   if (t.kind === "sort") return { said: Object.fromEntries(t.items.map((i) => [i.id, i.answer])) };
-  if (t.kind === "ticket")
+  if (t.kind === "ticket") {
     return { said: Object.fromEntries(t.fields.map((f) => [f.name, f.answer])) };
+  }
   if (t.kind === "dispatch") return { on: best(t) };
   if (t.kind === "split") return { picks: t.parts.map((p) => p.share) };
   if (t.kind === "balance") return { picks: range(t.moments).best };
@@ -101,12 +105,16 @@ function play(answer: (t: Task) => Answer): Run {
     answers: {},
     read: all.filter((t) => t.kind === "scene").map((t) => t.id),
   };
-  for (const d of DAYS)
+  for (const d of DAYS) {
     // Twice, as a task can depend on one just answered
-    for (let i = 0; i < 2; i++)
-      for (const t of tasksOn(run, d))
-        if (t.kind !== "scene" && !(t.id in run.answers))
+    for (let i = 0; i < 2; i++) {
+      for (const t of tasksOn(run, d)) {
+        if (t.kind !== "scene" && !(t.id in run.answers)) {
           run = { ...run, answers: { ...run.answers, [t.id]: answer(t) } };
+        }
+      }
+    }
+  }
   return run;
 }
 const choose = (run: Run, id: string, flag: string): Run => ({
@@ -150,16 +158,19 @@ describe("the steps", () => {
   it("gives every task its own id", () =>
     expect(new Set(all.map((t) => t.id)).size).toBe(all.length));
   it("links only to words in the glossary", () => {
-    for (const s of texts([DAYS, POLICY, SCENARIOS, TERMS]))
-      for (const [, id] of s.matchAll(/\[\[([^\]|]+)/g))
+    for (const s of texts([DAYS, POLICY, SCENARIOS, TERMS])) {
+      for (const [, id] of s.matchAll(/\[\[([^\]|]+)/g)) {
         expect(term(id), `${id} in "${s.slice(0, 60)}"`).toBeDefined();
+      }
+    }
   });
   it("has one best answer to every choice", () => {
-    for (const t of all)
+    for (const t of all) {
       for (const s of setsOf(t)) {
-        const scores = s.map(worth).sort((a, b) => b - a);
+        const scores = s.map(worth).toSorted((a, b) => b - a);
         expect(scores[0], t.id).toBeGreaterThan(scores[1]);
       }
+    }
   });
   it("doesn't give the best answer away by its length", () => {
     const longest = all.flatMap(setsOf).filter((s) => {
@@ -169,25 +180,31 @@ describe("the steps", () => {
     expect(longest.length / all.flatMap(setsOf).length).toBeLessThan(0.2);
   });
   it("marks deals as wrong only when the two sides differ", () => {
-    for (const t of all)
-      if (t.kind === "recon")
-        for (const d of t.deals)
+    for (const t of all) {
+      if (t.kind === "recon") {
+        for (const d of t.deals) {
           expect(JSON.stringify(d.system) !== JSON.stringify(d.paper), d.id).toBe(!!d.fault);
+        }
+      }
+    }
   });
   it("marks limits in line with the policy", () => {
-    for (const t of all)
-      if (t.kind === "limits")
+    for (const t of all) {
+      if (t.kind === "limits") {
         for (const l of t.lines) {
           if (l.limit.includes("%")) {
             const [low, high] = l.limit.replace("%", "").split("–").map(Number);
             expect(l.status, l.id).toBe(
               l.share * 100 >= low && l.share * 100 <= high ? "Within" : "Breach",
             );
-          } else
+          } else {
             expect(l.status, l.id).toBe(
               l.share > 1 ? "Breach" : l.share >= 0.8 ? "Early warning" : "Within",
             );
+          }
         }
+      }
+    }
   });
   it("starts inside its own hedge bands", () => {
     for (const p of Object.keys(OUTPUT) as (keyof typeof OUTPUT)[]) {
@@ -284,7 +301,7 @@ describe("balancing the grid", () => {
         ));
     for (const t of tasks) expect(stuck(t, []), t.id).toBe(false);
     // Even after taking the battery and the water in the first hour
-    const [evening] = tasks.filter((t) => t.moments.length > 1);
+    const evening = tasks.find((t) => t.moments.length > 1)!;
     expect(
       plans(evening.moments.slice(0, 1)).every(
         ([first]) => plans(evening.moments, [first]).length > 0,
@@ -307,17 +324,17 @@ describe("balancing the grid", () => {
     for (const t of tasks) {
       const costs = plans(t.moments)
         .map((p) => total(t.moments, p))
-        .sort((a, b) => a - b);
+        .toSorted((a, b) => a - b);
       expect(costs[1], t.id).toBeGreaterThan(costs[0]);
     }
-    const [evening] = tasks.filter((t) => t.moments.length > 1);
+    const evening = tasks.find((t) => t.moments.length > 1)!;
     const cheap = range(evening.moments).best;
     expect(usedUp(evening.moments, cheap.slice(0, 1)).size).toBe(0);
     expect(usedUp(evening.moments, cheap)).toContain("Pumped hydro");
     expect(mark(evening, { picks: range(evening.moments).worst }).got.numbers).toBe(0);
   });
   it("spends most of what a full wire costs on the far side", () => {
-    const [wire] = tasks.filter((t) => t.map);
+    const wire = tasks.find((t) => t.map)!;
     const [m] = wire.moments;
     const [cheap] = range(wire.moments).best;
     const spent = (where: string) =>
@@ -360,14 +377,16 @@ describe("sorting and tickets", () => {
     for (const t of all) {
       if (t.kind === "sort") {
         for (const i of t.items) expect(t.buckets, i.text).toContain(i.answer);
-        for (const b of t.buckets)
+        for (const b of t.buckets) {
           expect(
             t.items.some((i) => i.answer === b),
             `${t.id}: ${b}`,
           ).toBe(true);
+        }
       }
-      if (t.kind === "ticket")
+      if (t.kind === "ticket") {
         for (const f of t.fields) expect(f.options, f.name).toContain(f.answer);
+      }
     }
   });
 });
@@ -429,8 +448,9 @@ describe("the company", () => {
       "held",
       "drew",
       "closed",
-    ])
+    ]) {
       expect(flags).toContain(f);
+    }
   });
 });
 
@@ -442,15 +462,17 @@ describe("a saved run", () => {
       {},
       { day: 1, answers: {}, read: [] },
       { done: [], answers: null, read: [] },
-    ])
+    ]) {
       expect(readRun(bad)).toBeNull();
+    }
   });
 });
 
 describe("the glossary", () => {
   it("never gives a word away in its own meaning, as the drills ask for one from the other", () => {
-    for (const t of TERMS)
+    for (const t of TERMS) {
       expect(t.is.toLowerCase(), t.name).not.toContain(t.name.toLowerCase().replace(/s$/, ""));
+    }
   });
   it("isn’t mostly about risk", () => {
     const share = (...cats: string[]) =>

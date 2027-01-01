@@ -213,8 +213,9 @@ export const GOAL_KNOW = 2;
 export function reach(was: Kingsley): Kingsley {
   let s = was;
   const goals = goalsOf(s);
-  while (s.goal < goals.length && goals[s.goal].met(s))
+  while (s.goal < goals.length && goals[s.goal].met(s)) {
     s = { ...s, goal: s.goal + 1, know: s.know + GOAL_KNOW };
+  }
   return s;
 }
 

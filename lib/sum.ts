@@ -4,10 +4,10 @@
  */
 export function sum(text: string): number | null {
   const s = text
-    .replace(/[£,\s]|p$|m$/g, "")
-    .replace(/[×x]/g, "*")
-    .replace(/÷/g, "/")
-    .replace(/−/g, "-");
+    .replaceAll(/[£,\s]|p$|m$/g, "")
+    .replaceAll(/[×x]/g, "*")
+    .replaceAll("÷", "/")
+    .replaceAll("−", "-");
   let i = 0;
   let ok = s.length > 0;
   const alone = /^-?[\d.]+%$/.test(s);

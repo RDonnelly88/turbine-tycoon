@@ -34,8 +34,9 @@ const inLimit = (s: Kingsley) => varNow(s) <= VAR_LIMIT;
 /** The deal that would do it, in words. */
 function deal(s: Kingsley, right: (s: Kingsley) => boolean, so: string) {
   const mw = putRight(s, right);
-  if (!has(s, "desk"))
+  if (!has(s, "desk")) {
     return `You’ll need a trading desk before you can ${open(s) > 0 ? "sell" : "buy"} any of it.`;
+  }
   if (mw === null) return "That’s more than a deal can fix. Building a wind farm would help.";
   return `**${mw > 0 ? "Sell" : "Buy"} ${Math.abs(mw)} MW** in Trade ${so}.`;
 }
@@ -91,14 +92,13 @@ export function CoverSheet({
         {!again && (
           <>
             <Said>
-              {
-                "“The banks have started asking me about the winter. On the first of each month I’ll look at how much of its power is **covered**. That means it’s been sold ahead or promised to homes.”"
-              }
+              “The banks have started asking me about the winter. On the first of each month I’ll
+              look at how much of its power is **covered**. That means it’s been sold ahead or
+              promised to homes.”
             </Said>
             <Said>
-              {
-                "“Too little, and a fall in the price could sink us. More than 100%, and we’ve promised power we won’t have. I’ll want a bit more covered each month, up to 60% by October.”"
-              }
+              “Too little, and a fall in the price could sink us. More than 100%, and we’ve promised
+              power we won’t have. I’ll want a bit more covered each month, up to 60% by October.”
             </Said>
             {s.farms > 0 && (
               <Said>{`“Get it right and it pays. Lenders like knowing what we’ll earn, so each month they’ll take **£${lenders(s)}m** off the payments on every wind farm.”`}</Said>
@@ -187,9 +187,9 @@ export function VarSheet({
       )}
       <p className="mt-4 max-w-[66ch]">
         <Rich>
-          {
-            "The catch is cash. The more you’ve dealt ahead, the more the [[variationmargin|exchange]] can ask for when the price goes the other way. So it’s a balance, and you don’t need to get VaR down to nothing."
-          }
+          The catch is cash. The more you’ve dealt ahead, the more the [[variationmargin|exchange]]
+          can ask for when the price goes the other way. So it’s a balance, and you don’t need to
+          get VaR down to nothing.
         </Rich>
       </p>
       <p className="mt-3 max-w-[66ch] rounded-xl bg-soft px-4 py-3">
@@ -287,11 +287,11 @@ export function RulesSheet({ s, onClose }: { s: Kingsley; onClose: () => void })
             and the lenders take £{lenders(s)}m off that month’s payments for each wind farm.
           </p>
           <Said>
-            {!wants
-              ? "Ruth’s finished checking for this winter."
-              : has(s, "desk")
+            {wants
+              ? has(s, "desk")
                 ? wants.text
-                : "Ruth starts checking once you’ve a trading desk. It costs you 3 trust each time you’re outside what she wants."}
+                : "Ruth starts checking once you’ve a trading desk. It costs you 3 trust each time you’re outside what she wants."
+              : "Ruth’s finished checking for this winter."}
           </Said>
         </Rule>
         <Rule
@@ -299,7 +299,10 @@ export function RulesSheet({ s, onClose }: { s: Kingsley; onClose: () => void })
           now={has(s, "risk") ? `£${risk.toFixed(1)}m of £${VAR_LIMIT}m` : undefined}
           tone={risk > VAR_LIMIT ? "bad" : risk > VAR_LIMIT * 0.8 ? "fair" : "good"}
         >
-          <Said>{`[[var|Value at Risk]], or VaR, is what one bad day for the price would cost you. The more of the winter that’s neither sold nor bought, the bigger it is.`}</Said>
+          <Said>
+            [[var|Value at Risk]], or VaR, is what one bad day for the price would cost you. The
+            more of the winter that’s neither sold nor bought, the bigger it is.
+          </Said>
           <Said>
             {has(s, "risk")
               ? moragWants(s)

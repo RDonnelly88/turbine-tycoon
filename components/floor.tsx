@@ -105,7 +105,7 @@ function Book({ game, now }: { game: Game; now: Move }) {
     const lost = Math.max(0, -pnl) / (s.stop ?? 1);
     return (
       <div className="grid gap-5 sm:grid-cols-2">
-        <Stat name={<Rich>{"One-day [[var|VaR]]"}</Rich>} value={money(used)}>
+        <Stat name={<Rich>One-day [[var|VaR]]</Rich>} value={money(used)}>
           <Bar share={share} tone={tone} marks={[0.8]} label={`${pct(share)} of the limit`} />
           <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted">
             <Badge tone={tone}>
@@ -114,10 +114,7 @@ function Book({ game, now }: { game: Game; now: Move }) {
             limit {money(s.varLimit ?? 0)}
           </p>
         </Stat>
-        <Stat
-          name={<Rich>{"Profit so far, [[mtm|marked to market]]"}</Rich>}
-          value={money(pnl, true)}
-        >
+        <Stat name={<Rich>Profit so far, [[mtm|marked to market]]</Rich>} value={money(pnl, true)}>
           <Bar
             share={lost}
             tone={lost > 0.6 ? "bad" : "fair"}
@@ -170,7 +167,7 @@ function Book({ game, now }: { game: Game; now: Move }) {
           </p>
         )}
       </Stat>
-      <Stat name={<Rich>{"[[par|Profit at Risk]], to delivery"}</Rich>} value={money(atRisk)}>
+      <Stat name={<Rich>[[par|Profit at Risk]], to delivery</Rich>} value={money(atRisk)}>
         <Bar
           share={atRisk / unhedged}
           tone={atRisk > unhedged ? "bad" : "good"}
@@ -184,7 +181,7 @@ function Book({ game, now }: { game: Game; now: Move }) {
         </p>
       </Stat>
       <p className="text-sm text-muted sm:col-span-2">
-        Hedges so far, <Rich>{"[[mtm|marked to market]]"}</Rich>:{" "}
+        Hedges so far, <Rich>[[mtm|marked to market]]</Rich>:{" "}
         <strong className="text-text tabular-nums">{money(pnl, true)}</strong>. On their own they
         tell you nothing. What they hedge has moved the other way.
       </p>
@@ -365,7 +362,6 @@ function Prices({ moves, steps, stepName }: { moves: Move[]; steps: number; step
                     {m.step}
                   </th>
                   {[m.prices.power, m.prices.gas, m.prices.carbon, spread[i]].map((v, j) => (
-                    // oxlint-disable-next-line react/no-array-index-key
                     <td key={j} className="px-2 py-1">
                       {num(v, 2)}
                     </td>
@@ -391,32 +387,36 @@ function lessons(game: Game, r: ReturnType<typeof result>): string[] {
         ? `The wind came in at ${pct(r.wind)} of forecast. ${c.total > r.wind ? "You’d sold more than that, so part of the hedge was a bet against yourself. That’s [[overhedged|over-hedging]]." : "You’d left enough unsold to absorb it."}`
         : `The wind came in at ${pct(r.wind)} of forecast. What was over the hedge was sold at whatever the market paid.`,
     );
-    if (c.proxy > 0.2)
+    if (c.proxy > 0.2) {
       out.push(
         "A good part of your hedge was gas and carbon. It cost less to put on, and left you holding the spread: [[basis|basis risk]].",
       );
+    }
   }
   if (game.scenario === "plant") {
     const left = r.prices.power - r.prices.gas - r.prices.carbon;
     const mw = held(game.trades);
-    if (r.asset === 0)
+    if (r.asset === 0) {
       out.push(
         "The spread ended negative, so the plant stayed off. Whatever you’d locked in was still yours. Those are the two halves of the option.",
       );
-    else
+    } else {
       out.push(
         `The plant ran, with ${price(left)} left after gas and allowances and before the £18 [[cps|support]].`,
       );
-    if (Math.abs(mw.power + mw.gas) + Math.abs(mw.power + mw.carbon) > 1)
+    }
+    if (Math.abs(mw.power + mw.gas) + Math.abs(mw.power + mw.carbon) > 1) {
       out.push(
         "Your three legs weren’t equal, so part of it wasn’t a hedge but a position in power, gas or carbon.",
       );
+    }
   }
   if (game.scenario === "desk") {
-    if (game.step < s.steps)
+    if (game.step < s.steps) {
       out.push(
         "You hit the [[stoploss|stop-loss]]. VaR said how bad a normal bad day might be. The stop is there because several can come in a row.",
       );
+    }
     out.push(
       `You paid ${money(r.costs)} in bid-offer. ${r.costs > Math.abs(r.total) ? "That’s more than the result itself, which is the usual fate of a busy trader with thin odds." : "Every one of those trades had to earn that back first."}`,
     );
@@ -600,7 +600,7 @@ function Play({ game, set }: { game: Game; set: (g: Game | null) => void }) {
 export function Floor() {
   const { ready, value: game, set } = useStored(GAME);
   if (!ready) return <main className={MAIN} aria-busy />;
-  if (!game)
+  if (!game) {
     return (
       <Choose
         onStart={(key) => {
@@ -609,5 +609,6 @@ export function Floor() {
         }}
       />
     );
+  }
   return <Play game={game} set={set} />;
 }

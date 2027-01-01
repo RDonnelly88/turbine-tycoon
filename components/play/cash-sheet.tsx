@@ -34,9 +34,7 @@ export function CashSheet({ s, onClose }: { s: Kingsley; onClose: () => void }) 
             : "Buy some back in Trade. The less you’ve sold, the less it moves."}
         </li>
         <li>
-          <Rich>
-            {"Set up a [[facility|bank facility]] in Ideas, for when you’re caught short."}
-          </Rich>
+          <Rich>Set up a [[facility|bank facility]] in Ideas, for when you’re caught short.</Rich>
         </li>
       </ul>
       <Go className="mt-5 w-full" onClick={onClose}>

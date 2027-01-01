@@ -57,6 +57,6 @@ export function plans(moments: readonly Moment[], so: readonly number[] = []): n
 
 /** The cheapest way through, and the dearest. */
 export function range(moments: readonly Moment[]): { best: number[]; worst: number[] } {
-  const all = plans(moments).sort((a, b) => total(moments, a) - total(moments, b));
+  const all = plans(moments).toSorted((a, b) => total(moments, a) - total(moments, b));
   return { best: all[0], worst: all[all.length - 1] };
 }

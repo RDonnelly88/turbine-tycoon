@@ -3,7 +3,7 @@ import { test, type Page } from "@playwright/test";
 import { doTask, next, openDay, openStep, perfectTasks, step } from "./play";
 
 // The visual record, in both themes. Look at these after any visual change.
-for (const theme of ["light", "dark"] as const)
+for (const theme of ["light", "dark"] as const) {
   test.describe(theme, () => {
     test.use({ colorScheme: theme });
 
@@ -32,7 +32,7 @@ for (const theme of ["light", "dark"] as const)
       }
     });
 
-    for (const key of ["market", "plant", "desk", "office", "risk", "board"])
+    for (const key of ["market", "plant", "desk", "office", "risk", "board"]) {
       test(`a day in ${key}`, async ({ page }, { project }) => {
         test.setTimeout(120_000);
         const { days } = step(key);
@@ -58,6 +58,7 @@ for (const theme of ["light", "dark"] as const)
         }
         await snap(page, `${day.id}-done`, project.name);
       });
+    }
 
     test("the floor", async ({ page }, { project }) => {
       await page.goto("/");
@@ -73,8 +74,10 @@ for (const theme of ["light", "dark"] as const)
         await page.getByRole("button", { name: "Next month" }).click();
       }
       await snap(page, "floor-play", project.name);
-      for (let i = 0; i < 7; i++)
+      for (let i = 0; i < 7; i++) {
         await page.getByRole("button", { name: /^(Next month|Deliver)$/ }).click();
+      }
       await snap(page, "floor-over", project.name);
     });
   });
+}

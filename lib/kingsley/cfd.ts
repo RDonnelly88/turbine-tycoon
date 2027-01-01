@@ -71,11 +71,12 @@ export const ROUND: Moment[] = [
     },
     does: (s, picked) => {
       if (picked.flag !== "c-won") return s;
-      if (s.cash < SHARE + 0.5 || !room(s))
+      if (s.cash < SHARE + 0.5 || !room(s)) {
         return tell(
           s,
           `Kingsley won a CfD, and couldn’t ${room(s) ? "pay for its share of the farm" : "find a site to use it on"}. Ruth’s had to give it back.`,
         );
+      }
       const strike = s.facts["c-round"][1];
       return tell(
         { ...addFarm(s, SHARE), cfd: strike },

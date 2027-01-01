@@ -33,7 +33,7 @@ export function correlated(a: number, b: number, c: number): Legs {
 
 /** The value a share of the way up a list of outcomes. */
 export function percentile(outcomes: number[], share: number) {
-  const sorted = [...outcomes].sort((a, b) => a - b);
+  const sorted = [...outcomes].toSorted((a, b) => a - b);
   return sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor(share * sorted.length)))];
 }
 

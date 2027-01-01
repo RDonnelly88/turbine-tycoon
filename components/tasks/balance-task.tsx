@@ -230,13 +230,14 @@ export function BalanceTask({
   const [settled, setSettled] = useState<number[]>([]);
   const [picked, setPicked] = useState(0);
   const chart = task.map && <Map {...task.map} />;
-  if (answer?.picks)
+  if (answer?.picks) {
     return (
       <>
         {chart}
         <Result task={task} picks={answer.picks} />
       </>
     );
+  }
   const at = settled.length;
   const moment = task.moments[at];
   const many = task.moments.length > 1;

@@ -146,31 +146,43 @@ function Homes({ s }: { s: Kingsley }) {
 
 function ruthSays(s: Kingsley, m: Month): string {
   const profit = profitOf(m);
-  if (s.day >= FREEZE)
+  if (s.day >= FREEZE) {
     return "The forecast’s awful. Get some sleep tonight, because you won’t tomorrow.";
-  if (s.trust < 25)
+  }
+  if (s.trust < 25) {
     return "I’m getting letters about you. If people stop trusting us, I’ll have to run this place myself. Answer your desk.";
-  if (s.cash < 4)
+  }
+  if (s.cash < 4) {
     return `We’re nearly out of cash. ${m.spent < Math.min(-1, dealsCash(m)) ? `It went on building: ${inMillions(-m.spent)} of it this month. ` : dealsCash(m) < -0.5 ? `The exchange had ${inMillions(-dealsCash(m))} of it, as winter power moved against what we’ve dealt. ` : ""}Don’t spend another penny until some comes in.`;
-  if (dealsCash(m) < -3)
+  }
+  if (dealsCash(m) < -3) {
     return "We’re doing fine, and we’ve still got less money than before. That’s the exchange, settling up on our winter deals. Keep something back for it.";
-  if (!s.farms)
+  }
+  if (!s.farms) {
     return "Every bit of power our homes use, we’ve had to buy. A wind farm of our own would change that.";
-  if (s.farms === 1)
+  }
+  if (s.farms === 1) {
     return "That wind farm’s doing us proud. Build another as soon as you can, and give it some company.";
-  if (!has(s, "desk"))
+  }
+  if (!has(s, "desk")) {
     return "Every penny we make depends on the price on the day. I’d like someone to do something about that.";
-  if (covered(s) > 1.05)
+  }
+  if (covered(s) > 1.05) {
     return "You’ve promised more power than we’ll have. If the price goes up, that’s our problem.";
-  if (s.day > 120 && covered(s) < 0.35)
+  }
+  if (s.day > 120 && covered(s) < 0.35) {
     return "Winter’s coming and we’ve sold hardly any of it. What if the price falls?";
+  }
   if (!has(s, "office")) return "Who’s checking these deals? Nobody seems to know.";
-  if (!has(s, "risk"))
+  if (!has(s, "risk")) {
     return "How much could we lose in a bad week? You ought to have someone who can tell me.";
-  if (!has(s, "board") && s.day > 200)
+  }
+  if (!has(s, "board") && s.day > 200) {
     return "I’d like to talk to the banks before the winter gets going. We’ll need somewhere to put them.";
-  if (s.cash > 18)
+  }
+  if (s.cash > 18) {
     return "That’s a lot of money sitting still. What are you going to build with it?";
+  }
   return profit > 0
     ? "That’s a good month. Same again, please."
     : "We lost money. Have a look at where, and tell me what you’ll do about it.";
@@ -354,8 +366,9 @@ function Rivals({ s }: { s: Kingsley }) {
 /** What to tell people about it. */
 function boast(s: Kingsley) {
   const [award] = awardsOf(s);
-  if (s.over !== "done")
+  if (s.over !== "done") {
     return `I ran a made-up power company in Turbine Tycoon and ${s.over === "sold" ? "it went bust" : "got sacked"} on ${dateOf(s.day)}. They gave me an award for it: “${award.name}”. Same weather, same prices: can you get it through the winter?`;
+  }
   const { homes } = good(s);
   return `My made-up power company in Turbine Tycoon is worth £${Math.round(value(s))}m${homes >= 1000 ? `, and its wind farms could power ${thousands(homes)} homes` : ""}. I also won “${award.name}”. Same weather, same prices: can you beat that?`;
 }
@@ -363,12 +376,13 @@ function boast(s: Kingsley) {
 /** How it compares with the score they were sent, or else with the company down the road. */
 function against(s: Kingsley) {
   const worth = Math.round(value(s));
-  if (s.beat !== undefined)
+  if (s.beat !== undefined) {
     return worth > s.beat
       ? `You were sent £${s.beat}m to beat, and you beat it by £${worth - s.beat}m!`
       : worth === s.beat
         ? `You were sent £${s.beat}m to beat, and that’s exactly what you got.`
         : `You were sent £${s.beat}m to beat, and you were £${s.beat - worth}m short. It’s the same weather every time, so have another go.`;
+  }
   const by = ahead(s);
   return by > 0
     ? `You finished £${by}m ahead of ${RIVAL}.`

@@ -359,8 +359,7 @@ export function newKingsley(seed: number, start: StartKey = "wind", beat?: numbe
 
 export function readKingsley(value: unknown): Kingsley | null {
   const s = value as Kingsley | null;
-  return s &&
-    s.v === 1 &&
+  return s?.v === 1 &&
     Number.isInteger(s.day) &&
     Number.isFinite(s.cash) &&
     Array.isArray(s.live) &&
@@ -700,11 +699,13 @@ export function blocked(s: Kingsley, what: Buy): string | null {
     (what === "park" && s.park) ||
     (what in SEATS && has(s, what as Seat)) ||
     (what in IDEAS && has(s, what as Idea))
-  )
+  ) {
     return "Done";
+  }
   if (what === "homes" && s.homes >= MAX_HOMES) return "That’s as many as you can look after";
-  if (what === "homes" && s.trust < homesTrust(s.homes))
+  if (what === "homes" && s.trust < homesTrust(s.homes)) {
     return `Needs trust of ${homesTrust(s.homes)}`;
+  }
   if (
     s.day >= LAST_ORDERS &&
     (what === "farm" ||
@@ -713,17 +714,20 @@ export function blocked(s: Kingsley, what: Buy): string | null {
       what === "homes" ||
       what === "sea" ||
       what === "park")
-  )
+  ) {
     return "Too late for this winter";
-  if ((what === "farm" && needsBoard(s)) || (what === "sea" && !has(s, "board")))
+  }
+  if ((what === "farm" && needsBoard(s)) || (what === "sea" && !has(s, "board"))) {
     return "Needs the boardroom";
+  }
   if (what === "park" && !s.battery) return "Needs the battery first";
   if (what in IDEAS) {
     const { needs, know } = IDEAS[what as Idea];
     if (needs === "homes" && !s.homes) return "Needs some homes";
     if (what === "repower" && !s.farms) return "Needs a wind farm";
-    if (needs && !has(s, needs))
+    if (needs && !has(s, needs)) {
       return `Needs the ${needs in SEATS ? SEATS[needs as Seat].name.toLowerCase() : needs === "plant" ? "gas plant" : needs}`;
+    }
     if (s.know < know) return `Needs ${know} know-how`;
   }
   if (what === "village" && s.trust >= 95) return "They like you plenty already";
@@ -737,8 +741,9 @@ export function blocked(s: Kingsley, what: Buy): string | null {
 /** Whoever looks after it says hello, the first time. Morag goes straight on to the VaR. */
 function greeted(s: Kingsley, what: Buy): Kingsley {
   if (what === "risk") return explain(s, "var");
-  if (what in IDEAS || s.flags.includes(`met:${what}`) || (what === "homes" && s.homes > 0))
+  if (what in IDEAS || s.flags.includes(`met:${what}`) || (what === "homes" && s.homes > 0)) {
     return s;
+  }
   return { ...s, flags: [...s.flags, `met:${what}`], notices: [...s.notices, `meet:${what}`] };
 }
 
@@ -968,7 +973,7 @@ export function tick(was: Kingsley): Kingsley {
   const gas = on ? gasOn(s, s.day) : 0;
   if (on) s = book(s, "plant", worth(gas, spark) - (s.plantOn ? 0 : START_COST));
   s = { ...s, plantOn: on };
-  if (s.battery)
+  if (s.battery) {
     s = book(
       s,
       "battery",
@@ -978,6 +983,7 @@ export function tick(was: Kingsley): Kingsley {
         (braced(s, "fill") ? (freezing ? 1.4 : 0.95) : 1)) /
         1e6,
     );
+  }
   const need = homesOn(s, s.day);
   if (s.homes) s = book(s, "homes", worth(need, TARIFF - now.power));
   // Nobody uses the right to buy when it's going for less
@@ -1005,13 +1011,14 @@ export function tick(was: Kingsley): Kingsley {
     };
     paid = margin - waits;
   }
-  if (s.promised && !cold(s.day + 1))
+  if (s.promised && !cold(s.day + 1)) {
     s = {
       ...s,
       cash: s.cash + s.promised,
       month: { ...s.month, margin: s.month.margin + s.promised },
       promised: 0,
     };
+  }
   if (freezing) {
     const owed = need + Math.max(0, s.sold);
     const short = Math.max(0, owed - made - gas - spare - Math.max(0, -s.sold));
@@ -1065,29 +1072,32 @@ export function tick(was: Kingsley): Kingsley {
     has(s, "risk") &&
     moragLooks(s.day - 1) === s.day &&
     varNow(s) > VAR_LIMIT
-  )
+  ) {
     s = tell(
       { ...s, trust: trusted(s.trust - 1) },
       `Morag has reported you over your VaR limit: £${varNow(s).toFixed(1)}m against £${VAR_LIMIT}m. That’s cost you 1 trust.`,
     );
+  }
   if (has(s, "risk")) s = explain(s, "var");
   if (y[s.day].full && s.farms) s = tell(s, FULL);
   if (
     Math.abs(paid) >= WORTH_SAYING &&
     s.day - (s.settled ?? -SAID_AGAIN) >= SAID_AGAIN &&
     s.day < FREEZE - 9
-  )
+  ) {
     s = { ...tell(s, overnight(s, paid, s.mark - was.mark)), settled: s.day };
+  }
   // The first time it's a lot, the clock stops for it
   if (
     paid < 0 &&
     dealsCash(s.month) < -WORTH_SAYING &&
     !s.flags.includes("told:cash") &&
     s.day < FREEZE - 9
-  )
+  ) {
     s = { ...s, flags: [...s.flags, "told:cash"], notices: [...s.notices, "cash"] };
+  }
   // And the first time the homes cost more than they pay
-  if (s.homes && now.power > TARIFF + 4 && !s.flags.includes("told:homes") && s.day < FREEZE - 9)
+  if (s.homes && now.power > TARIFF + 4 && !s.flags.includes("told:homes") && s.day < FREEZE - 9) {
     s = {
       ...tell(
         s,
@@ -1095,6 +1105,7 @@ export function tick(was: Kingsley): Kingsley {
       ),
       flags: [...s.flags, "told:homes"],
     };
+  }
   const headline =
     freezeOf(s.seed) === "twice" ? (TWICE[s.day] ?? HEADLINES[s.day]) : HEADLINES[s.day];
   if (headline) s = tell(s, headline);
@@ -1103,31 +1114,38 @@ export function tick(was: Kingsley): Kingsley {
   if (s.cash < 0 && !s.flags.includes("rescued")) s = rescued(s);
   if (s.cash < 0) return { ...s, over: "sold", live: [], notices: ["end"] };
   if (s.trust < SACKED) return { ...s, over: "sacked", live: [], notices: ["end"] };
-  if (s.ruth && s.cash > s.ruth + cushion(s) + 4)
+  if (s.ruth && s.cash > s.ruth + cushion(s) + 4) {
     s = tell(
       { ...borrow(s, -s.ruth), ruth: undefined },
       `Kingsley’s paid Ruth back her £${s.ruth}m. The boat’s back on.`,
     );
+  }
   if (
     short(s) &&
     s.day - (s.low ?? -WARN_AGAIN) >= WARN_AGAIN &&
     s.day < FREEZE - 9 &&
     !s.notices.some((n) => n === "cash" || n === "rescued")
-  )
+  ) {
     s = { ...s, low: s.day, notices: [...s.notices, "low"] };
+  }
   if (has(s, "desk")) {
     const cover = covered(s);
     const looks = ruthLooks(s.day);
-    if (s.flags.includes("told:cover") && ruthLooks(s.day - 1) === s.day && !wellCovered(s, s.day))
+    if (
+      s.flags.includes("told:cover") &&
+      ruthLooks(s.day - 1) === s.day &&
+      !wellCovered(s, s.day)
+    ) {
       s = tell(
         { ...s, trust: trusted(s.trust - 3) },
         `${cover < least(s.day) ? `Only ${pct(cover)} of the winter’s covered, and Ruth wanted ${pct(least(s.day))}.` : cover >= NOTHING ? "Ruth’s asking where the homes’ winter power is coming from. You haven’t bought any, and you don’t make any." : `Ruth’s asking why you’ve promised ${pct(cover)} of the power you’ve got coming.`} That’s cost you 3 trust.`,
       );
-    else if (s.farms && ruthLooks(s.day - 1) === s.day && wellCovered(s, s.day))
+    } else if (s.farms && ruthLooks(s.day - 1) === s.day && wellCovered(s, s.day)) {
       s = tell(
         book(s, "costs", lenders(s) * s.farms),
         `${pct(cover)} of the winter’s covered, so the lenders have taken £${(lenders(s) * s.farms).toFixed(1)}m off this month’s payments.`,
       );
+    }
     if (looks && looks - s.day <= FAIR_WARNING) s = explain(s, "cover");
     if (
       looks &&
@@ -1135,19 +1153,21 @@ export function tick(was: Kingsley): Kingsley {
       has(s, "bands") &&
       !wellCovered(s, looks) &&
       !s.notices.includes("cover")
-    )
+    ) {
       s = { ...s, notices: [...s.notices, "warned"] };
+    }
   }
   if (s.day === FREEZE) s = { ...s, chill: s.profit };
   if (PLAN_DAYS.includes(s.day) && offered(s).length) s = { ...s, notices: [...s.notices, "plan"] };
   if (s.day === RECKONING && s.cold?.length) s = { ...s, notices: [...s.notices, "thawed"] };
-  if (isFirst(s.day))
+  if (isFirst(s.day)) {
     s = {
       ...s,
       months: [...s.months, s.month],
       month: EMPTY,
       notices: [...s.notices, `month:${s.months.length}`],
     };
+  }
   if (s.day >= DAYS) return { ...s, over: "done", live: [], notices: [...s.notices, "end"] };
   return s;
 }
@@ -1214,26 +1234,30 @@ export function endingOf(s: Kingsley): { title: string; text: string } {
       text: `${why} A bigger company has bought it for a pound and its debts. They’re keeping the name on the vans.`,
     };
   }
-  if (s.over === "sacked")
+  if (s.over === "sacked") {
     return {
       title: "Ruth’s taken the keys back",
       text: "The customers, the banks and the regulator had all stopped returning your calls. Ruth’s going to run it herself for a while. She was very nice about it, which was worse.",
     };
-  if (s.trust < 45)
+  }
+  if (s.trust < 45) {
     return {
       title: "The lights stayed on",
       text: "Kingsley got through the winter with money in the bank and very few friends. The regulator’s letter runs to nine pages, and Ruth would like you to draft the reply.",
     };
-  if (value(s) < startOf(s).best || s.trust < 75)
+  }
+  if (value(s) < startOf(s).best || s.trust < 75) {
     return {
       title: "Kingsley came through",
       text: "The wind picked up, prices fell by a third because of it, and everyone was paid. The customers barely noticed, which is what a power company’s for.",
     };
-  if (value(s) >= startOf(s).legend)
+  }
+  if (value(s) >= startOf(s).legend) {
     return {
       title: "They’ll be singing about this one",
       text: "There’s talk of a statue. It’d be of the turbine, but you’d be allowed to stand next to it. Three bigger companies have asked how you did it, and Ruth’s told them it was mostly the biscuits.",
     };
+  }
   return {
     title: "Kingsley came through, and people noticed",
     text: "Two of the banks have rung with better terms. Ofgem has asked if you’d write up how it was done. Ruth has said you would.",

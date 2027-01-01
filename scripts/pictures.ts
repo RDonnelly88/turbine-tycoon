@@ -58,8 +58,9 @@ for (const card of CARDS) {
       whole.append(world, words);
       document.body.append(whole);
       // Nothing behind the words
-      for (const thing of Array.from(world.children))
+      for (const thing of Array.from(world.children)) {
         if (thing.tagName === "g" && thing.getBoundingClientRect().right < 560) thing.remove();
+      }
     },
     { ...card, logo: icon.replace("<svg ", '<svg width="84" height="84" ') },
   );

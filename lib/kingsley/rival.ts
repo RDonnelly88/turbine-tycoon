@@ -144,11 +144,12 @@ function site(id: string, day: number, label: string, name: string, rising: bool
       const [own, , , , , , mid, high] = s.facts[id];
       const bid = picked.flag === `${id}-high` ? high : picked.flag === `${id}-mid` ? mid : null;
       if (bid === null) return lost(s);
-      if (s.cash < bid + 0.5 || s.farms >= MAX_FARMS)
+      if (s.cash < bid + 0.5 || s.farms >= MAX_FARMS) {
         return tell(
           lost(s),
           `Kingsley won ${name}, and couldn’t pay for it. The bank’s been quite sharp with Ruth.`,
         );
+      }
       return tell(
         addFarm(s, bid),
         `Kingsley’s won ${name} for ${m(bid)}${bid < own ? `. That’s ${m(own - bid)} less than starting from nothing` : ""}.`,

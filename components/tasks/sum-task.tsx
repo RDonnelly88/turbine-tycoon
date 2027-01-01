@@ -95,9 +95,9 @@ export function SumTask({
   const send = () => {
     if (value === null) return;
     const by = outBy(value, task.answer);
-    if (close(value, task.answer, task.dp))
+    if (close(value, task.answer, task.dp)) {
       onAnswer({ tries: missed === null ? 1 : 2, given: value });
-    else if (by !== null) setSize({ value, by });
+    } else if (by !== null) setSize({ value, by });
     else if (missed === null) setMissed(value);
     else onAnswer({ tries: 2, given: value });
   };
@@ -120,15 +120,15 @@ export function SumTask({
     onMouseDown: (e: MouseEvent) => e.preventDefault(),
   };
   const says =
-    size && value === size.value
+    value === size?.value
       ? `${resize(size.by)} That go’s free.`
       : missed !== null && value === missed
         ? "Not that. One more go."
         : !plain && value !== null
           ? `= ${num(value, Math.max(2, task.dp))}`
-          : missed !== null
-            ? "One more go."
-            : "";
+          : missed === null
+            ? ""
+            : "One more go.";
   return (
     <form
       className="flex flex-col gap-3"

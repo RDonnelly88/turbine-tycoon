@@ -178,7 +178,7 @@ const isOver = (run: Run, s: Step) => daysDone(run, s) === s.days.length;
 /** Clears the lot, once it's been asked twice. */
 function Reset({ onReset }: { onReset: () => void }) {
   const [sure, setSure] = useState(false);
-  if (!sure)
+  if (!sure) {
     return (
       <button
         type="button"
@@ -188,6 +188,7 @@ function Reset({ onReset }: { onReset: () => void }) {
         <RotateCcw className="size-4" aria-hidden /> Start practice again
       </button>
     );
+  }
   return (
     <Card className="flex flex-wrap items-center gap-3">
       <p className="mr-auto font-semibold">Clear every step and start again?</p>
@@ -558,7 +559,8 @@ export function Practice() {
   const step = STEPS.find((s) => s.key === key);
   if (!step) return <Steps run={run} onReset={() => set(NEW_RUN)} />;
   const index = Number(day) - 1;
-  if (step.days[index] && isOpen(run, step, index))
+  if (step.days[index] && isOpen(run, step, index)) {
     return <DayView key={at} run={run} step={step} index={index} set={set} />;
+  }
   return <StepView run={run} step={step} />;
 }

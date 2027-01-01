@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { STEPS } from "../lib/steps";
 import { next, openDay, openStep, playStep, step } from "./play";
 
-for (const s of STEPS)
+for (const s of STEPS) {
   test(`a perfect go at ${s.title.toLowerCase()}`, async ({ page }) => {
     test.setTimeout(180_000);
     const errors: string[] = [];
@@ -13,6 +13,7 @@ for (const s of STEPS)
     await expect(page.getByText("100%")).toHaveCount(s.days.length + 3);
     expect(errors).toEqual([]);
   });
+}
 
 test("what happens in one seat turns up in the boardroom", async ({ page }) => {
   test.setTimeout(180_000);
