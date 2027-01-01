@@ -2,6 +2,7 @@
 
 import { Trophy } from "lucide-react";
 
+import { Fill } from "@/components/moving";
 import { Skills, Speaker } from "@/components/parts";
 import { FreezeStory } from "@/components/play/freeze";
 import { moragWants } from "@/components/play/rules";
@@ -342,10 +343,7 @@ function Rivals({ s }: { s: Kingsley }) {
           <div key={c.name} className="contents">
             <dt>{c.name}</dt>
             <dd aria-hidden className="h-3 rounded-full bg-soft">
-              <div
-                className={`h-full rounded-full ${c.fill}`}
-                style={{ width: `${(c.is / most) * 100}%` }}
-              />
+              <Fill share={c.is / most} className={c.fill} />
             </dd>
             <dd className="text-right font-bold tabular-nums">£{c.is}m</dd>
           </div>

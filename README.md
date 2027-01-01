@@ -72,6 +72,8 @@ npm run pictures    # the link preview and the phone icons, from a running build
 | `lib/sound.ts`, `hooks/use-noises.ts`                | The noises, made in the browser. Off until they're turned on                                                                            |
 | `components/play/`                                   | The play screen and its sheets                                                                                                          |
 | `components/world.tsx`, `lib/kingsley/map.ts`        | The company seen from above, and where things are in it                                                                                 |
+| `lib/queries.ts`, `lib/api.ts`                       | Everything the site asks for or sends, through React Query                                                                              |
+| `lib/motion.ts`, `components/moving.tsx`             | How things move, with Motion                                                                                                            |
 | `lib/steps/`                                         | The practice steps: every task, answer and reply                                                                                        |
 | `lib/today.ts`                                       | The real figures and their sources. **The price cap changes every three months**, so this needs a look each quarter                     |
 | `lib/balance.ts`                                     | Balancing the grid: offers, what they cost, and the cheapest way through                                                                |

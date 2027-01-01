@@ -2,6 +2,7 @@ import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
+import { Fill, Landing } from "@/components/moving";
 import { cn } from "@/lib/cn";
 
 export const MAIN = "mx-auto w-full max-w-[760px] px-4 pt-6 pb-14";
@@ -121,10 +122,10 @@ export function Verdict({
   children?: ReactNode;
 }) {
   return (
-    <div className={cn("rounded-xl px-4 py-3", TONES[tone])}>
+    <Landing className={cn("rounded-xl px-4 py-3", TONES[tone])}>
       <p className="display text-lg">{title}</p>
       {children && <div className="mt-1 flex flex-col gap-2 text-text">{children}</div>}
-    </div>
+    </Landing>
   );
 }
 
@@ -153,10 +154,7 @@ export function Bar({
   const fill = { good: "bg-good", fair: "bg-fair", bad: "bg-bad" }[tone];
   return (
     <div role="img" aria-label={label} className="relative h-3 rounded-full bg-soft">
-      <div
-        className={cn("h-full rounded-full", fill)}
-        style={{ width: `${Math.min(100, Math.max(0, share * 100))}%` }}
-      />
+      <Fill share={share} className={fill} />
       {marks.map((m) => (
         <span
           key={m}

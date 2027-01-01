@@ -9,6 +9,7 @@ import { Home } from "@/components/home";
 import { Learn } from "@/components/learn";
 import { Play } from "@/components/play/play";
 import { Practice } from "@/components/practice";
+import { Providers } from "@/components/providers";
 import { Glossary } from "@/components/rich";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -45,4 +46,8 @@ function App() {
   );
 }
 
-createRoot(document.querySelector("#app")!).render(<App />);
+createRoot(document.querySelector("#app")!).render(
+  <Providers>
+    <App />
+  </Providers>,
+);

@@ -1,12 +1,14 @@
 "use client";
 
 import { X } from "lucide-react";
+import { motion } from "motion/react";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { MarginTry, Worries, isWorry } from "@/components/cash-or-value";
 import { HomesTry } from "@/components/homes-try";
 import { LongShort, isSide } from "@/components/long-short";
 import { Quiet } from "@/components/ui";
+import { SETTLE } from "@/lib/motion";
 import { CATEGORIES, term } from "@/lib/terms";
 
 const Open = createContext<(id: string) => void>(() => {});
@@ -27,9 +29,11 @@ export function Sheet({
   }, []);
   return (
     // Escape closes it from the keyboard; the click is only for a tap outside
-    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
-    <dialog
+    <motion.dialog
       ref={ref}
+      initial={{ y: 48 }}
+      animate={{ y: 0 }}
+      transition={SETTLE}
       aria-label={title}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && ref.current.close()}
@@ -49,7 +53,7 @@ export function Sheet({
         </div>
         {children}
       </div>
-    </dialog>
+    </motion.dialog>
   );
 }
 
